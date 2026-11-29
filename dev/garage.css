@@ -288,3 +288,7 @@ dialog.mg-vehicle-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(10
 
 /* Dev 6: independent release history tabs */
 .devlog6{min-width:0}.devlog-tabs6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}.devlog-tabs6 button{min-width:0}.devlog-tabs6 button[aria-selected=true]{background:var(--soft);border-color:var(--accent);color:var(--accent)}.devlog-heading6{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:18px 0}.devlog-heading6 h2,.devlog-heading6 p{margin:0 0 6px}.devlog-panel6 details{border-top:1px solid var(--line);padding:12px 0}.devlog-panel6 summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none;min-height:36px}.devlog-panel6 summary::-webkit-details-marker{display:none}.devlog-panel6 summary:before{content:'›';color:var(--accent);font-size:20px}.devlog-panel6 details[open]>summary:before{transform:rotate(90deg)}.devlog-panel6 summary>span:first-child{flex:1;min-width:0}.devlog-panel6 details>p{margin:8px 0 0 18px;line-height:1.5}.devlog-panel6 .build-pill{white-space:normal;text-align:center}@media(min-width:1000px){.devlog-tabs6{max-width:680px}.devlog-panel6{max-width:950px}}
+
+/* Dev 7: independent brand splash */
+#splash7 .splash-tagline7{margin:0;text-align:center;color:#aeb8c2;font-size:14px;line-height:1.4;letter-spacing:.02em}
+@media(prefers-reduced-motion:no-preference){#splash7 .splash-tagline7{animation:rise174 .65s .65s both}}
