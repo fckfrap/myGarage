@@ -7,3 +7,17 @@ html[data-theme=light][data-palette]:not([data-palette=""]){--control-ink:#10121
 header .christmas-logo166 img{width:clamp(140px,43vw,205px);height:auto;max-height:52px;object-fit:contain}
 #splash7 .christmas-logo166 img{width:min(76vw,330px);height:auto;object-fit:contain}
 html[data-theme=light]:is([data-palette=""],:not([data-palette])) .christmas-logo166 img{filter:drop-shadow(0 1px 1px #10121488)}
+
+#home .mg-home-switch{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 9px;align-items:center;margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.mg-home-switch label{grid-column:1/-1;font-size:11px;font-weight:650;color:var(--muted);margin:0;letter-spacing:.035em;text-transform:uppercase}
+.mg-home-switch select,.mg-home-switch button{min-width:0;min-height:40px;margin:0;font-size:14px;padding:8px 10px}
+.mg-welcome{padding:18px;background:var(--card);border:1px solid var(--line);border-radius:20px;margin:0 0 16px}
+.mg-welcome h2{margin:0 0 8px}.mg-welcome p{margin:0 0 12px;line-height:1.5}.mg-welcome .actions{display:grid;gap:8px;margin:0}
+#home .mg-home-switch[hidden],#home .mg-welcome[hidden],#home .hero[hidden],.mg-switch button[hidden],#plateBox[hidden]{display:none!important}
+#garageView172 .mg-switch .actions{margin:0}
+#garageView172 .mg-switch select{margin:0}
+html[data-christmas=true] header .christmas-logo166 .christmas-hat166{right:5%;top:-6px;width:29px;height:22px}
+html[data-christmas=true] #splash7 .christmas-logo166 .christmas-hat166{right:5%;top:-7px;width:43px;height:32px}
+#pushUrl14{font-size:12px;min-width:0}#mgPreview{margin-top:8px}
+dialog:has(#mgPreview){max-height:85dvh;overflow:auto}
+html[data-christmas=true] .christmas-logo166 img{content:url("logo-christmas.svg")}
