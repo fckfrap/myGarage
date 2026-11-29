@@ -54,3 +54,13 @@ assert.equal((await request(reportPath,'DELETE')).status,404);
 assert.equal((await (await request('/feedback')).json()).items.length,4);
 assert.equal(store.get('schedule:v1'),mainBefore);
 console.log('Feedback status changes and authenticated deletion passed.');
+
+const dev=(token,path,method='GET',body)=>worker.fetch(new Request('https://example.test/dev'+path,{method,headers:{Origin:'https://fckfrap.github.io',Authorization:'Bearer '+token,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})}),env);
+assert.equal((await dev(b,'/config')).status,200);
+assert.equal((await dev(b,'/schedule','PUT',{subscription:sub('dev'),times:[]})).status,200);
+assert.equal([...store.keys()].filter(k=>k.startsWith('dev-schedule:')).length,1);
+assert.equal([...store.keys()].filter(k=>k.startsWith('tester-schedule:')).length,1);
+assert.equal((await dev(b,'/schedule','DELETE')).status,200);
+assert.equal([...store.keys()].filter(k=>k.startsWith('tester-schedule:')).length,1);
+assert.equal(store.get('schedule:v1'),mainBefore);
+console.log('Dev push isolated from Testing and main.');

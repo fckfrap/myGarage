@@ -95,7 +95,9 @@ async function testerPush(r,e,p,m){
   const token=r.headers.get('Authorization')?.match(/^Bearer ([a-f0-9]{64})$/)?.[1];
   if(!token)return reply({error:'Unauthorized'},401);
   const hash=b64(await crypto.subtle.digest('SHA-256',enc.encode(token)));
-  const kv=e.NOTIFICATIONS,key='tester-schedule:'+hash;
+  const channel=p.startsWith('/dev/')?'dev':'testing',prefix=channel==='dev'?'dev-schedule:':'tester-schedule:';
+  if(channel==='dev')p='/testing/'+p.slice(5);
+  const kv=e.NOTIFICATIONS,key=prefix+hash;
   if(m==='GET'&&p==='/testing/config')return reply({publicKey:publicKey(JSON.parse(e.VAPID_JWK))});
   if(m==='PUT'&&p==='/testing/schedule'){
     const reader=r.body?.getReader();if(!reader)return reply({error:'Missing body'},400);
@@ -103,7 +105,7 @@ async function testerPush(r,e,p,m){
     let b;try{b=JSON.parse(new TextDecoder().decode(concat(...parts)));endpoint(b.subscription);if(decode(b.subscription.keys?.p256dh||'').length!==65||decode(b.subscription.keys?.auth||'').length!==16)throw Error()}catch{return reply({error:'Invalid subscription'},400)}
     const now=Date.now();if(!Array.isArray(b.times)||b.times.length>1000||b.times.some(t=>!Number.isSafeInteger(t)||t<now-86400000||t>now+5*366*86400000))return reply({error:'Invalid schedule'},400);
     const prev=await kv.get(key,'json');
-    if(!prev){const page=await kv.list({prefix:'tester-schedule:',limit:30});if(page.keys.length>=30||!page.list_complete)return reply({error:'Testing capacity reached'},429)}
+    if(!prev){const page=await kv.list({prefix,limit:channel==='dev'?5:30});if(page.keys.length>=(channel==='dev'?5:30)||!page.list_complete)return reply({error:'Testing capacity reached'},429)}
     const owner=await kv.get('schedule:v1','json');if(owner?.subscription?.endpoint===b.subscription.endpoint)return reply({error:'Main subscription reserved'},409);
     if(prev&&prev.subscription.endpoint!==b.subscription.endpoint)return reply({error:'Disable old subscription first'},409);
     const times=[...new Set(b.times)].sort((a,b)=>a-b);
@@ -114,14 +116,14 @@ async function testerPush(r,e,p,m){
   if(m==='POST'&&p==='/testing/test'){const item=await kv.get(key,'json');if(!item)return reply({error:'No subscription'},409);if(Date.now()-item.lastTest<60000)return reply({error:'Retry later'},429);item.lastTest=Date.now();await kv.put(key,JSON.stringify(item),{expirationTtl:7776000});try{const result=await send(e,item.subscription,'test');return reply({ok:result.ok,providerStatus:result.status},result.ok?200:502)}catch(err){return reply({error:'Push failed',stage:err?.stage||'unknown'},502)}}
   return reply({error:'Not found'},404);
 }
-async function tickTesters(e){if(!ready(e))return;const kv=e.NOTIFICATIONS;const page=await kv.list({prefix:'tester-schedule:',limit:30});for(const {name:key} of page.keys){try{const s=await kv.get(key,'json');if(!s)continue;const now=Date.now(),due=s.times.filter(t=>t<=now&&t>=now-86400000&&!(s.sent||[]).includes(t));if(!due.length)continue;const res=await send(e,s.subscription);const latest=await kv.get(key,'json');if(latest?.subscription.endpoint!==s.subscription.endpoint)continue;if(res.status===404||res.status===410){await kv.delete(key);continue}if(res.ok){latest.sent=[...new Set([...(latest.sent||[]),...due])].filter(t=>latest.times.includes(t));await kv.put(key,JSON.stringify(latest),{expirationTtl:7776000})}}catch{console.error('Tester reminder failed')}}}
+async function tickTesters(e,prefix='tester-schedule:'){if(!ready(e))return;const kv=e.NOTIFICATIONS;const page=await kv.list({prefix,limit:prefix==='dev-schedule:'?5:30});for(const {name:key} of page.keys){try{const s=await kv.get(key,'json');if(!s)continue;const now=Date.now(),due=s.times.filter(t=>t<=now&&t>=now-86400000&&!(s.sent||[]).includes(t));if(!due.length)continue;const res=await send(e,s.subscription);const latest=await kv.get(key,'json');if(latest?.subscription.endpoint!==s.subscription.endpoint)continue;if(res.status===404||res.status===410){await kv.delete(key);continue}if(res.ok){latest.sent=[...new Set([...(latest.sent||[]),...due])].filter(t=>latest.times.includes(t));await kv.put(key,JSON.stringify(latest),{expirationTtl:7776000})}}catch{console.error('Tester reminder failed')}}}
 async function handle(r,e){
   const p=new URL(r.url).pathname,m=r.method;
   if(r.headers.has('Origin')&&r.headers.get('Origin')!==allowedOrigin) return reply({error:'Forbidden origin'},403);
   if(m==='OPTIONS')return new Response(null,{status:204,headers:cors});
   if(m==='GET'&&(p==='/'||p==='/health'))return reply({service:'mygarage-notifications',pushReady:ready(e),revision:'2026-11-29-r5'});
   if(p==='/feedback'||p.startsWith('/feedback/'))return feedback(r,e,p,m);
-  if(p.startsWith('/testing/'))return testerPush(r,e,p,m);
+  if(p.startsWith('/testing/')||p.startsWith('/dev/'))return testerPush(r,e,p,m);
   if(!ready(e))return reply({error:'Service not configured'},503);
   if(!await authorized(r,e))return reply({error:'Unauthorized'},401);
   if(m==='GET'&&p==='/config')return reply({publicKey:publicKey(JSON.parse(e.VAPID_JWK))});
@@ -158,4 +160,4 @@ async function tick(e){
   latest.sent=[...new Set([...(latest.sent||[]),...due])].filter(t=>latest.times.includes(t));
   await kv.put(key,JSON.stringify(latest));
 }
-export default {async fetch(r,e){try{return await handle(r,e)}catch(err){console.error('Request failed',r.method,new URL(r.url).pathname,err?.name||'Error');return reply({error:'Request failed'},500)}},scheduled(c,e,ctx){ctx.waitUntil(Promise.allSettled([tick(e),tickTesters(e)]))}};
+export default {async fetch(r,e){try{return await handle(r,e)}catch(err){console.error('Request failed',r.method,new URL(r.url).pathname,err?.name||'Error');return reply({error:'Request failed'},500)}},scheduled(c,e,ctx){ctx.waitUntil(Promise.allSettled([tick(e),tickTesters(e),tickTesters(e,'dev-schedule:')]))}};

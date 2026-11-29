@@ -20,3 +20,8 @@ jobs:
           node --check sw.js
           node tests/app.test.mjs
           node -e "const fs=require('fs'),s=fs.readFileSync('index.html','utf8');for(const m of s.matchAll(/<script>([\\s\\S]*?)<\\/script>/g))new Function(m[1]);JSON.parse(fs.readFileSync('manifest.webmanifest'));JSON.parse(fs.readFileSync('version.json'));"
+
+          for f in dev testing; do
+            for js in garage-store.js garage.js push.js sw.js feedback.js; do node --check "$f/$js"; done
+            node -e 'const fs=require("fs"),dir=process.argv[1],s=fs.readFileSync(dir+"/index.html","utf8");for(const m of s.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(m[1]);const v=JSON.parse(fs.readFileSync(dir+"/version.json")).version;if(!s.includes("const BUILD=\x27"+v+"\x27"))throw Error("Version mismatch");for(const f of fs.readdirSync(dir).filter(f=>f.endsWith(".webmanifest")))JSON.parse(fs.readFileSync(dir+"/"+f));' "$f"
+          done
