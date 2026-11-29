@@ -1,0 +1,2 @@
+# myGarage notifications
+Dedicated Worker, KV namespace and VAPID key. Requires MYGARAGE_LINK_TOKEN (random private code, at least 32 characters) in GitHub Actions secrets. Run the deployment manually on main. One subscription per private code; schedule times only, no vehicle details. Pushes are generic and may be coalesced; KV is eventually consistent, so delivery is best effort. Do not reuse myPanda credentials. The client must aggregate all vehicles before replacing a schedule. No cloud backup.
