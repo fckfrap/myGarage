@@ -18,4 +18,5 @@ jobs:
           node --check garage.js
           node --check push.js
           node --check sw.js
+          node tests/app.test.mjs
           node -e "const fs=require('fs'),s=fs.readFileSync('index.html','utf8');for(const m of s.matchAll(/<script>([\\s\\S]*?)<\\/script>/g))new Function(m[1]);JSON.parse(fs.readFileSync('manifest.webmanifest'));JSON.parse(fs.readFileSync('version.json'));"

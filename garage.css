@@ -38,3 +38,37 @@ header .christmas-logo166 img{width:clamp(140px,43vw,205px);max-height:52px}
 main>header{grid-template-columns:44px minmax(0,1fr) 44px;justify-items:center}
 main>header>.christmas-logo166{grid-column:2;grid-row:1;justify-self:center;width:min(100%,156px);margin:0}
 main>header>.christmas-logo166 img{display:block;width:100%;height:auto;max-height:40px;margin:0 auto}
+
+/* Beta 8: coherent shared controls and motion, without changing business logic */
+:root{--mg-radius:18px;--mg-control:12px;--mg-fast:160ms;--mg-motion:240ms}
+#content :is(.settings-card,.recordcard,.setting-group,.empty,.notice,.panel),#garageView172 .mg-switch,#home .mg-welcome{border-radius:var(--mg-radius)}
+#content :is(.settings-card,.setting-group,.recordcard){padding:16px;min-width:0}
+#content :is(.settings-card,.setting-group)>h2{margin:0 0 12px;font-size:18px;line-height:1.3;letter-spacing:-.025em}
+#content :is(.settings-card,.setting-group,.recordcard) p{line-height:1.5;overflow-wrap:anywhere}
+#content form label,dialog form label,#pushSettings14 label{display:block;line-height:1.45;font-weight:500;margin:0 0 12px;min-width:0}
+#content :is(input:not([type=checkbox]):not([type=file]),select,textarea),dialog :is(input:not([type=checkbox]),select,textarea){border-radius:var(--mg-control);min-height:46px;max-width:100%;font-size:16px}
+#content textarea,dialog textarea{min-height:88px;resize:vertical}
+#content .actions,dialog .actions{gap:8px;flex-wrap:wrap}
+#content .actions button,dialog .actions button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+#content .mg-field-help{display:block;margin:4px 0 8px;font-size:12px;line-height:1.45;color:var(--muted);font-weight:400}
+#pushSettings14 #pushStatus14{padding:12px 14px;border:1px solid var(--line);border-radius:var(--mg-control);background:var(--input);line-height:1.45;overflow-wrap:anywhere}
+#pushSettings14 #pushUrl14{font-size:12px;direction:ltr}
+#pushSettings14 .actions button:disabled{opacity:.48}
+#home .mg-welcome{padding:18px;display:grid;gap:8px}
+#home .mg-welcome h2,#home .mg-welcome p{margin:0}
+#home .mg-welcome .actions{margin-top:5px}
+#garageView172 .grid .tile{min-width:0;overflow-wrap:anywhere}
+#dock button{transition:color var(--mg-fast),background var(--mg-fast)}
+dialog{max-width:min(92vw,540px);max-height:85dvh;overflow:auto;border-radius:22px;border:1px solid var(--line);padding:20px}
+dialog::backdrop{background:#0008}
+@media(prefers-reduced-motion:no-preference){
+  :is(.primary,.secondary,.tile,.metric,.theme-choice,.palette-choice1725,#dock button,.header-settings){transition:transform var(--mg-fast) ease,background-color var(--mg-fast),border-color var(--mg-fast),color var(--mg-fast),opacity var(--mg-fast)}
+  :is(.primary,.secondary,.tile,.metric,.theme-choice,.palette-choice1725,#dock button,.header-settings):not(:disabled):active{transform:scale(.98)}
+  .screen-in{animation:mg-enter var(--mg-motion) cubic-bezier(.2,.75,.25,1) both!important}
+  .screen-back,.content-in{animation:mg-enter 180ms ease-out both!important}
+  dialog[open]{animation:mg-dialog 200ms cubic-bezier(.2,.75,.25,1) both}
+  @keyframes mg-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes mg-dialog{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+}
+@media(prefers-reduced-motion:reduce){.screen-in,.screen-back,.content-in,dialog[open]{animation:none!important}button{transition:none!important}}
+@media(max-width:380px){#content :is(.settings-card,.setting-group,.recordcard){padding:13px}#content .actions button{flex:1 1 130px}dialog{padding:15px}}
