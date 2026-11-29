@@ -11,7 +11,10 @@ Preliminary compliance checklist; not legal certification.
 - [ ] Promote verified splash changes to Testing and main.
 
 ## 2. Intellectual property
-- [ ] Audit third-party code and asset licenses, attribution and repository distribution terms.
+- [x] Preliminary inventory of dependencies and assets; see ASSET-LICENSE-AUDIT.md.
+- [ ] Complete provenance verification for individual code fragments, fonts, icons and seasonal artwork.
+- [ ] Decide repository distribution terms; no open-source license added.
+- [ ] Name clearance deferred by project owner; mandatory review before public commercial launch.
 
 ## 3. Privacy and GDPR (prioritize before wider testing)
 - [ ] Identify controller, contact, data flows, legal bases, retention, processors and transfers.
