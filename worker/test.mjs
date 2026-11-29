@@ -16,3 +16,16 @@ globalThis.fetch=async(url,init)=>{calls++;assert.equal(url,'https://web.push.ap
 const result=await request('/test','POST',{});assert.equal(result.status,200);assert.equal(calls,1);
 assert.equal((await request('/test','POST',{})).status,429);
 console.log('Web Push signing, encryption, transport options and rate limit passed with simulated provider.');
+
+const report={kind:'Bug',title:'Test',description:'Test description',device:'iPhone',version:'1.0.0-testing.4'};
+env.NOTIFICATIONS.list=async({prefix})=>({keys:[...store.keys()].filter(k=>k.startsWith(prefix)).map(name=>({name})),list_complete:true});
+const submit=(body,origin='https://fckfrap.github.io')=>worker.fetch(new Request('https://example.test/feedback',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','CF-Connecting-IP':'192.0.2.1'},body:JSON.stringify(body)}),env);
+assert.equal((await submit(report,'https://other.example')).status,403);
+assert.equal((await submit({...report,title:''})).status,400);
+assert.equal((await submit(report)).status,201);
+assert.equal((await worker.fetch(new Request('https://example.test/feedback'),env)).status,401);
+const reports=await (await request('/feedback')).json();assert.equal(reports.items.length,1);assert.equal(reports.items[0].title,'Test');
+for(let i=0;i<4;i++)assert.equal((await submit(report)).status,201);
+assert.equal((await submit(report)).status,429);
+assert.ok(store.has('schedule:v1'));
+console.log('Private feedback validation, authorization and daily quota checks passed.');

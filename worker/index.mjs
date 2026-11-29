@@ -50,11 +50,37 @@ async function send(env,s,type='reminder') {
   }catch{throw stageError('payload-encryption')}
   try{return await fetch(u.href,{method:'POST',redirect:'manual',headers:{TTL:'3600',Urgency:'normal',Authorization:auth,'Content-Encoding':'aes128gcm','Content-Type':'application/octet-stream'},body})}catch{throw stageError('provider-connection')}
 }
+async function feedback(r,e,p,m){
+  const kv=e.NOTIFICATIONS;if(!kv)return reply({error:'Feedback unavailable'},503);
+  if(m==='POST'&&p==='/feedback'){
+    if(r.headers.get('Origin')!==allowedOrigin)return reply({error:'Forbidden origin'},403);
+    if(!r.headers.get('Content-Type')?.startsWith('application/json'))return reply({error:'Invalid content type'},415);
+    const reader=r.body?.getReader();if(!reader)return reply({error:'Missing body'},400);
+    let size=0,parts=[];while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>16000){await reader.cancel();return reply({error:'Too large'},413)}parts.push(value)}
+    let b;try{b=JSON.parse(new TextDecoder().decode(concat(...parts)))}catch{return reply({error:'Invalid JSON'},400)}
+    const limits={kind:10,title:100,description:1800,device:80,version:40};
+    if(!b||typeof b!=='object'||Object.keys(b).some(k=>!Object.hasOwn(limits,k))||Object.entries(limits).some(([k,n])=>typeof b[k]!=='string'||b[k].length>n)||!['Bug','Miglioria'].includes(b.kind)||!b.title.trim()||!b.description.trim())return reply({error:'Invalid feedback'},400);
+    const ip=r.headers.get('CF-Connecting-IP')||'unknown',day=new Date().toISOString().slice(0,10);
+    if(!e.LINK_TOKEN)return reply({error:'Feedback unavailable'},503);
+    const hash=b64(await crypto.subtle.digest('SHA-256',enc.encode(e.LINK_TOKEN+'|feedback|'+day+'|'+ip)));
+    const rate='feedback-rate:'+day+':'+hash,global='feedback-total:'+day;
+    const count=Number(await kv.get(rate)||0),total=Number(await kv.get(global)||0);
+    if(count>=5||total>=100)return reply({error:'Daily limit reached'},429);
+    await kv.put(rate,String(count+1),{expirationTtl:172800});await kv.put(global,String(total+1),{expirationTtl:172800});
+    const id=crypto.randomUUID(),createdAt=new Date().toISOString();
+    await kv.put('feedback:'+createdAt+':'+id,JSON.stringify({id,createdAt,...Object.fromEntries(Object.keys(limits).map(k=>[k,b[k].trim()]))}),{expirationTtl:7776000});
+    return reply({ok:true,id},201);
+  }
+  if(!await authorized(r,e))return reply({error:'Unauthorized'},401);
+  if(m==='GET'&&p==='/feedback'){const cursor=new URL(r.url).searchParams.get('cursor');const page=await kv.list({prefix:'feedback:',limit:50,...(cursor?{cursor}:{})});const items=(await Promise.all(page.keys.map(k=>kv.get(k.name,'json')))).filter(Boolean);return reply({items,cursor:page.list_complete?null:page.cursor})}
+  return reply({error:'Not found'},404);
+}
 async function handle(r,e){
   const p=new URL(r.url).pathname,m=r.method;
   if(r.headers.has('Origin')&&r.headers.get('Origin')!==allowedOrigin) return reply({error:'Forbidden origin'},403);
   if(m==='OPTIONS')return new Response(null,{status:204,headers:cors});
   if(m==='GET'&&(p==='/'||p==='/health'))return reply({service:'mygarage-notifications',pushReady:ready(e),revision:'2026-11-29-r5'});
+  if(p==='/feedback')return feedback(r,e,p,m);
   if(!ready(e))return reply({error:'Service not configured'},503);
   if(!await authorized(r,e))return reply({error:'Unauthorized'},401);
   if(m==='GET'&&p==='/config')return reply({publicKey:publicKey(JSON.parse(e.VAPID_JWK))});
