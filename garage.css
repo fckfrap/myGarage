@@ -180,6 +180,6 @@ dialog.mg-vehicle-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(10
 #home .mg-home-switch .mg-vehicle-trigger,#garageView172 .mg-switch .mg-vehicle-trigger{width:100%;padding:9px 10px;background:var(--soft);border:1px solid var(--line);border-color:color-mix(in srgb,var(--line) 55%,var(--accent) 45%);border-radius:13px}
 #home .mg-home-switch .mg-vehicle-trigger{background:transparent;border:0}
 #home .mg-vehicle-trigger .mg-vchevron,#garageView172 .mg-vehicle-trigger .mg-vchevron{color:var(--accent)}
-#garageView172 #mgFavorite[aria-pressed=true]{opacity:1;cursor:default;color:var(--text);background:var(--input);border-color:var(--line)}
+#garageView172 #mgFavorite[aria-pressed=true]{opacity:1;cursor:pointer;color:var(--text);background:var(--input);border-color:var(--line)}
 #garageView172 #mgFavorite[aria-pressed=true] svg{fill:#f6c744;stroke:#f6c744}
-#garageView172 #mgFavorite[aria-pressed=true]:active{transform:none}
+
