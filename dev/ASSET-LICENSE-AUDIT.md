@@ -5,9 +5,9 @@ Data: 29 novembre 2026. Baseline: 5d3bcfa5f1719fa00036f761f2dd9af80f03c148. Veri
 |---|---|---|
 | HTML/CSS/JS Dev | index.html, garage.css, garage.js, push.js: nessun import di pacchetti esterni rilevato nei file esaminati; repository senza package.json o lockfile | Inventario preliminare; provenienza dei singoli frammenti non certificata |
 | Backend | worker/index.mjs e provision.mjs: API native e moduli Node incorporati | Verificare singoli frammenti, condizioni Cloudflare |
-| Logo tipografico | logo.svg: testo Arial/Helvetica/sans-serif, nessun font incorporato | Verificare font effettivo e uso nel marchio |
-| Logo natalizio | logo-christmas.svg: glifi convertiti in path; font originale non documentato | BLOCCANTE per verifica definitiva: identificare licenza o sostituire con font verificato |
-| Icone app e stagionali | icon.svg, icon-christmas.svg, icon-easter.svg, icon-halloween.svg, icon-newyear.svg: SVG locali | Provenienza dei tracciati e decorazioni da documentare; nessuna licenza presunta |
+| Logo tipografico | logo.svg: tracciati verificati Liberation Sans Bold Italic 2.1.5 | Provenienza tipografica documentata, OFL 1.1 |
+| Logo natalizio | Glifi verificati e lettera y normalizzata da Liberation Sans Bold Italic 2.1.5 | Font verificato; decorazione da documentare |
+| Icone app e stagionali | icon.svg, icon-christmas.svg, icon-easter.svg, icon-halloween.svg, icon-newyear.svg: SVG locali | Glifi verificati; decorazioni ancora da documentare; nessuna licenza presunta |
 | Icone menu | SVG inline nel codice | Fonte dei singoli disegni non accertata |
 | Font interfaccia | stack di sistema, nessun @font-face/import esterno rilevato nei file esaminati | Nessuna distribuzione di font identificata |
 | OpenStreetMap | iframe e attribuzione visibile, link copyright | Conservare attribuzione; verificare condizioni ODbL e servizio |
