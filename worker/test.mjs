@@ -43,3 +43,14 @@ assert.equal([...store.keys()].filter(k=>k.startsWith('tester-schedule:')).lengt
 assert.equal(store.get('schedule:v1'),mainBefore);
 assert.equal((await tester(a,'/test','POST',{})).status,409);
 console.log('Tester subscriptions isolated from each other and main.');
+
+const item=reports.items[0],reportPath='/feedback/'+item.createdAt+'/'+item.id;
+assert.equal((await worker.fetch(new Request('https://example.test'+reportPath,{method:'DELETE'}),env)).status,401);
+assert.equal((await request(reportPath,'PUT',{status:'invalid'})).status,400);
+assert.equal((await request(reportPath,'PUT',{status:'working'})).status,200);
+assert.equal((await request(reportPath,'PUT',{status:'resolved'})).status,200);
+assert.equal((await request(reportPath,'DELETE')).status,200);
+assert.equal((await request(reportPath,'DELETE')).status,404);
+assert.equal((await (await request('/feedback')).json()).items.length,4);
+assert.equal(store.get('schedule:v1'),mainBefore);
+console.log('Feedback status changes and authenticated deletion passed.');
