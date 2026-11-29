@@ -16,3 +16,9 @@ assert.ok(html.includes("const BUILD='"+v+"'"));assert.ok(html.includes('splash-
 console.log('Vehicle isolation, notification defaults, shared cooldown and version consistency passed.');
 
 run("localStorage.setItem(garageKey('auto','a'),JSON.stringify({modello:'Fiat Panda'}));localStorage.setItem(garageKey('auto','b'),JSON.stringify({modello:'  '}))");assert.equal(run("garageConfiguredVehicles().map(v=>v.id).join(',')"),'a');assert.equal(run("garageVehicles.length"),2);
+
+// Seasonal calendar excludes spring and summer.
+const seasonSource23=html.match(/function season178\(m,d\)\{[^}]+\}/)[0];
+const season23=vm.runInNewContext(seasonSource23+';season178');
+for(const month of [4,6,7,8])assert.equal(season23(month,15),'');
+assert.equal(season23(10,31),'halloween');assert.equal(season23(12,31),'newyear');assert.equal(season23(1,1),'newyear');
