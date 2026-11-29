@@ -77,3 +77,67 @@ dialog::backdrop{background:#0008}
 .parking-screen169 .mg-parking-card{display:grid;gap:12px;min-width:0;padding:16px;border-radius:18px}.parking-screen169 .mg-parking-card h2,.parking-screen169 .mg-parking-card p{margin:0}.mg-park-clock{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mg-park-clock>div{display:grid;gap:6px;min-width:0;background:var(--input);border:1px solid var(--line);border-radius:13px;padding:12px}.mg-park-clock small{font-size:12px;color:var(--muted)}.mg-park-clock strong{font-size:clamp(16px,4vw,23px);line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:var(--accent)}.mg-park-clock .mg-park-expired{color:var(--danger)}.mg-park-presets,.mg-park-actions{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}.mg-park-presets{grid-template-columns:repeat(4,minmax(0,1fr))}.parking-screen169 .mg-park-presets button{font-size:12px;padding:6px;min-height:44px;white-space:nowrap}.mg-park-presets button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:var(--soft)}.mg-park-actions button,.mg-parking-card #lookup178{width:100%;min-height:44px;font-size:14px}.mg-parking-card #minutes178{margin:0;width:100%}.mg-parking-card label{margin:0;font-size:14px}.mg-park-hint{font-size:12px;line-height:1.5;color:var(--muted)}.mg-park-privacy{border:1px solid var(--line);border-radius:14px;padding:12px;color:var(--muted);font-size:13px}.mg-park-privacy summary{cursor:pointer}.mg-park-privacy p{margin:10px 0 0}.park-summary169>p:empty{display:none}.park-summary169>button,.park-summary169>a,.park-notes169>button{width:100%;min-height:44px}.park-notes169 input{width:100%}@media(max-width:340px){.mg-park-presets{grid-template-columns:repeat(2,minmax(0,1fr))}.mg-park-actions{grid-template-columns:1fr}}
 
 .mg-park-datetime{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px}.mg-park-datetime label{display:grid;gap:6px;min-width:0}.mg-park-datetime input{width:100%;min-width:0;margin:0;font-size:16px}.mg-parking-card [hidden]{display:none!important}@media(max-width:340px){.mg-park-datetime{grid-template-columns:1fr}}
+
+/* Beta 15: shared visual hierarchy, compact mobile cards */
+:root{--mg-card-radius:18px;--mg-control-radius:13px;--mg-gap:12px}
+main{min-width:0}
+#garageView172 .garage-intro172{padding:8px 0 5px}
+#garageView172 .garage-intro172 h1{font-size:clamp(25px,5vw,32px);margin:0 0 5px;line-height:1.18}
+#garageView172 .garage-intro172 p{font-size:14px;margin:0;line-height:1.4}
+#garageView172 .mg-switch{margin:10px 0 14px;padding:13px;gap:10px;border-radius:var(--mg-card-radius)}
+#garageView172 .mg-switch label{font-size:12px;font-weight:600;letter-spacing:.01em;display:grid;gap:6px;color:var(--muted)}
+#garageView172 .mg-switch select{font-size:16px;min-height:46px;border-radius:var(--mg-control-radius);color:var(--text);width:100%}
+#garageView172 .mg-switch .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#garageView172 .mg-switch .actions button{display:flex;align-items:center;justify-content:center;gap:5px;font-size:12px;font-weight:650;padding:7px 4px;min-height:44px;min-width:0;border-radius:12px}
+.mg-switch .actions svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mg-switch button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:var(--soft)}
+#garageView172 #menu{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0}
+#garageView172 #menu .tile{position:relative;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto 1fr;align-content:start;align-items:start;gap:5px 6px;min-height:112px;padding:12px;border-radius:var(--mg-card-radius);text-align:left;overflow:hidden}
+#garageView172 #menu .tile>svg{grid-column:1;grid-row:1;width:34px;height:34px;padding:7px;border-radius:11px;margin:0 0 2px;stroke-width:1.7}
+#garageView172 #menu .tile>b{grid-column:1/-1;grid-row:2;font-size:14px;font-weight:700;line-height:1.25;margin:0;overflow-wrap:anywhere}
+#garageView172 #menu .tile>small{grid-column:1/-1;grid-row:3;font-size:12px;line-height:1.35;margin:0;color:var(--muted)}
+#garageView172 #menu .tile:after{grid-column:2;grid-row:1;position:static;transform:none;align-self:center;font-size:20px;color:var(--muted)}
+#garageView172 .garage-settings172,#garageView172 .data-tools .data-action{border-radius:var(--mg-card-radius)!important}
+#home .mg-home-switch{border-radius:var(--mg-card-radius);gap:5px 8px}
+#home .mg-home-switch button{min-height:44px;font-weight:650}
+#home .mg-welcome{border-radius:var(--mg-card-radius);padding:16px}
+#home .mg-welcome h2{font-size:20px;line-height:1.25}
+#home .mg-welcome p{font-size:14px}
+#home .hero,#home .metric,#home .range1712,#home #statusHome1728,#home .hu-row{border-radius:var(--mg-card-radius)}
+#home .metric{padding:14px;min-width:0}
+#home .metric b{font-size:clamp(17px,4.7vw,24px);line-height:1.2;overflow-wrap:anywhere}
+#home .metric small{font-size:12px;line-height:1.35}
+#content :is(.settings-card,.setting-group,.recordcard,.cal-panel,.cal-agenda,.empty,.panel,.overview .metric){border-radius:var(--mg-card-radius);min-width:0;box-shadow:none}
+#content :is(.settings-card,.setting-group,.recordcard,.cal-panel,.cal-agenda){padding:15px}
+#content :is(.settings-card,.setting-group)>h2{font-size:18px;font-weight:700;line-height:1.3;margin:0 0 12px}
+#content :is(.settings-card,.setting-group)>h3{font-size:15px;line-height:1.35}
+#content .recordcard .actions{display:flex;gap:7px;flex-wrap:wrap}
+#content .recordcard .actions button{flex:1 1 100px;min-height:44px}
+#content .setting-row{min-height:48px;padding-block:11px;gap:9px}
+#content .setting-row small{font-size:12px;line-height:1.4}
+#content :is(input:not([type=checkbox]):not([type=file]),select,textarea),dialog :is(input:not([type=checkbox]):not([type=file]),select,textarea){min-height:46px;border-radius:var(--mg-control-radius);font-size:16px;min-width:0}
+#content :is(.primary,.secondary),dialog :is(.primary,.secondary){border-radius:var(--mg-control-radius);min-height:44px;font-size:14px;font-weight:650;line-height:1.3;white-space:normal}
+#content .cal-head{gap:10px;align-items:center}
+#content .cal-head strong{font-size:20px;line-height:1.25}
+#content .cal-controls{display:flex;gap:6px}
+#content .cal-controls button{min-width:44px;padding:5px}
+#content .cal-summary{gap:4px;padding:8px 0}
+#content .cal-stat{min-width:0;padding:5px 3px}
+#content .cal-stat small{font-size:11px;overflow-wrap:anywhere}
+#content .cal-grid{gap:3px}
+#content .cal-grid button{min-width:0;min-height:44px;font-size:14px;border-radius:10px}
+#content .cal-toolbar{gap:8px;flex-wrap:wrap}
+#content .smart-grid178{gap:8px}
+#content .smart-grid178>div{padding:11px;min-width:0}
+#content .smart-grid178 b{font-size:clamp(16px,4vw,20px);overflow-wrap:anywhere}
+#content .mg-parking-card{display:grid;gap:11px}
+#content .mg-park-presets button{font-size:12px;padding:6px 3px}
+#dock{border-radius:20px;padding-block:4px 5px}
+#dock button{min-height:54px}
+#dock .dock-label16{font-size:11px}
+#dock .dock-icon16{height:30px}
+#appFooter{font-size:11px;line-height:1.5;padding-inline:12px;overflow-wrap:anywhere}
+@media(min-width:650px){#garageView172 #menu{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#garageView172 #menu .tile{padding:16px;min-height:128px}#garageView172 #menu .tile>b{font-size:16px}#garageView172 #menu .tile>small{font-size:13px}}
+@media(max-width:340px){#garageView172 .mg-switch .actions button{flex-direction:column;font-size:11px}#garageView172 #menu .tile{padding:10px}#garageView172 #menu .tile>b{font-size:13px}#content .cal-grid{gap:1px}#dock .dock-label16{font-size:10px}}
+@media(prefers-reduced-motion:no-preference){#garageView172 #menu .tile,#home .metric,.mg-switch button,.cal-grid button,.setting-row.setting-action{transition:background-color .16s ease,border-color .16s ease,transform .16s ease,color .16s ease}#garageView172 #menu .tile:active,#home .metric:active,.mg-switch button:not(:disabled):active,.cal-grid button:active{transform:scale(.98)}}
+@media(prefers-reduced-motion:reduce){#garageView172 #menu .tile,#home .metric,.mg-switch button,.cal-grid button,.setting-row.setting-action{transition:none!important}}
