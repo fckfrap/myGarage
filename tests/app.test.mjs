@@ -17,8 +17,16 @@ console.log('Vehicle isolation, notification defaults, shared cooldown and versi
 
 run("localStorage.setItem(garageKey('auto','a'),JSON.stringify({modello:'Fiat Panda'}));localStorage.setItem(garageKey('auto','b'),JSON.stringify({modello:'  '}))");assert.equal(run("garageConfiguredVehicles().map(v=>v.id).join(',')"),'a');assert.equal(run("garageVehicles.length"),2);
 
-// Seasonal calendar excludes spring and summer.
-const seasonSource23=html.match(/function season178\(m,d\)\{[^}]+\}/)[0];
-const season23=vm.runInNewContext(seasonSource23+';season178');
-for(const month of [4,6,7,8])assert.equal(season23(month,15),'');
-assert.equal(season23(10,31),'halloween');assert.equal(season23(12,31),'newyear');assert.equal(season23(1,1),'newyear');
+// Easter is movable; no generic spring or summer theme.
+const seasonSource24=html.slice(html.indexOf('function easter178(y)'),html.indexOf('}',html.indexOf('function season178('))+1);
+const season24=vm.runInNewContext(seasonSource24+';season178');
+for(const month of [6,7,8])assert.equal(season24(month,15,2027),'');
+assert.equal(season24(4,15,2027),'');
+assert.equal(season24(3,21,2027),'easter');
+assert.equal(season24(3,28,2027),'easter');
+assert.equal(season24(3,29,2027),'easter');
+assert.equal(season24(3,30,2027),'');
+assert.equal(season24(4,5,2026),'easter');
+assert.equal(season24(10,31,2027),'halloween');
+assert.equal(season24(12,31,2027),'newyear');
+assert.equal(season24(1,1,2027),'newyear');
