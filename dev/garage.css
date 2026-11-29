@@ -194,81 +194,62 @@ dialog.mg-vehicle-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(10
 
 .testing-install details{border-top:1px solid var(--line);padding:12px 0}.testing-install summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none;min-height:48px}.testing-install summary::-webkit-details-marker{display:none}.testing-install summary::after{content:'›';margin-left:auto;color:var(--accent);font-size:23px}.testing-install details[open] summary::after{transform:rotate(90deg)}.testing-install summary svg{width:24px;height:24px;stroke:var(--accent);stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}.testing-install summary span{display:grid;gap:3px}.testing-install summary small{color:var(--muted);font-size:12px}.testing-install ol{padding-inline-start:23px;line-height:1.55;margin:10px 0}.testing-install li{padding-block:5px}.testing-install p{line-height:1.5}
 
-/* Dev 2 — desktop workspace; mobile and touch layouts retain existing rules. */
-@media (min-width:1000px) and (min-height:540px) {
-  :root{--dev-sidebar:216px;--dev-space:clamp(20px,2.2vw,36px)}
-  html,body{min-height:100%;height:auto;overflow:auto}
+
+/* Dev 3: responsive placement only. Original components and visual rules remain shared. */
+@media (min-width:1000px) {
+  :root{--dev-nav:180px;--dev-gap:16px;--dev-pad:clamp(18px,2vw,32px)}
+  html,body{height:auto;min-height:100%;overflow:visible}
   body{display:block}
-  main{box-sizing:border-box;width:calc(100% - var(--dev-sidebar));max-width:1500px;margin:0 auto 0 var(--dev-sidebar);padding:0 var(--dev-space) 32px;min-height:100vh}
-  main>header{position:sticky;top:0;z-index:15;display:grid;grid-template-columns:48px minmax(0,1fr) 48px;min-height:76px;margin:0 calc(-1 * var(--dev-space)) 16px;padding:12px var(--dev-space);background:var(--bg);border-bottom:1px solid var(--line)}
-  main>header>.christmas-logo166{width:190px;max-width:100%}
-  main>header>.christmas-logo166 img{max-height:48px}
-  #dock{position:fixed;inset:0 auto 0 0;width:var(--dev-sidebar);height:100dvh;display:flex!important;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;padding:24px 14px;border:0;border-right:1px solid var(--line);border-radius:0;margin:0;box-shadow:none;background:var(--card);overflow-y:auto}
-  #dock::before{content:"myGarage DEV";display:block;padding:12px 12px 24px;font-size:16px;font-weight:750;letter-spacing:-.025em;color:var(--text)}
-  #dock button{display:flex;flex:none;align-items:center;justify-content:flex-start;gap:12px;width:100%;max-width:none;min-height:54px;padding:10px 12px;text-align:left;border:1px solid transparent;border-radius:12px}
-  #dock .dock-icon16{width:32px;height:32px;flex:0 0 32px}
-  #dock .dock-label16{font-size:14px;font-weight:650;white-space:normal;text-align:left}
-  #dock button.active{border-color:var(--accent);background:var(--soft);color:var(--accent)}
-  #dock button.active:after{display:none}
-  main>.testing-banner{margin:0 0 18px;max-width:none}
-  #home:not(.hidden){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:14px 20px}
-  #home>*,#garageView172>*,#content>*{min-width:0}
-  #home>#greeting1731,#home>.mg-home-switch,#home>.mg-welcome{grid-column:1/-1;margin:0}
-  #home>#greeting1731{font-size:30px;padding:4px 0 8px}
-  #home>.mg-home-switch{max-width:560px}
-  #home>.hero{grid-column:1;grid-row:auto;margin:0;align-self:stretch;padding:24px}
-  #home>#dashboard{grid-column:2;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-self:start}
-  #home>#dashboard .metric{margin:0;min-height:104px}
-  #home>#dashboard .range1712{grid-column:1/-1;min-height:180px}
-  #home>#statusHome1728,#home>#parkingHome1610,#home>#alerts{grid-column:1/-1;margin:0}
-  #home>button:not([hidden]){align-self:stretch}
-  #home>#alerts:empty{display:none}
-  #home>.hero .vehicle,#home>.hero #mgPlate{max-width:380px;margin-inline:auto}
-  #home>.hero h1{font-size:clamp(24px,2.2vw,34px)}
-  #home>.hero .plate-wrap{width:100%;min-width:0}
-  #home>.hero #mgPlate svg{max-height:120px}
-  #home>:not(.hero):not(#dashboard):not(.mg-home-switch):not(.mg-welcome):not(#greeting1731){grid-column:1/-1}
-  #home>[hidden],#home.hidden,#garageView172.hidden,#detail.hidden{display:none!important}
-  #garageView172 .garage-intro172 h1{font-size:34px}
-  #garageView172 .mg-switch{display:grid;grid-template-columns:minmax(230px,1fr) minmax(300px,1fr);align-items:center;padding:16px;margin:14px 0 20px}
-  #garageView172 #menu{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-  #garageView172 #menu .tile:not([hidden]){min-height:110px;padding:18px;gap:6px 12px}
-  #garageView172 #menu .tile>b{font-size:16px}
-  #garageView172 #menu .tile>small{font-size:13px}
+  main{box-sizing:border-box;width:calc(100% - var(--dev-nav));max-width:1480px;margin:0 auto 0 var(--dev-nav);padding:24px var(--dev-pad) 40px;min-width:0}
+  main>header{margin-inline:0}
+  #dock{position:fixed;inset:0 auto 0 0;width:var(--dev-nav);height:100dvh;display:flex!important;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;padding:24px 10px;margin:0;border-radius:0;overflow-y:auto}
+  #dock button{display:flex;flex:none;align-items:center;justify-content:flex-start;width:100%;max-width:none;gap:8px;padding-inline:10px;text-align:left}
+  #dock .dock-icon16{flex:0 0 40px;width:40px}
+  #dock .dock-label16{text-align:left;min-width:0}
+  #dock button.active:after{bottom:50%;left:4px;width:3px;height:14px;transform:translateY(50%)}
+  main>.testing-banner{margin-inline:0}
+  #home:not(.hidden){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--dev-gap);align-items:start}
+  #home>*{grid-column:1/-1;min-width:0;margin-block:0}
+  #home>.hero,#home>#dashboard{grid-column:auto}
+  #home>#dashboard{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  #home>.hero{align-self:start}
+  #home>.hero .vehicle,#home>.hero #mgPlate{max-width:360px;margin-inline:auto}
+  #home>.hero .plate-wrap{min-width:0;max-width:100%}
+  #home>#greeting1731,#home>.mg-home-switch,#home>.mg-welcome{margin-block:0}
+  #home>[hidden],#home.hidden,#detail.hidden,#garageView172.hidden{display:none!important}
+  #garageView172 .mg-switch{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+  #garageView172 #menu{grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:var(--dev-gap)}
+  #garageView172 #menu .tile:not([hidden]){height:100%;min-width:0}
   #garageView172 .data-tools{max-width:none}
-  #detail .section-heading{margin:14px 0 22px}
-  #detail .section-heading h1{font-size:34px}
-  #detail #content{max-width:none;min-width:0}
-  #detail .settings-shell{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
-  #detail .settings-shell>.mg-profile21,#detail .settings-shell>.dev-tools{grid-column:1/-1}
-  #detail .settings-shell>.setting-group{padding:20px}
-  #content .cal-layout{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px}
-  #content .cal-grid button{min-height:64px}
-  #content .parking-screen169{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
-  #content .parking-screen169>.park-hero169{grid-column:1/-1}
-  #content .park-map168{min-height:300px}
-  #content .recordcard{padding:18px}
-  #detail #content .overview{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
-  #content .filterrow>*{flex:1 1 170px}
-  #content input:not([type=checkbox]):not([type=radio]),#content select,#content textarea{max-width:100%}
-  dialog:not(.mg-vehicle-sheet){width:min(600px,90vw);max-width:90vw}
-  dialog.mg-vehicle-sheet{inset:0;margin:auto;width:min(520px,90vw);max-width:90vw;max-height:80dvh;border-radius:22px;padding:22px}
-  #toast{max-width:min(480px,70vw)}
-  #appFooter{margin-top:28px;padding:18px 0;border-top:1px solid var(--line);text-align:left}
-  :is(button,a,input,select,textarea):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  #detail,#detail #content{min-width:0;max-width:none}
+  #detail #content .settings-shell{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  #detail .settings-shell>.mg-profile21{grid-column:1/-1}
+  #content .cal-layout{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--dev-gap)}
+  #content .parking-screen169{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:var(--dev-gap)}
+  #content .parking-screen169>.park-hero169{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:var(--dev-gap)}
+  #content .park-hero169>*{min-width:0}
+  #content .park-map168{min-height:260px}
+  #detail #content .overview{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px}
+  #docList16{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+  #docList16>.recordcard{margin:0;min-width:0}
+  #content .filterrow>*{min-width:0;flex:1 1 150px}
+  dialog.mg-vehicle-sheet{inset:0;margin:auto;max-height:80dvh}
+  #appFooter{margin-top:24px}
 }
-@media (min-width:1400px) and (min-height:540px) {
-  #home:not(.hidden){grid-template-columns:minmax(360px, .9fr) minmax(0,1.3fr);gap:18px 24px}
-  #home>#dashboard{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #garageView172 #menu{grid-template-columns:repeat(4,minmax(0,1fr))}
-}
-@media (min-width:1000px) and (max-width:1199px) and (min-height:540px) {
-  :root{--dev-sidebar:180px;--dev-space:18px}
+@media (min-width:1000px) and (max-width:1199px){
+  :root{--dev-nav:156px;--dev-pad:18px;--dev-gap:12px}
   #home:not(.hidden){grid-template-columns:minmax(0,1fr)}
   #home>.hero,#home>#dashboard{grid-column:1/-1}
-  #home>#dashboard{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #content .cal-layout{grid-template-columns:minmax(0,1fr)}
+  #content .cal-layout,#content .parking-screen169>.park-hero169{grid-template-columns:minmax(0,1fr)}
+  #garageView172 .mg-switch{grid-template-columns:minmax(0,1fr)}
 }
-@media (min-width:1000px) and (hover:hover) and (pointer:fine) {
-  #dock button:not(.active):hover,#garageView172 #menu .tile:hover,#home .metric:hover{background:var(--soft);border-color:var(--accent)}
+@media (min-width:1400px){
+  #garageView172 #menu{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
+@media (min-width:1200px){
+  #content:has(> .recordcard){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px}
+  #content:has(> .recordcard)>*{grid-column:1/-1;min-width:0}
+  #content:has(> .recordcard)>.recordcard{grid-column:auto;margin:0}
+  #content:has(> .recordcard)>form,#content:has(> .recordcard)>details{max-width:none}
 }
