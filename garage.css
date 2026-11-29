@@ -141,3 +141,32 @@ main{min-width:0}
 @media(max-width:340px){#garageView172 .mg-switch .actions button{flex-direction:column;font-size:11px}#garageView172 #menu .tile{padding:10px}#garageView172 #menu .tile>b{font-size:13px}#content .cal-grid{gap:1px}#dock .dock-label16{font-size:10px}}
 @media(prefers-reduced-motion:no-preference){#garageView172 #menu .tile,#home .metric,.mg-switch button,.cal-grid button,.setting-row.setting-action{transition:background-color .16s ease,border-color .16s ease,transform .16s ease,color .16s ease}#garageView172 #menu .tile:active,#home .metric:active,.mg-switch button:not(:disabled):active,.cal-grid button:active{transform:scale(.98)}}
 @media(prefers-reduced-motion:reduce){#garageView172 #menu .tile,#home .metric,.mg-switch button,.cal-grid button,.setting-row.setting-action{transition:none!important}}
+
+/* Beta 16: shared vehicle picker and compact garage modules */
+#home .mg-home-switch{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px;margin:0 0 12px}
+#garageView172 .mg-switch{padding:12px;gap:9px;margin:8px 0 12px}
+#home .mg-vehicle-trigger,#garageView172 .mg-vehicle-trigger,.mg-vehicle-sheet .mg-vehicle-option{display:flex;align-items:center;gap:10px;width:100%;min-width:0;min-height:56px;text-align:left;border:0;background:transparent;color:var(--text);padding:5px;border-radius:13px}
+.mg-vicon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:12px;background:var(--input);color:var(--accent)}
+.mg-vicon svg,.mg-vchevron{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.mg-vcopy{display:grid;gap:4px;min-width:0;flex:1}
+.mg-vcopy small{font-size:11px;font-weight:500;line-height:1.3;color:var(--muted)}
+.mg-vcopy b{font-size:15px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.mg-vchevron{flex:0 0 16px;width:16px;height:16px;color:var(--muted)}
+#home #mgHomeManage{font-size:12px;min-height:44px;padding:8px 10px;border-radius:12px}
+#garageView172 .mg-switch .actions button{min-height:44px}
+#garageView172 .garage-intro172{padding:4px 0 0}
+#garageView172 #menu .tile:not([hidden]){display:grid;grid-template-columns:36px minmax(0,1fr) 12px;grid-template-rows:auto auto;align-content:center;align-items:center;gap:4px 8px;min-height:94px;padding:12px}
+#garageView172 #menu .tile>svg{grid-column:1;grid-row:1/3;align-self:center;margin:0;width:36px;height:36px}
+#garageView172 #menu .tile>b{grid-column:2;grid-row:1;font-size:14px;line-height:1.25;align-self:end}
+#garageView172 #menu .tile>small{grid-column:2;grid-row:2;font-size:11px;line-height:1.35;align-self:start}
+#garageView172 #menu .tile:after{grid-column:3;grid-row:1/3;align-self:center;font-size:18px}
+dialog.mg-vehicle-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,520px);max-width:100%;max-height:min(80dvh,660px);box-sizing:border-box;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;background:var(--card);color:var(--text);overflow:auto}
+.mg-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.mg-sheet-head h2{font-size:20px;margin:0}.mg-sheet-close{width:44px;height:44px;padding:0;font-size:24px}
+.mg-vehicle-list{display:grid;gap:8px;margin-bottom:14px}
+.mg-vehicle-sheet .mg-vehicle-option{padding:11px;background:var(--input);border:1px solid var(--line);min-height:65px}
+.mg-vehicle-sheet .mg-vehicle-option[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
+.mg-vcheck{color:var(--accent);font-size:20px;flex:none}.mg-sheet-add{width:100%}
+@media(max-width:390px){#garageView172 #menu .tile:not([hidden]){grid-template-columns:30px minmax(0,1fr) 9px;gap:4px 6px;padding:10px}#garageView172 #menu .tile>svg{width:30px;height:30px;padding:6px}#garageView172 #menu .tile>b{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){dialog.mg-vehicle-sheet[open]{animation:mg-sheet-in 230ms cubic-bezier(.2,.75,.25,1) both}@keyframes mg-sheet-in{from{opacity:.4;transform:translateY(24px)}to{opacity:1;transform:none}}}
+@media(prefers-reduced-motion:reduce){dialog.mg-vehicle-sheet[open]{animation:none!important}}
