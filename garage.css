@@ -21,3 +21,12 @@ html[data-christmas=true] #splash7 .christmas-logo166 .christmas-hat166{right:5%
 #pushUrl14{font-size:12px;min-width:0}#mgPreview{margin-top:8px}
 dialog:has(#mgPreview){max-height:85dvh;overflow:auto}
 html[data-christmas=true] .christmas-logo166 img{content:url("logo-christmas.svg")}
+
+/* Beta 4: one scalable wordmark, integrated festive hat */
+#splash7 .splash-center7{width:min(88vw,400px);gap:19px}
+#splash7 .christmas-logo166{display:block;width:100%;max-width:100%;margin:0 auto;line-height:0}
+#splash7 .christmas-logo166 img{display:block;width:100%;height:auto;max-width:none;max-height:none;aspect-ratio:600/145;object-fit:contain}
+html[data-christmas=true] .christmas-logo166 .christmas-hat166,html[data-christmas=true] #splash7 .christmas-hat166{display:none!important}
+#splash7 .christmas-greeting166{margin:0;line-height:1.4}
+header .christmas-logo166 img{width:clamp(140px,43vw,205px);max-height:52px}
+#pushTest14{font-variant-numeric:tabular-nums}
