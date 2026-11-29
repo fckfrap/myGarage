@@ -48,13 +48,13 @@ async function send(env,s,type='reminder') {
     const ciphertext=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:nonce},aes,concat(enc.encode(JSON.stringify({type})),Uint8Array.of(2))));
     body=concat(salt,Uint8Array.of(0,0,16,0,server.length),server,ciphertext);
   }catch{throw stageError('payload-encryption')}
-  try{return await fetch(u.href,{method:'POST',redirect:'error',headers:{TTL:'3600',Urgency:'normal',Authorization:auth,'Content-Encoding':'aes128gcm','Content-Type':'application/octet-stream'},body})}catch{throw stageError('provider-connection')}
+  try{return await fetch(u.href,{method:'POST',redirect:'manual',headers:{TTL:'3600',Urgency:'normal',Authorization:auth,'Content-Encoding':'aes128gcm','Content-Type':'application/octet-stream'},body})}catch{throw stageError('provider-connection')}
 }
 async function handle(r,e){
   const p=new URL(r.url).pathname,m=r.method;
   if(r.headers.has('Origin')&&r.headers.get('Origin')!==allowedOrigin) return reply({error:'Forbidden origin'},403);
   if(m==='OPTIONS')return new Response(null,{status:204,headers:cors});
-  if(m==='GET'&&(p==='/'||p==='/health'))return reply({service:'mygarage-notifications',pushReady:ready(e),revision:'2026-11-29-r4'});
+  if(m==='GET'&&(p==='/'||p==='/health'))return reply({service:'mygarage-notifications',pushReady:ready(e),revision:'2026-11-29-r5'});
   if(!ready(e))return reply({error:'Service not configured'},503);
   if(!await authorized(r,e))return reply({error:'Unauthorized'},401);
   if(m==='GET'&&p==='/config')return reply({publicKey:publicKey(JSON.parse(e.VAPID_JWK))});

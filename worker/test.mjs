@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {generateKeyPairSync,webcrypto} from 'node:crypto';
+import worker from './index.mjs';
+const b64=b=>Buffer.from(b).toString('base64url');
+const {privateKey}=generateKeyPairSync('ec',{namedCurve:'prime256v1'});
+const pair=await webcrypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']);
+const client=new Uint8Array(await webcrypto.subtle.exportKey('raw',pair.publicKey));
+const secret=webcrypto.getRandomValues(new Uint8Array(16));
+const store=new Map();
+const env={VAPID_JWK:JSON.stringify(privateKey.export({format:'jwk'})),LINK_TOKEN:'test-only-not-a-real-secret-123456789',NOTIFICATIONS:{get:async(k,t)=>t==='json'?JSON.parse(store.get(k)||'null'):store.get(k),put:async(k,v)=>store.set(k,v),delete:async k=>store.delete(k)}};
+const request=(path,method='GET',body)=>worker.fetch(new Request('https://example.test'+path,{method,headers:{Authorization:'Bearer '+env.LINK_TOKEN,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})}),env);
+assert.equal((await request('/config')).status,200);
+assert.equal((await request('/schedule','PUT',{subscription:{endpoint:'https://web.push.apple.com/test-only',keys:{p256dh:b64(client),auth:b64(secret)}},times:[]})).status,200);
+let calls=0;
+globalThis.fetch=async(url,init)=>{calls++;assert.equal(url,'https://web.push.apple.com/test-only');assert.equal(init.redirect,'manual');assert.equal(init.method,'POST');assert.equal(init.headers['Content-Encoding'],'aes128gcm');assert.ok(init.body.length>100);assert.match(init.headers.Authorization,/^vapid t=/);return new Response(null,{status:201})};
+const result=await request('/test','POST',{});assert.equal(result.status,200);assert.equal(calls,1);
+assert.equal((await request('/test','POST',{})).status,429);
+console.log('Web Push signing, encryption, transport options and rate limit passed with simulated provider.');

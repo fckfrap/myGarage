@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: '22'
       - name: Check Worker syntax
-        run: node --check worker/index.mjs && node --check worker/provision.mjs
+        run: node --check worker/index.mjs && node --check worker/provision.mjs && node worker/test.mjs
       - name: Provision and deploy dedicated Worker
         working-directory: worker
         env:
