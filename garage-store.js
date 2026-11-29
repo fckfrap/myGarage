@@ -1,0 +1,13 @@
+'use strict';
+const GARAGE_PREFIX='mygarage:';
+function garageRead(k,d){try{return JSON.parse(localStorage.getItem(GARAGE_PREFIX+k))??d}catch{return d}}
+function garageWrite(k,v){localStorage.setItem(GARAGE_PREFIX+k,JSON.stringify(v))}
+function garageId(){return crypto.randomUUID()}
+let garageVehicles=garageRead('vehicles',[]);
+if(!Array.isArray(garageVehicles))garageVehicles=[];
+garageVehicles=garageVehicles.filter(v=>v&&typeof v.id==='string'&&/^[a-zA-Z0-9-]+$/.test(v.id));
+let garageActive=garageRead('active','');
+if(!garageVehicles.some(v=>v.id===garageActive)){garageActive=garageVehicles[0]?.id||garageId();if(!garageVehicles.length)garageVehicles=[{id:garageActive}];garageWrite('vehicles',garageVehicles);garageWrite('active',garageActive)}
+function garageKey(k,id=garageActive){return GARAGE_PREFIX+(['pushConfig','pushSync','profile'].includes(k)?k:'vehicle:'+id+':'+k)}
+function garageVehicleRead(id,k,d){try{return JSON.parse(localStorage.getItem(garageKey(k,id)))??d}catch{return d}}
+function garageNotificationRecords(defaults){return garageVehicles.flatMap(v=>{const pref=garageVehicleRead(v.id,'pushPrefs',{}),p={...defaults,...pref};return garageVehicleRead(v.id,'records',[]).map(r=>({r,p}))})}

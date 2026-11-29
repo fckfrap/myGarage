@@ -1,0 +1,21 @@
+name: Check myGarage app
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check garage-store.js
+          node --check garage.js
+          node --check push.js
+          node --check sw.js
+          node -e "const fs=require('fs'),s=fs.readFileSync('index.html','utf8');for(const m of s.matchAll(/<script>([\\s\\S]*?)<\\/script>/g))new Function(m[1]);JSON.parse(fs.readFileSync('manifest.webmanifest'));JSON.parse(fs.readFileSync('version.json'));"
