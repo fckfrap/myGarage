@@ -29,3 +29,17 @@ for(let i=0;i<4;i++)assert.equal((await submit(report)).status,201);
 assert.equal((await submit(report)).status,429);
 assert.ok(store.has('schedule:v1'));
 console.log('Private feedback validation, authorization and daily quota checks passed.');
+
+const tester=(token,path,method='GET',body)=>worker.fetch(new Request('https://example.test/testing'+path,{method,headers:{Origin:'https://fckfrap.github.io',Authorization:'Bearer '+token,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})}),env);
+const a='a'.repeat(64),b='b'.repeat(64),sub=n=>({endpoint:'https://web.push.apple.com/tester-'+n,keys:{p256dh:b64(client),auth:b64(secret)}});
+const mainBefore=store.get('schedule:v1');
+assert.equal((await tester(a,'/config')).status,200);
+assert.equal((await tester('bad','/config')).status,401);
+assert.equal((await tester(a,'/schedule','PUT',{subscription:sub('a'),times:[]})).status,200);
+assert.equal((await tester(b,'/schedule','PUT',{subscription:sub('b'),times:[]})).status,200);
+assert.equal([...store.keys()].filter(k=>k.startsWith('tester-schedule:')).length,2);
+assert.equal((await tester(a,'/schedule','DELETE')).status,200);
+assert.equal([...store.keys()].filter(k=>k.startsWith('tester-schedule:')).length,1);
+assert.equal(store.get('schedule:v1'),mainBefore);
+assert.equal((await tester(a,'/test','POST',{})).status,409);
+console.log('Tester subscriptions isolated from each other and main.');
