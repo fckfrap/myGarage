@@ -21,10 +21,10 @@ function publicKey(j){return b64(Uint8Array.from([4,...decode(j.x),...decode(j.y
 function decode(s){return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),c=>c.charCodeAt(0))}
 async function send(env,s) {
   const u=endpoint(s),j=JSON.parse(env.VAPID_JWK);
-  const key=await crypto.subtle.importKey('jwk',j,{name:'ECDSA',namedCurve:'P-256'},false,['sign']);
+  const key=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:j.x,y:j.y,d:j.d,ext:true},{name:'ECDSA',namedCurve:'P-256'},false,['sign']);
   const input=json({typ:'JWT',alg:'ES256'})+'.'+json({aud:u.origin,exp:Math.floor(Date.now()/1000)+3600,sub:'https://fckfrap.github.io/myGarage/'});
   const sig=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},key,enc.encode(input));
-  return fetch(u.href,{method:'POST',redirect:'error',headers:{TTL:'3600',Authorization:'vapid t='+input+'.'+b64(sig)+', k='+publicKey(j),'Content-Length':'0'}});
+  return fetch(u.href,{method:'POST',redirect:'error',headers:{TTL:'3600',Authorization:'vapid t='+input+'.'+b64(sig)+', k='+publicKey(j)}});
 }
 async function handle(r,e){
   const p=new URL(r.url).pathname,m=r.method;
@@ -50,7 +50,7 @@ async function handle(r,e){
     const s=await kv.get(key,'json');if(!s)return reply({error:'No subscription'},409);
     const last=Number(await kv.get('test:last')||0);if(Date.now()-last<30000)return reply({error:'Retry in 30 seconds'},429);
     await kv.put('test:last',String(Date.now()),{expirationTtl:60});
-    const res=await send(e,s.subscription);return reply({ok:res.ok},res.ok?200:502);
+    try{const res=await send(e,s.subscription);return reply({ok:res.ok,providerStatus:res.status},res.ok?200:502)}catch(err){console.error('Push test failed',err?.name||'Error');return reply({error:'Push transport or signing failed'},502)}
   }
   return reply({error:'Not found'},404);
 }
@@ -67,4 +67,4 @@ async function tick(e){
   latest.sent=[...new Set([...(latest.sent||[]),...due])].filter(t=>latest.times.includes(t));
   await kv.put(key,JSON.stringify(latest));
 }
-export default {async fetch(r,e){try{return await handle(r,e)}catch{return reply({error:'Request failed'},500)}},scheduled(c,e,ctx){ctx.waitUntil(tick(e))}};
+export default {async fetch(r,e){try{return await handle(r,e)}catch(err){console.error('Request failed',r.method,new URL(r.url).pathname,err?.name||'Error');return reply({error:'Request failed'},500)}},scheduled(c,e,ctx){ctx.waitUntil(tick(e))}};
