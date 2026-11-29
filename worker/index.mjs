@@ -19,30 +19,54 @@ function endpoint(s) {
 }
 function publicKey(j){return b64(Uint8Array.from([4,...decode(j.x),...decode(j.y)]));}
 function decode(s){return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),c=>c.charCodeAt(0))}
-async function send(env,s) {
-  const u=endpoint(s),j=JSON.parse(env.VAPID_JWK);
-  const key=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:j.x,y:j.y,d:j.d,ext:true},{name:'ECDSA',namedCurve:'P-256'},false,['sign']);
-  const input=json({typ:'JWT',alg:'ES256'})+'.'+json({aud:u.origin,exp:Math.floor(Date.now()/1000)+3600,sub:'https://fckfrap.github.io/myGarage/'});
-  const sig=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},key,enc.encode(input));
-  return fetch(u.href,{method:'POST',redirect:'error',headers:{TTL:'3600',Authorization:'vapid t='+input+'.'+b64(sig)+', k='+publicKey(j)}});
+const concat=(...parts)=>{const n=parts.reduce((a,b)=>a+b.length,0),out=new Uint8Array(n);let i=0;for(const b of parts){out.set(b,i);i+=b.length}return out};
+async function hkdf(salt,ikm,info,len){const key=await crypto.subtle.importKey('raw',ikm,'HKDF',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt,info},key,len*8))}
+function stageError(stage){const e=new Error(stage);e.stage=stage;return e}
+async function send(env,s,type='reminder') {
+  const u=endpoint(s);let auth,body;
+  try{
+    const j=JSON.parse(env.VAPID_JWK);
+    // RFC 5915 ECPrivateKey wrapped in PKCS#8; avoids runtime-specific JWK import behavior.
+    const der=concat(Uint8Array.from([0x30,0x41,0x02,0x01,0x00,0x30,0x13,0x06,0x07,0x2a,0x86,0x48,0xce,0x3d,0x02,0x01,0x06,0x08,0x2a,0x86,0x48,0xce,0x3d,0x03,0x01,0x07,0x04,0x27,0x30,0x25,0x02,0x01,0x01,0x04,0x20]),decode(j.d));
+    const key=await crypto.subtle.importKey('pkcs8',der,{name:'ECDSA',namedCurve:'P-256'},false,['sign']);
+    const input=json({typ:'JWT',alg:'ES256'})+'.'+json({aud:u.origin,exp:Math.floor(Date.now()/1000)+3600,sub:'https://fckfrap.github.io/myGarage/'});
+    const sig=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},key,enc.encode(input));
+    auth='vapid t='+input+'.'+b64(sig)+', k='+publicKey(j);
+  }catch{throw stageError('vapid-signature')}
+  if(!s.keys?.p256dh||!s.keys?.auth)throw stageError('subscription-keys-missing');
+  try{
+    const client=decode(s.keys.p256dh),secret=decode(s.keys.auth);
+    const pair=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']);
+    const server=new Uint8Array(await crypto.subtle.exportKey('raw',pair.publicKey));
+    const peer=await crypto.subtle.importKey('raw',client,{name:'ECDH',namedCurve:'P-256'},false,[]);
+    const shared=new Uint8Array(await crypto.subtle.deriveBits({name:'ECDH',public:peer},pair.privateKey,256));
+    const ikm=await hkdf(secret,shared,concat(enc.encode('WebPush: info\0'),client,server),32);
+    const salt=crypto.getRandomValues(new Uint8Array(16));
+    const cek=await hkdf(salt,ikm,enc.encode('Content-Encoding: aes128gcm\0'),16);
+    const nonce=await hkdf(salt,ikm,enc.encode('Content-Encoding: nonce\0'),12);
+    const aes=await crypto.subtle.importKey('raw',cek,'AES-GCM',false,['encrypt']);
+    const ciphertext=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:nonce},aes,concat(enc.encode(JSON.stringify({type})),Uint8Array.of(2))));
+    body=concat(salt,Uint8Array.of(0,0,16,0,server.length),server,ciphertext);
+  }catch{throw stageError('payload-encryption')}
+  try{return await fetch(u.href,{method:'POST',redirect:'error',headers:{TTL:'3600',Urgency:'normal',Authorization:auth,'Content-Encoding':'aes128gcm','Content-Type':'application/octet-stream'},body})}catch{throw stageError('provider-connection')}
 }
 async function handle(r,e){
   const p=new URL(r.url).pathname,m=r.method;
   if(r.headers.has('Origin')&&r.headers.get('Origin')!==allowedOrigin) return reply({error:'Forbidden origin'},403);
   if(m==='OPTIONS')return new Response(null,{status:204,headers:cors});
-  if(m==='GET'&&(p==='/'||p==='/health'))return reply({service:'mygarage-notifications',pushReady:ready(e),revision:'2026-11-29-r3'});
+  if(m==='GET'&&(p==='/'||p==='/health'))return reply({service:'mygarage-notifications',pushReady:ready(e),revision:'2026-11-29-r4'});
   if(!ready(e))return reply({error:'Service not configured'},503);
   if(!await authorized(r,e))return reply({error:'Unauthorized'},401);
   if(m==='GET'&&p==='/config')return reply({publicKey:publicKey(JSON.parse(e.VAPID_JWK))});
   const kv=e.NOTIFICATIONS,key='schedule:v1';
   if(m==='PUT'&&p==='/schedule'){
     const raw=await r.text();if(raw.length>100000)return reply({error:'Too large'},413);
-    let b;try{b=JSON.parse(raw);endpoint(b.subscription)}catch{return reply({error:'Invalid subscription'},400)}
+    let b;try{b=JSON.parse(raw);endpoint(b.subscription);if(decode(b.subscription.keys?.p256dh||'').length!==65||decode(b.subscription.keys?.auth||'').length!==16)throw Error('Invalid keys')}catch{return reply({error:'Invalid subscription'},400)}
     const now=Date.now();
     if(!Array.isArray(b.times)||b.times.length>1000||b.times.some(t=>!Number.isSafeInteger(t)||t<now-86400000||t>now+5*366*86400000))return reply({error:'Invalid schedule'},400);
     const prev=await kv.get(key,'json'),same=prev?.subscription?.endpoint===b.subscription.endpoint;
     const times=[...new Set(b.times)].sort((a,b)=>a-b),sent=same?(prev.sent||[]).filter(t=>times.includes(t)):[];
-    await kv.put(key,JSON.stringify({subscription:{endpoint:b.subscription.endpoint},times,sent}));
+    await kv.put(key,JSON.stringify({subscription:{endpoint:b.subscription.endpoint,keys:b.subscription.keys},times,sent}));
     return reply({ok:true,count:times.length});
   }
   if(m==='DELETE'&&p==='/schedule'){await kv.delete(key);return reply({ok:true})}
@@ -50,7 +74,7 @@ async function handle(r,e){
     const s=await kv.get(key,'json');if(!s)return reply({error:'No subscription'},409);
     const last=Number(await kv.get('test:last')||0);if(Date.now()-last<30000)return reply({error:'Retry in 30 seconds'},429);
     await kv.put('test:last',String(Date.now()),{expirationTtl:60});
-    try{const res=await send(e,s.subscription);return reply({ok:res.ok,providerStatus:res.status},res.ok?200:502)}catch(err){console.error('Push test failed',err?.name||'Error');return reply({error:'Push transport or signing failed'},502)}
+    try{const res=await send(e,s.subscription,'test');return reply({ok:res.ok,providerStatus:res.status},res.ok?200:502)}catch(err){console.error('Push test failed',err?.name||'Error');return reply({error:'Push failed',stage:err?.stage||'unknown'},502)}
   }
   return reply({error:'Not found'},404);
 }

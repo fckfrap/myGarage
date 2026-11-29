@@ -30,3 +30,11 @@ html[data-christmas=true] .christmas-logo166 .christmas-hat166,html[data-christm
 #splash7 .christmas-greeting166{margin:0;line-height:1.4}
 header .christmas-logo166 img{width:clamp(140px,43vw,205px);max-height:52px}
 #pushTest14{font-variant-numeric:tabular-nums}
+
+/* Beta 6: optical alignment of the wordmark */
+#splash7 .splash-center7{width:min(76vw,310px);gap:19px;justify-items:center}
+#splash7 .christmas-logo166{width:100%;margin-inline:auto}
+#splash7 .christmas-logo166 img{width:100%;height:auto}
+main>header{grid-template-columns:44px minmax(0,1fr) 44px;justify-items:center}
+main>header>.christmas-logo166{grid-column:2;grid-row:1;justify-self:center;width:min(100%,156px);margin:0}
+main>header>.christmas-logo166 img{display:block;width:100%;height:auto;max-height:40px;margin:0 auto}
