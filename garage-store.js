@@ -11,3 +11,6 @@ if(!garageVehicles.some(v=>v.id===garageActive)){garageActive=garageVehicles[0]?
 function garageKey(k,id=garageActive){return GARAGE_PREFIX+(['pushConfig','pushSync','profile','pushTestUntil'].includes(k)?k:'vehicle:'+id+':'+k)}
 function garageVehicleRead(id,k,d){try{return JSON.parse(localStorage.getItem(garageKey(k,id)))??d}catch{return d}}
 function garageNotificationRecords(defaults){return garageVehicles.flatMap(v=>{const pref=garageVehicleRead(v.id,'pushPrefs',{}),p={...defaults,...pref};const records=garageVehicleRead(v.id,'records',[]);return Array.isArray(records)?records.filter(r=>r&&typeof r==='object').map(r=>({r,p})):[]})}
+
+// Unconfigured slots remain in storage for recovery, but are not selectable vehicles.
+function garageConfiguredVehicles(){return garageVehicles.filter(v=>{const a=garageVehicleRead(v.id,'auto',{});return typeof a?.modello==='string'&&a.modello.trim().length>0&&a.modello.trim()!=='Veicolo da configurare'})}

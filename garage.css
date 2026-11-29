@@ -170,3 +170,5 @@ dialog.mg-vehicle-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(10
 @media(max-width:390px){#garageView172 #menu .tile:not([hidden]){grid-template-columns:30px minmax(0,1fr) 9px;gap:4px 6px;padding:10px}#garageView172 #menu .tile>svg{width:30px;height:30px;padding:6px}#garageView172 #menu .tile>b{font-size:13px}}
 @media(prefers-reduced-motion:no-preference){dialog.mg-vehicle-sheet[open]{animation:mg-sheet-in 230ms cubic-bezier(.2,.75,.25,1) both}@keyframes mg-sheet-in{from{opacity:.4;transform:translateY(24px)}to{opacity:1;transform:none}}}
 @media(prefers-reduced-motion:reduce){dialog.mg-vehicle-sheet[open]{animation:none!important}}
+
+#garageView172 .mg-vehicle-trigger[hidden]{display:none!important}

@@ -14,3 +14,5 @@ assert.equal(run("garageNotificationRecords({time:'09:00'}).length"),2);
 const html=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8'),v=JSON.parse(fs.readFileSync('version.json')).version;
 assert.ok(html.includes("const BUILD='"+v+"'"));assert.ok(html.includes('splash-version7">v'+v));assert.ok(sw.includes('mygarage-shell-'+v));assert.ok(html.includes('push.js?v='+v));assert.ok(sw.includes('push.js?v='+v));
 console.log('Vehicle isolation, notification defaults, shared cooldown and version consistency passed.');
+
+run("localStorage.setItem(garageKey('auto','a'),JSON.stringify({modello:'Fiat Panda'}));localStorage.setItem(garageKey('auto','b'),JSON.stringify({modello:'  '}))");assert.equal(run("garageConfiguredVehicles().map(v=>v.id).join(',')"),'a');assert.equal(run("garageVehicles.length"),2);
