@@ -253,3 +253,35 @@ dialog.mg-vehicle-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(10
   #content:has(> .recordcard)>.recordcard{grid-column:auto;margin:0}
   #content:has(> .recordcard)>form,#content:has(> .recordcard)>details{max-width:none}
 }
+
+/* Dev 4 — desktop settings: preserve cards, controls and DOM order. */
+@media (min-width:1000px){
+  #detail #content:has(>.settings-shell){max-width:none;min-width:0}
+  #detail #content .settings-shell{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;align-items:start;gap:16px!important}
+  #detail #content .settings-shell>*{min-width:0;max-width:100%;margin:0}
+  #detail #content .settings-shell>.mg-profile21,
+  #detail #content .settings-shell>.setting-group:has(#pushSettings14){grid-column:1/-1}
+  #detail #content .settings-shell>.setting-group{align-self:stretch;padding:15px!important}
+  #detail #content .settings-shell>.setting-action{grid-column:1/-1;align-self:start;border:1px solid var(--line);border-radius:18px;background:var(--card);padding:15px}
+  #detail #content .settings-shell .setting-row>span:first-child,
+  #detail #content .settings-shell .mg-profile-copy{min-width:0;overflow-wrap:anywhere}
+  #detail #content .settings-shell .setting-row>.switch{flex:none;width:44px;min-width:44px;height:26px;min-height:26px}
+  #detail #content .settings-shell .theme-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #detail #content .settings-shell .palette-grid1725{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #detail #content .settings-shell :is(.theme-choice,.palette-choice1725){min-width:0;max-width:100%;overflow-wrap:anywhere}
+  #detail #content .settings-shell .settings-fold1725{min-width:0;max-width:100%}
+  #detail #content .settings-shell :is(.order-row7,.order1724){display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;align-items:center;gap:8px}
+  #detail #content .settings-shell :is(.order-row7,.order1724)>span{min-width:0;overflow-wrap:anywhere}
+  #detail #content .settings-shell :is(.order-row7,.order1724)>button{width:44px;min-width:0;padding-inline:4px}
+  #detail #content .settings-shell #pushSettings14{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+  #detail #content .settings-shell #pushSettings14>*{grid-column:1/-1;min-width:0;margin:0}
+  #detail #content .settings-shell #pushSettings14>label{grid-column:auto;display:grid;align-content:start;gap:6px}
+  #detail #content .settings-shell #pushSettings14>label>input{width:100%;min-width:0;margin:0}
+  #detail #content .settings-shell #pushSettings14 .actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
+  #detail #content .settings-shell .dev-tools .actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:8px}
+  #detail #content .settings-shell .dev-tools pre{min-width:0;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+}
+@media (min-width:1000px) and (max-width:1199px){
+  #detail #content .settings-shell #pushSettings14{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #detail #content .settings-shell .palette-grid1725{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
