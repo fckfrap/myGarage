@@ -1,1 +1,9 @@
-.mg-switch{display:grid;gap:10px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;margin:12px 0}.mg-switch label{margin:0}.mg-switch .actions{display:flex;flex-wrap:wrap;gap:8px}.mg-switch button{flex:1;min-height:42px}#mgPlate{display:grid;gap:8px;margin-top:8px}#mgPlate svg,#mgPreview svg{width:100%;height:auto;display:block}#mgPlate small{text-align:center}html[data-theme=dark]:not([data-season]):not([data-christmas=true]){--accent:#40d8c6}header img{max-height:52px}dialog form{display:grid;gap:12px}
+.mg-switch{display:grid;gap:10px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;margin:12px 0}.mg-switch label{margin:0}.mg-switch .actions{display:flex;flex-wrap:wrap;gap:8px}.mg-switch button{flex:1;min-height:42px}#mgPlate{display:grid;gap:8px;margin-top:8px}#mgPlate svg,#mgPreview svg{width:100%;height:auto;display:block}#mgPlate small{text-align:center}header img{max-height:52px}dialog form{display:grid;gap:12px}
+html[data-palette=graphite]:not([data-christmas=true]){--bg:#18191c;--card:#292c31;--input:#202227;--surface:#343840;--line:#444a54;--accent:#c4ccd8;--text:#f4f6fa;--muted:#b8c0cb;--soft:rgba(196,204,216,.10);color-scheme:dark}
+html[data-palette=purple]:not([data-christmas=true]){--bg:#161220;--card:#29233b;--input:#201a30;--surface:#382f4d;--line:#4d4166;--accent:#b5a0ff;--text:#f7f4ff;--muted:#c4b8d9;--soft:rgba(181,160,255,.11);color-scheme:dark}
+html[data-palette=midnight]{--soft:rgba(139,186,255,.12)}html[data-palette=sport]{--soft:rgba(255,129,134,.12)}html[data-palette=amoled]{--soft:rgba(96,191,255,.12)}
+html[data-palette]:not([data-palette=""]){--control-ink:#101214}
+html[data-theme=light][data-palette]:not([data-palette=""]){--control-ink:#101214}
+header .christmas-logo166 img{width:clamp(140px,43vw,205px);height:auto;max-height:52px;object-fit:contain}
+#splash7 .christmas-logo166 img{width:min(76vw,330px);height:auto;object-fit:contain}
+html[data-theme=light]:is([data-palette=""],:not([data-palette])) .christmas-logo166 img{filter:drop-shadow(0 1px 1px #10121488)}
