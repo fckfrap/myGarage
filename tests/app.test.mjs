@@ -35,3 +35,9 @@ assert.equal(season24(10,23,2027),'');
 assert.equal(season24(10,24,2027),'halloween');
 assert.equal(season24(10,31,2027),'halloween');
 assert.equal(season24(11,1,2027),'');
+
+const christmasSource26=html.match(/function christmasSeason166\(d\)\{[^}]+\}/)[0];
+const christmas26=vm.runInNewContext(christmasSource26+';christmasSeason166');
+for(const [m,d,expected] of [[10,27,false],[10,28,true],[11,30,true],[11,31,false],[0,1,false],[0,2,false],[0,3,false],[0,6,false]])assert.equal(christmas26(new Date(2027,m,d)),expected);
+assert.equal(season24(1,2,2027),'newyear');
+assert.equal(season24(1,3,2027),'');
