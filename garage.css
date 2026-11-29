@@ -183,3 +183,9 @@ dialog.mg-vehicle-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(10
 #garageView172 #mgFavorite[aria-pressed=true]{opacity:1;cursor:pointer;color:var(--text);background:var(--input);border-color:var(--line)}
 #garageView172 #mgFavorite[aria-pressed=true] svg{fill:#f6c744;stroke:#f6c744}
 
+
+/* Beta 21: settings profile and hierarchy */
+#detail #content .settings-shell{gap:12px!important}
+#detail #content .settings-shell .setting-group{padding:15px!important;border-radius:18px;min-width:0}
+#detail #content .mg-profile21{background:var(--card);background:linear-gradient(145deg,var(--soft),transparent 75%),var(--card);border-color:var(--accent)}
+.mg-profile-row{display:flex;align-items:center;gap:11px;min-width:0}.mg-profile-avatar{width:48px;height:48px;flex:none;display:grid;place-items:center;border:1px solid var(--line);border-radius:16px;background:var(--input);color:var(--accent);font-size:19px;font-weight:750}.mg-profile-copy{flex:1;min-width:0;display:grid;gap:4px}.mg-profile-copy b{font-size:16px;line-height:1.25;overflow-wrap:anywhere}.mg-profile-copy small,.mg-profile-note{font-size:12px;color:var(--muted);line-height:1.45}.mg-profile-edit{display:flex;gap:5px;align-items:center;justify-content:center;padding:8px!important;flex:none;font-size:12px!important}.mg-profile-edit svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}.mg-profile-note{margin:12px 0 0!important}.settings-shell .settings-intro{opacity:.85}.settings-shell .setting-row.setting-action{border-radius:10px;min-height:48px}.settings-shell .settings-fold1725 summary{min-height:36px;line-height:1.5}.settings-shell .setting-row small{line-height:1.45}.settings-shell .theme-options,.settings-shell .palette-grid1725{gap:8px}.settings-shell .setting-group h2{line-height:1.3}
