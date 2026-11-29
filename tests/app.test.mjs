@@ -30,3 +30,8 @@ assert.equal(season24(4,5,2026),'easter');
 assert.equal(season24(10,31,2027),'halloween');
 assert.equal(season24(12,31,2027),'newyear');
 assert.equal(season24(1,1,2027),'newyear');
+
+assert.equal(season24(10,23,2027),'');
+assert.equal(season24(10,24,2027),'halloween');
+assert.equal(season24(10,31,2027),'halloween');
+assert.equal(season24(11,1,2027),'');
