@@ -1,0 +1,1 @@
+(()=>{if(isSecureContext&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});window.renderPush14=()=>{const host=document.getElementById('pushSettings14');if(host)host.textContent='Notifiche push sospese in Testing: i promemoria locali restano disponibili.'}})();

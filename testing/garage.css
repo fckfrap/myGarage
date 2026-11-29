@@ -1,0 +1,193 @@
+.mg-switch{display:grid;gap:10px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;margin:12px 0}.mg-switch label{margin:0}.mg-switch .actions{display:flex;flex-wrap:wrap;gap:8px}.mg-switch button{flex:1;min-height:42px}#mgPlate{display:grid;gap:8px;margin-top:8px}#mgPlate svg,#mgPreview svg{width:100%;height:auto;display:block}#mgPlate small{text-align:center}header img{max-height:52px}dialog form{display:grid;gap:12px}
+html[data-palette=graphite]:not([data-christmas=true]){--bg:#18191c;--card:#292c31;--input:#202227;--surface:#343840;--line:#444a54;--accent:#c4ccd8;--text:#f4f6fa;--muted:#b8c0cb;--soft:rgba(196,204,216,.10);color-scheme:dark}
+html[data-palette=purple]:not([data-christmas=true]){--bg:#161220;--card:#29233b;--input:#201a30;--surface:#382f4d;--line:#4d4166;--accent:#b5a0ff;--text:#f7f4ff;--muted:#c4b8d9;--soft:rgba(181,160,255,.11);color-scheme:dark}
+html[data-palette=midnight]{--soft:rgba(139,186,255,.12)}html[data-palette=sport]{--soft:rgba(255,129,134,.12)}html[data-palette=amoled]{--soft:rgba(96,191,255,.12)}
+html[data-palette]:not([data-palette=""]){--control-ink:#101214}
+html[data-theme=light][data-palette]:not([data-palette=""]){--control-ink:#101214}
+header .christmas-logo166 img{width:clamp(140px,43vw,205px);height:auto;max-height:52px;object-fit:contain}
+#splash7 .christmas-logo166 img{width:min(76vw,330px);height:auto;object-fit:contain}
+html[data-theme=light]:is([data-palette=""],:not([data-palette])) .christmas-logo166 img{filter:drop-shadow(0 1px 1px #10121488)}
+
+#home .mg-home-switch{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 9px;align-items:center;margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.mg-home-switch label{grid-column:1/-1;font-size:11px;font-weight:650;color:var(--muted);margin:0;letter-spacing:.035em;text-transform:uppercase}
+.mg-home-switch select,.mg-home-switch button{min-width:0;min-height:40px;margin:0;font-size:14px;padding:8px 10px}
+.mg-welcome{padding:18px;background:var(--card);border:1px solid var(--line);border-radius:20px;margin:0 0 16px}
+.mg-welcome h2{margin:0 0 8px}.mg-welcome p{margin:0 0 12px;line-height:1.5}.mg-welcome .actions{display:grid;gap:8px;margin:0}
+#home .mg-home-switch[hidden],#home .mg-welcome[hidden],#home .hero[hidden],.mg-switch button[hidden],#plateBox[hidden]{display:none!important}
+#garageView172 .mg-switch .actions{margin:0}
+#garageView172 .mg-switch select{margin:0}
+html[data-christmas=true] header .christmas-logo166 .christmas-hat166{right:5%;top:-6px;width:29px;height:22px}
+html[data-christmas=true] #splash7 .christmas-logo166 .christmas-hat166{right:5%;top:-7px;width:43px;height:32px}
+#pushUrl14{font-size:12px;min-width:0}#mgPreview{margin-top:8px}
+dialog:has(#mgPreview){max-height:85dvh;overflow:auto}
+html[data-christmas=true] .christmas-logo166 img{content:url("logo-christmas.svg")}
+
+/* Beta 4: one scalable wordmark, integrated festive hat */
+#splash7 .splash-center7{width:min(88vw,400px);gap:19px}
+#splash7 .christmas-logo166{display:block;width:100%;max-width:100%;margin:0 auto;line-height:0}
+#splash7 .christmas-logo166 img{display:block;width:100%;height:auto;max-width:none;max-height:none;aspect-ratio:600/145;object-fit:contain}
+html[data-christmas=true] .christmas-logo166 .christmas-hat166,html[data-christmas=true] #splash7 .christmas-hat166{display:none!important}
+#splash7 .christmas-greeting166{margin:0;line-height:1.4}
+header .christmas-logo166 img{width:clamp(140px,43vw,205px);max-height:52px}
+#pushTest14{font-variant-numeric:tabular-nums}
+
+/* Beta 6: optical alignment of the wordmark */
+#splash7 .splash-center7{width:min(76vw,310px);gap:19px;justify-items:center}
+#splash7 .christmas-logo166{width:100%;margin-inline:auto}
+#splash7 .christmas-logo166 img{width:100%;height:auto}
+main>header{grid-template-columns:44px minmax(0,1fr) 44px;justify-items:center}
+main>header>.christmas-logo166{grid-column:2;grid-row:1;justify-self:center;width:min(100%,156px);margin:0}
+main>header>.christmas-logo166 img{display:block;width:100%;height:auto;max-height:40px;margin:0 auto}
+
+/* Beta 8: coherent shared controls and motion, without changing business logic */
+:root{--mg-radius:18px;--mg-control:12px;--mg-fast:160ms;--mg-motion:240ms}
+#content :is(.settings-card,.recordcard,.setting-group,.empty,.notice,.panel),#garageView172 .mg-switch,#home .mg-welcome{border-radius:var(--mg-radius)}
+#content :is(.settings-card,.setting-group,.recordcard){padding:16px;min-width:0}
+#content :is(.settings-card,.setting-group)>h2{margin:0 0 12px;font-size:18px;line-height:1.3;letter-spacing:-.025em}
+#content :is(.settings-card,.setting-group,.recordcard) p{line-height:1.5;overflow-wrap:anywhere}
+#content form label,dialog form label,#pushSettings14 label{display:block;line-height:1.45;font-weight:500;margin:0 0 12px;min-width:0}
+#content :is(input:not([type=checkbox]):not([type=file]),select,textarea),dialog :is(input:not([type=checkbox]),select,textarea){border-radius:var(--mg-control);min-height:46px;max-width:100%;font-size:16px}
+#content textarea,dialog textarea{min-height:88px;resize:vertical}
+#content .actions,dialog .actions{gap:8px;flex-wrap:wrap}
+#content .actions button,dialog .actions button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+#content .mg-field-help{display:block;margin:4px 0 8px;font-size:12px;line-height:1.45;color:var(--muted);font-weight:400}
+#pushSettings14 #pushStatus14{padding:12px 14px;border:1px solid var(--line);border-radius:var(--mg-control);background:var(--input);line-height:1.45;overflow-wrap:anywhere}
+#pushSettings14 #pushUrl14{font-size:12px;direction:ltr}
+#pushSettings14 .actions button:disabled{opacity:.48}
+#home .mg-welcome{padding:18px;display:grid;gap:8px}
+#home .mg-welcome h2,#home .mg-welcome p{margin:0}
+#home .mg-welcome .actions{margin-top:5px}
+#garageView172 .grid .tile{min-width:0;overflow-wrap:anywhere}
+#dock button{transition:color var(--mg-fast),background var(--mg-fast)}
+dialog{max-width:min(92vw,540px);max-height:85dvh;overflow:auto;border-radius:22px;border:1px solid var(--line);padding:20px}
+dialog::backdrop{background:#0008}
+@media(prefers-reduced-motion:no-preference){
+  :is(.primary,.secondary,.tile,.metric,.theme-choice,.palette-choice1725,#dock button,.header-settings){transition:transform var(--mg-fast) ease,background-color var(--mg-fast),border-color var(--mg-fast),color var(--mg-fast),opacity var(--mg-fast)}
+  :is(.primary,.secondary,.tile,.metric,.theme-choice,.palette-choice1725,#dock button,.header-settings):not(:disabled):active{transform:scale(.98)}
+  .screen-in{animation:mg-enter var(--mg-motion) cubic-bezier(.2,.75,.25,1) both!important}
+  .screen-back,.content-in{animation:mg-enter 180ms ease-out both!important}
+  dialog[open]{animation:mg-dialog 200ms cubic-bezier(.2,.75,.25,1) both}
+  @keyframes mg-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes mg-dialog{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+}
+@media(prefers-reduced-motion:reduce){.screen-in,.screen-back,.content-in,dialog[open]{animation:none!important}button{transition:none!important}}
+@media(max-width:380px){#content :is(.settings-card,.setting-group,.recordcard){padding:13px}#content .actions button{flex:1 1 130px}dialog{padding:15px}}
+
+/* Beta 13: Parking controls */
+.parking-screen169 .mg-parking-card{display:grid;gap:12px;min-width:0;padding:16px;border-radius:18px}.parking-screen169 .mg-parking-card h2,.parking-screen169 .mg-parking-card p{margin:0}.mg-park-clock{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mg-park-clock>div{display:grid;gap:6px;min-width:0;background:var(--input);border:1px solid var(--line);border-radius:13px;padding:12px}.mg-park-clock small{font-size:12px;color:var(--muted)}.mg-park-clock strong{font-size:clamp(16px,4vw,23px);line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:var(--accent)}.mg-park-clock .mg-park-expired{color:var(--danger)}.mg-park-presets,.mg-park-actions{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}.mg-park-presets{grid-template-columns:repeat(4,minmax(0,1fr))}.parking-screen169 .mg-park-presets button{font-size:12px;padding:6px;min-height:44px;white-space:nowrap}.mg-park-presets button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:var(--soft)}.mg-park-actions button,.mg-parking-card #lookup178{width:100%;min-height:44px;font-size:14px}.mg-parking-card #minutes178{margin:0;width:100%}.mg-parking-card label{margin:0;font-size:14px}.mg-park-hint{font-size:12px;line-height:1.5;color:var(--muted)}.mg-park-privacy{border:1px solid var(--line);border-radius:14px;padding:12px;color:var(--muted);font-size:13px}.mg-park-privacy summary{cursor:pointer}.mg-park-privacy p{margin:10px 0 0}.park-summary169>p:empty{display:none}.park-summary169>button,.park-summary169>a,.park-notes169>button{width:100%;min-height:44px}.park-notes169 input{width:100%}@media(max-width:340px){.mg-park-presets{grid-template-columns:repeat(2,minmax(0,1fr))}.mg-park-actions{grid-template-columns:1fr}}
+
+.mg-park-datetime{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px}.mg-park-datetime label{display:grid;gap:6px;min-width:0}.mg-park-datetime input{width:100%;min-width:0;margin:0;font-size:16px}.mg-parking-card [hidden]{display:none!important}@media(max-width:340px){.mg-park-datetime{grid-template-columns:1fr}}
+
+/* Beta 15: shared visual hierarchy, compact mobile cards */
+:root{--mg-card-radius:18px;--mg-control-radius:13px;--mg-gap:12px}
+main{min-width:0}
+#garageView172 .garage-intro172{padding:8px 0 5px}
+#garageView172 .garage-intro172 h1{font-size:clamp(25px,5vw,32px);margin:0 0 5px;line-height:1.18}
+#garageView172 .garage-intro172 p{font-size:14px;margin:0;line-height:1.4}
+#garageView172 .mg-switch{margin:10px 0 14px;padding:13px;gap:10px;border-radius:var(--mg-card-radius)}
+#garageView172 .mg-switch label{font-size:12px;font-weight:600;letter-spacing:.01em;display:grid;gap:6px;color:var(--muted)}
+#garageView172 .mg-switch select{font-size:16px;min-height:46px;border-radius:var(--mg-control-radius);color:var(--text);width:100%}
+#garageView172 .mg-switch .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#garageView172 .mg-switch .actions button{display:flex;align-items:center;justify-content:center;gap:5px;font-size:12px;font-weight:650;padding:7px 4px;min-height:44px;min-width:0;border-radius:12px}
+.mg-switch .actions svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mg-switch button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:var(--soft)}
+#garageView172 #menu{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0}
+#garageView172 #menu .tile{position:relative;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto 1fr;align-content:start;align-items:start;gap:5px 6px;min-height:112px;padding:12px;border-radius:var(--mg-card-radius);text-align:left;overflow:hidden}
+#garageView172 #menu .tile>svg{grid-column:1;grid-row:1;width:34px;height:34px;padding:7px;border-radius:11px;margin:0 0 2px;stroke-width:1.7}
+#garageView172 #menu .tile>b{grid-column:1/-1;grid-row:2;font-size:14px;font-weight:700;line-height:1.25;margin:0;overflow-wrap:anywhere}
+#garageView172 #menu .tile>small{grid-column:1/-1;grid-row:3;font-size:12px;line-height:1.35;margin:0;color:var(--muted)}
+#garageView172 #menu .tile:after{grid-column:2;grid-row:1;position:static;transform:none;align-self:center;font-size:20px;color:var(--muted)}
+#garageView172 .garage-settings172,#garageView172 .data-tools .data-action{border-radius:var(--mg-card-radius)!important}
+#home .mg-home-switch{border-radius:var(--mg-card-radius);gap:5px 8px}
+#home .mg-home-switch button{min-height:44px;font-weight:650}
+#home .mg-welcome{border-radius:var(--mg-card-radius);padding:16px}
+#home .mg-welcome h2{font-size:20px;line-height:1.25}
+#home .mg-welcome p{font-size:14px}
+#home .hero,#home .metric,#home .range1712,#home #statusHome1728,#home .hu-row{border-radius:var(--mg-card-radius)}
+#home .metric{padding:14px;min-width:0}
+#home .metric b{font-size:clamp(17px,4.7vw,24px);line-height:1.2;overflow-wrap:anywhere}
+#home .metric small{font-size:12px;line-height:1.35}
+#content :is(.settings-card,.setting-group,.recordcard,.cal-panel,.cal-agenda,.empty,.panel,.overview .metric){border-radius:var(--mg-card-radius);min-width:0;box-shadow:none}
+#content :is(.settings-card,.setting-group,.recordcard,.cal-panel,.cal-agenda){padding:15px}
+#content :is(.settings-card,.setting-group)>h2{font-size:18px;font-weight:700;line-height:1.3;margin:0 0 12px}
+#content :is(.settings-card,.setting-group)>h3{font-size:15px;line-height:1.35}
+#content .recordcard .actions{display:flex;gap:7px;flex-wrap:wrap}
+#content .recordcard .actions button{flex:1 1 100px;min-height:44px}
+#content .setting-row{min-height:48px;padding-block:11px;gap:9px}
+#content .setting-row small{font-size:12px;line-height:1.4}
+#content :is(input:not([type=checkbox]):not([type=file]),select,textarea),dialog :is(input:not([type=checkbox]):not([type=file]),select,textarea){min-height:46px;border-radius:var(--mg-control-radius);font-size:16px;min-width:0}
+#content :is(.primary,.secondary),dialog :is(.primary,.secondary){border-radius:var(--mg-control-radius);min-height:44px;font-size:14px;font-weight:650;line-height:1.3;white-space:normal}
+#content .cal-head{gap:10px;align-items:center}
+#content .cal-head strong{font-size:20px;line-height:1.25}
+#content .cal-controls{display:flex;gap:6px}
+#content .cal-controls button{min-width:44px;padding:5px}
+#content .cal-summary{gap:4px;padding:8px 0}
+#content .cal-stat{min-width:0;padding:5px 3px}
+#content .cal-stat small{font-size:11px;overflow-wrap:anywhere}
+#content .cal-grid{gap:3px}
+#content .cal-grid button{min-width:0;min-height:44px;font-size:14px;border-radius:10px}
+#content .cal-toolbar{gap:8px;flex-wrap:wrap}
+#content .smart-grid178{gap:8px}
+#content .smart-grid178>div{padding:11px;min-width:0}
+#content .smart-grid178 b{font-size:clamp(16px,4vw,20px);overflow-wrap:anywhere}
+#content .mg-parking-card{display:grid;gap:11px}
+#content .mg-park-presets button{font-size:12px;padding:6px 3px}
+#dock{border-radius:20px;padding-block:4px 5px}
+#dock button{min-height:54px}
+#dock .dock-label16{font-size:11px}
+#dock .dock-icon16{height:30px}
+#appFooter{font-size:11px;line-height:1.5;padding-inline:12px;overflow-wrap:anywhere}
+@media(min-width:650px){#garageView172 #menu{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#garageView172 #menu .tile{padding:16px;min-height:128px}#garageView172 #menu .tile>b{font-size:16px}#garageView172 #menu .tile>small{font-size:13px}}
+@media(max-width:340px){#garageView172 .mg-switch .actions button{flex-direction:column;font-size:11px}#garageView172 #menu .tile{padding:10px}#garageView172 #menu .tile>b{font-size:13px}#content .cal-grid{gap:1px}#dock .dock-label16{font-size:10px}}
+@media(prefers-reduced-motion:no-preference){#garageView172 #menu .tile,#home .metric,.mg-switch button,.cal-grid button,.setting-row.setting-action{transition:background-color .16s ease,border-color .16s ease,transform .16s ease,color .16s ease}#garageView172 #menu .tile:active,#home .metric:active,.mg-switch button:not(:disabled):active,.cal-grid button:active{transform:scale(.98)}}
+@media(prefers-reduced-motion:reduce){#garageView172 #menu .tile,#home .metric,.mg-switch button,.cal-grid button,.setting-row.setting-action{transition:none!important}}
+
+/* Beta 16: shared vehicle picker and compact garage modules */
+#home .mg-home-switch{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px;margin:0 0 12px}
+#garageView172 .mg-switch{padding:12px;gap:9px;margin:8px 0 12px}
+#home .mg-vehicle-trigger,#garageView172 .mg-vehicle-trigger,.mg-vehicle-sheet .mg-vehicle-option{display:flex;align-items:center;gap:10px;width:100%;min-width:0;min-height:56px;text-align:left;border:0;background:transparent;color:var(--text);padding:5px;border-radius:13px}
+.mg-vicon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:12px;background:var(--input);color:var(--accent)}
+.mg-vicon svg,.mg-vchevron{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.mg-vcopy{display:grid;gap:4px;min-width:0;flex:1}
+.mg-vcopy small{font-size:11px;font-weight:500;line-height:1.3;color:var(--muted)}
+.mg-vcopy b{font-size:15px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.mg-vchevron{flex:0 0 16px;width:16px;height:16px;color:var(--muted)}
+#home #mgHomeManage{font-size:12px;min-height:44px;padding:8px 10px;border-radius:12px}
+#garageView172 .mg-switch .actions button{min-height:44px}
+#garageView172 .garage-intro172{padding:4px 0 0}
+#garageView172 #menu .tile:not([hidden]){display:grid;grid-template-columns:36px minmax(0,1fr) 12px;grid-template-rows:auto auto;align-content:center;align-items:center;gap:4px 8px;min-height:94px;padding:12px}
+#garageView172 #menu .tile>svg{grid-column:1;grid-row:1/3;align-self:center;margin:0;width:36px;height:36px}
+#garageView172 #menu .tile>b{grid-column:2;grid-row:1;font-size:14px;line-height:1.25;align-self:end}
+#garageView172 #menu .tile>small{grid-column:2;grid-row:2;font-size:11px;line-height:1.35;align-self:start}
+#garageView172 #menu .tile:after{grid-column:3;grid-row:1/3;align-self:center;font-size:18px}
+dialog.mg-vehicle-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,520px);max-width:100%;max-height:min(80dvh,660px);box-sizing:border-box;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;background:var(--card);color:var(--text);overflow:auto}
+.mg-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.mg-sheet-head h2{font-size:20px;margin:0}.mg-sheet-close{width:44px;height:44px;padding:0;font-size:24px}
+.mg-vehicle-list{display:grid;gap:8px;margin-bottom:14px}
+.mg-vehicle-sheet .mg-vehicle-option{padding:11px;background:var(--input);border:1px solid var(--line);min-height:65px}
+.mg-vehicle-sheet .mg-vehicle-option[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
+.mg-vcheck{color:var(--accent);font-size:20px;flex:none}.mg-sheet-add{width:100%}
+@media(max-width:390px){#garageView172 #menu .tile:not([hidden]){grid-template-columns:30px minmax(0,1fr) 9px;gap:4px 6px;padding:10px}#garageView172 #menu .tile>svg{width:30px;height:30px;padding:6px}#garageView172 #menu .tile>b{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){dialog.mg-vehicle-sheet[open]{animation:mg-sheet-in 230ms cubic-bezier(.2,.75,.25,1) both}@keyframes mg-sheet-in{from{opacity:.4;transform:translateY(24px)}to{opacity:1;transform:none}}}
+@media(prefers-reduced-motion:reduce){dialog.mg-vehicle-sheet[open]{animation:none!important}}
+
+#garageView172 .mg-vehicle-trigger[hidden]{display:none!important}
+
+.mg-park-elapsed{display:grid;gap:6px;padding:14px;background:var(--input);border:1px solid var(--line);border-radius:13px;text-align:center}.mg-park-elapsed small{font-size:12px;color:var(--muted)}.mg-park-elapsed strong{font-size:24px;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.25}
+
+/* Beta 19: distinct vehicle selector and permanent favorite indicator */
+#home .mg-home-switch{display:block;padding:8px 10px;background:var(--card);background:color-mix(in srgb,var(--card) 83%,var(--accent) 17%);border-color:var(--accent)}
+#home .mg-home-switch .mg-vehicle-trigger,#garageView172 .mg-switch .mg-vehicle-trigger{width:100%;padding:9px 10px;background:var(--soft);border:1px solid var(--line);border-color:color-mix(in srgb,var(--line) 55%,var(--accent) 45%);border-radius:13px}
+#home .mg-home-switch .mg-vehicle-trigger{background:transparent;border:0}
+#home .mg-vehicle-trigger .mg-vchevron,#garageView172 .mg-vehicle-trigger .mg-vchevron{color:var(--accent)}
+#garageView172 #mgFavorite[aria-pressed=true]{opacity:1;cursor:pointer;color:var(--text);background:var(--input);border-color:var(--line)}
+#garageView172 #mgFavorite[aria-pressed=true] svg{fill:#f6c744;stroke:#f6c744}
+
+
+/* Beta 21: settings profile and hierarchy */
+#detail #content .settings-shell{gap:12px!important}
+#detail #content .settings-shell .setting-group{padding:15px!important;border-radius:18px;min-width:0}
+#detail #content .mg-profile21{background:var(--card);background:linear-gradient(145deg,var(--soft),transparent 75%),var(--card);border-color:var(--accent)}
+.mg-profile-row{display:flex;align-items:center;gap:11px;min-width:0}.mg-profile-avatar{width:48px;height:48px;flex:none;display:grid;place-items:center;border:1px solid var(--line);border-radius:16px;background:var(--input);color:var(--accent);font-size:19px;font-weight:750}.mg-profile-copy{flex:1;min-width:0;display:grid;gap:4px}.mg-profile-copy b{font-size:16px;line-height:1.25;overflow-wrap:anywhere}.mg-profile-copy small,.mg-profile-note{font-size:12px;color:var(--muted);line-height:1.45}.mg-profile-edit{display:flex;gap:5px;align-items:center;justify-content:center;padding:8px!important;flex:none;font-size:12px!important}.mg-profile-edit svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}.mg-profile-note{margin:12px 0 0!important}.settings-shell .settings-intro{opacity:.85}.settings-shell .setting-row.setting-action{border-radius:10px;min-height:48px}.settings-shell .settings-fold1725 summary{min-height:36px;line-height:1.5}.settings-shell .setting-row small{line-height:1.45}.settings-shell .theme-options,.settings-shell .palette-grid1725{gap:8px}.settings-shell .setting-group h2{line-height:1.3}
+
+.testing-banner{margin:8px 0 12px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;color:var(--accent);font-size:11px;text-align:center;font-weight:700}.testing-feedback form{display:grid;gap:8px}.testing-feedback textarea{resize:vertical;min-height:100px}.testing-feedback a{color:var(--accent)}
