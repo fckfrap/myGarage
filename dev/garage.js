@@ -33,5 +33,59 @@ async function readDocs(id){return new Promise((resolve,reject)=>{const req=inde
 async function exportAll(){try{const vehicles=[];for(const v of garageVehicles){const data=Object.fromEntries(keys.map(k=>[k,garageVehicleRead(v.id,k,k==='records'?[]:null)]));const docs=await Promise.all((await readDocs(v.id)).map(encodeDoc16));vehicles.push({data,docs})}const payload=JSON.stringify({format:'myGarage-fleet',version:1,vehicles});if(new Blob([payload]).size>backupMax16)throw Error('Backup troppo grande');download14(payload,'myGarage-garage-'+localDate()+'.json','application/json');set('lastBackup',localDate());notify('Backup garage preparato')}catch(e){alert(e.message||'Backup non riuscito')}}
 async function writeDocs(id,docs){return new Promise((resolve,reject)=>{const req=indexedDB.open('mygarage-dev-documents:'+id,1);req.onupgradeneeded=()=>req.result.createObjectStore('docs',{keyPath:'id'});req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result,tx=db.transaction('docs','readwrite');for(const d of docs)tx.objectStore('docs').put(d);tx.oncomplete=()=>{db.close();resolve()};tx.onabort=tx.onerror=()=>{db.close();reject(tx.error)}}})}
 $('backupFile').onchange=async()=>{const file=$('backupFile').files[0];$('backupFile').value='';if(!file)return;const created=[];try{if(file.size>backupMax16)throw Error('Backup troppo grande');const b=JSON.parse(await file.text()),incoming=b.format==='myGarage-fleet'&&b.version===1?b.vehicles:[b];if(!Array.isArray(incoming)||!incoming.length||incoming.length>50)throw Error('Backup non valido');const parsed=[];for(const v of incoming){const x=b.format==='myGarage-fleet'?{...v,format:'myGarage-backup',version:2}:v;parsed.push({data:validateCopy16(x),docs:x.version===2?await decodeDocs16(x.docs):[]})}if(!confirm('Importare '+parsed.length+' veicolo/i come nuovi, senza sovrascrivere quelli presenti?'))return;for(const v of parsed){const id=garageId();created.push(id);for(const k of keys)localStorage.setItem(garageKey(k,id),JSON.stringify(v.data[k]??(k==='records'?[]:null)));await writeDocs(id,v.docs)}garageWrite('vehicles',[...garageVehicles,...created.map(id=>({id}))]);garageVehicles=[...garageVehicles,...created.map(id=>({id}))];switchTo(created[0])}catch(e){for(const id of created){for(const k of keys)localStorage.removeItem(garageKey(k,id));indexedDB.deleteDatabase('mygarage-dev-documents:'+id)}alert('Importazione non riuscita: '+(e.message||''))}};
+
+/* Dev 11: privacy tools scoped exclusively to the Dev installation. */
+const privacyPrefix=GARAGE_PREFIX, privacyDbPrefix='mygarage-dev-documents:';
+let privacyBusy=false;
+function privacyLocalKeys(){return Object.keys(localStorage).filter(k=>k.startsWith(privacyPrefix))}
+async function privacyDbIds(){
+ const ids=new Set(garageVehicles.map(v=>v.id));
+ for(const k of privacyLocalKeys()){const m=k.match(/^mygarage-dev:vehicle:([a-zA-Z0-9-]+):/);if(m)ids.add(m[1])}
+ if(typeof indexedDB.databases==='function'){for(const d of await indexedDB.databases()){if(d.name?.startsWith(privacyDbPrefix))ids.add(d.name.slice(privacyDbPrefix.length))}}
+ return [...ids];
+}
+async function privacyExport(){
+ if(privacyBusy)return;privacyBusy=true;
+ try{
+  const local={};for(const k of privacyLocalKeys()){if(!['pushConfig','pushSync','pushTestUntil'].includes(k.slice(privacyPrefix.length))){try{local[k.slice(privacyPrefix.length)]=JSON.parse(localStorage.getItem(k))}catch{local[k.slice(privacyPrefix.length)]=localStorage.getItem(k)}}}
+  const documents=[];for(const id of await privacyDbIds())documents.push({vehicleId:id,docs:await Promise.all((await readDocs(id)).map(encodeDoc16))});
+  const payload=JSON.stringify({format:'myGarage-privacy-export',version:1,exportedAt:new Date().toISOString(),local,documents});
+  if(new Blob([payload]).size>backupMax16)throw Error('Esportazione superiore a 100 MB. Esporta i documenti separatamente.');
+  download14(payload,'myGarage-dati-personali-'+localDate()+'.json','application/json');notify('Esportazione preparata');
+ }catch(e){alert('Esportazione non riuscita: '+(e.message||''))}finally{privacyBusy=false}
+}
+function privacyDeleteDb(id){return new Promise((ok,no)=>{const req=indexedDB.deleteDatabase(privacyDbPrefix+id);req.onsuccess=()=>ok();req.onerror=()=>no(req.error||Error('Archivio non eliminato'));req.onblocked=()=>no(Error('Chiudi le altre schede di myGarage Dev e riprova.'))})}
+async function privacyErase(){
+ if(privacyBusy)return;
+ if(!confirm('Eliminare tutti i veicoli, il profilo, le registrazioni e i documenti della Dev? Le notifiche saranno disattivate. Questa operazione è irreversibile.'))return;
+ if(prompt('Per confermare, digita ELIMINA')!=='ELIMINA')return;
+ privacyBusy=true;
+ try{
+  if(typeof window.mygarageDisablePushForPrivacy!=='function')throw Error('Servizio push non pronto. Riapri l’app.');
+  await window.mygarageDisablePushForPrivacy();
+  const ids=await privacyDbIds();
+  if(db16){try{(await db16).close()}catch{}db16=undefined}
+  for(const id of ids)await privacyDeleteDb(id);
+  for(const k of privacyLocalKeys())localStorage.removeItem(k);
+  alert('Dati Dev locali e iscrizione push rimossi. I file esportati e i dati eventualmente condivisi con servizi esterni non vengono cancellati da questa operazione.');
+  location.reload();
+ }catch(e){alert('Cancellazione non completata: '+(e.message||'errore')+'. Alcune operazioni potrebbero essere già state eseguite. Riprova.')}finally{privacyBusy=false}
+}
+function privacyCenter(){
+ const shell=$('content').querySelector('.settings-shell')||$('content');
+ if(shell.querySelector('#privacyCenter11'))return;
+ const box=document.createElement('section');box.id='privacyCenter11';box.className='setting-group';
+ box.innerHTML='<h2>Privacy e dati personali</h2><p class="muted">I dati del garage restano sul dispositivo. Alcune funzioni facoltative comunicano con servizi esterni.</p><div class="actions"><a class="secondary" href="privacy.html" target="_blank" rel="noopener noreferrer">Informativa privacy (bozza)</a><button type="button" class="secondary" id="privacyPermissions11">Stato autorizzazioni</button><button type="button" class="secondary" id="privacyMaps11">Revoca mappe per tutti i veicoli</button><button type="button" class="secondary" id="privacyPush11">Disattiva notifiche push</button><button type="button" class="secondary" id="privacyExport11">Esporta dati personali</button><button type="button" class="secondary" id="privacyBackup11">Backup ripristinabile del garage</button><button type="button" class="secondary danger" id="privacyErase11">Elimina tutti i dati Dev</button></div><p class="muted" id="privacyStatus11" role="status"></p><p class="muted">Le autorizzazioni del sistema operativo si revocano dalle impostazioni di iOS, Android o del browser. I file esportati non sono cifrati: conservali in un luogo protetto.</p>';
+ shell.append(box);const status=box.querySelector('#privacyStatus11');
+ box.querySelector('#privacyPermissions11').onclick=async()=>{let geo='Controlla nelle impostazioni del dispositivo';try{geo=(await navigator.permissions.query({name:'geolocation'})).state}catch{}const labels={granted:'consentita',denied:'negata',prompt:'da richiedere',default:'da richiedere'};status.textContent='Geolocalizzazione: '+(labels[geo]||geo)+' · Notifiche: '+('Notification'in window?(labels[Notification.permission]||Notification.permission):'non disponibili')};
+ box.querySelector('#privacyMaps11').onclick=()=>{try{for(const k of privacyLocalKeys())if(k.endsWith(':parkingMapConsent168'))localStorage.setItem(k,'false');for(const v of garageVehicles)localStorage.setItem(garageKey('parkingMapConsent168',v.id),'false');status.textContent='Mappe interattive disattivate per tutti i veicoli. La posizione salvata resta sul dispositivo.'}catch(e){status.textContent='Revoca non completata.'}};
+ box.querySelector('#privacyPush11').onclick=async()=>{try{await window.mygarageDisablePushForPrivacy();status.textContent='Notifiche disattivate; invii annullati.';window.renderPush14?.()}catch(e){status.textContent='Disattivazione non confermata: '+e.message}};
+ box.querySelector('#privacyExport11').onclick=privacyExport;
+ box.querySelector('#privacyBackup11').onclick=()=>{if(confirm('Il backup contiene dati personali in chiaro. Salvarlo in un luogo protetto?'))exportAll()};
+ box.querySelector('#privacyErase11').onclick=privacyErase;
+}
+const openPrivacy11=openSection;openSection=function(i,h=false){openPrivacy11(i,h);if(i===6)privacyCenter()};
+const settingsPrivacy11=renderSettings;renderSettings=function(){settingsPrivacy11();privacyCenter()};
+
 draw();
 })();
