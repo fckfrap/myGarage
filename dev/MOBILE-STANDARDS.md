@@ -1,0 +1,3 @@
+# Mobile Only — myGarage
+
+Target iOS and Android smartphones; desktop is development/admin only. Maintain responsive portrait layout, safe-area insets, minimum 48 logical units for primary touch targets where feasible, 16px form inputs on small screens, visible keyboard focus, reduced-motion support, local graphics and short splash. Avoid disabling zoom. Physical device checks required: iOS Safari/PWA and Android Chrome/PWA; verify navigation, keyboard, themes, contrast, safe areas, offline update, notifications, parking and backup. Desktop-specific legacy CSS remains pending review; do not remove blindly.
