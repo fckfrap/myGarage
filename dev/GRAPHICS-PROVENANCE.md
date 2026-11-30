@@ -8,3 +8,6 @@ Confronto effettuato con font locale identificato mediante fontTools (name table
 - Non è stata provata la provenienza originaria delle decorazioni stagionali, degli SVG inline dei menu o delle altre icone. Non assegnare licenze senza evidenza. Passo successivo: sostituire o documentare ciascun disegno tramite una fonte con licenza verificabile.
 - Il nome myGarage non è stato autorizzato o registrato mediante questa verifica.
 - Testing e main non sono stati modificati. Verificare resa grafica prima della promozione.
+
+## Dev 10 — 30 novembre 2026
+Lucide 0.468.0 vendored from tagged upstream SVG files; see THIRD-PARTY-NOTICES.md and LICENSES/. Menu SVGs migrated by exact geometry substitution and shared registry references. Egg, sparkles and snowflakes use Lucide; hat and pumpkin redrawn in this update. Wordmark glyph paths unchanged in five updated seasonal files. Remaining checks: physical rendering, complete audit of legacy fragments and dynamic icons; no legal certification.
