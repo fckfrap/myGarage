@@ -26,3 +26,6 @@ Data: 29 novembre 2026. Baseline: 5d3bcfa5f1719fa00036f761f2dd9af80f03c148. Veri
 
 ## Criteri per nuove risorse
 Registrare fonte, autore, versione, licenza, URL, eventuali modifiche, obblighi di attribuzione e prova di autorizzazione prima di incorporare font, icone o librerie. Non dichiarare una licenza per risorse di provenienza ignota. Non cambiare visibilità del repository senza valutare GitHub Pages, fork già esistenti e costi. Revisione dei file di build e frammenti di terzi ancora necessaria.
+
+## Dev 10 update
+Local Lucide registry and ISC/MIT notices added; menu graphics migrated, seasonal assets refreshed. See THIRD-PARTY-NOTICES.md. Device testing and complete legacy-fragment audit remain open. No name clearance or privacy certification.
