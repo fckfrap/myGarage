@@ -3,7 +3,6 @@ window.renderPush14=()=>{const h=document.getElementById('pushSettings14');if(h)
 window.mygarageDisablePushForPrivacy=async()=>true;
 let leaving=false;
 async function logout(){if(leaving||!confirm('Uscire dall’account? I dati del garage resteranno su questo dispositivo.'))return;leaving=true;const buttons=[...document.querySelectorAll('[data-mg-logout]')];buttons.forEach(b=>b.disabled=true);try{const {error}=await window.MG_AUTH_CLIENT.auth.signOut({scope:'local'});if(error)throw error;location.replace('auth.html')}catch{alert('Disconnessione non riuscita. Controlla la connessione e riprova.');leaving=false;buttons.forEach(b=>b.disabled=false)}}
-const bar=document.createElement('div');bar.style.cssText='display:flex;justify-content:flex-end;margin:10px 0;gap:8px;align-items:center';const exit=document.createElement('button');exit.type='button';exit.className='secondary';exit.dataset.mgLogout='';exit.style.cssText='min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:8px 14px';exit.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m11-8h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5"/></svg><span>Esci</span>';exit.setAttribute('aria-label','Esci dall’account');exit.onclick=logout;bar.append(exit);const header=document.querySelector('main>header');if(header)header.after(bar);else document.querySelector('main')?.prepend(bar);
 window.MG_LOGOUT13=logout;
 window.renderPush14();
 })();
