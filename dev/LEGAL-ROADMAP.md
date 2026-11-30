@@ -30,3 +30,9 @@ Preliminary compliance checklist; not legal certification.
 
 ## 6. Native apps and stores
 - [ ] Native integration, device testing, store declarations, trademark and professional legal review, commercial/tax assessment.
+
+## Dev 10 update
+- [x] Adopt local Lucide icons with documented licenses and refresh seasonal drawings.
+- [x] Document Mobile Only standards and add license links in settings.
+- [ ] Verify remaining dynamic/legacy graphics and test on iOS/Android before promotion.
+- [ ] Complete legal, GDPR and security reviews before public release.
