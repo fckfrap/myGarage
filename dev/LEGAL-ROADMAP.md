@@ -36,3 +36,9 @@ Preliminary compliance checklist; not legal certification.
 - [x] Document Mobile Only standards and add license links in settings.
 - [ ] Verify remaining dynamic/legacy graphics and test on iOS/Android before promotion.
 - [ ] Complete legal, GDPR and security reviews before public release.
+
+## Dev 11 update
+- [x] Preliminary data inventory and proposed legal bases (PRIVACY-DATA-AUDIT.md).
+- [x] Dev privacy center, draft notice, permission status, map withdrawal, push cancellation, personal data export and scoped deletion implemented.
+- [ ] Physical device testing, final controller/contact, legal bases, provider agreements/transfers/logs and production privacy notice.
+- [ ] Backup encryption and Dev access restrictions; separate Testing/Stable promotion after review.
