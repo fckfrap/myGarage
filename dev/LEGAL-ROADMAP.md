@@ -42,3 +42,9 @@ Preliminary compliance checklist; not legal certification.
 - [x] Dev privacy center, draft notice, permission status, map withdrawal, push cancellation, personal data export and scoped deletion implemented.
 - [ ] Physical device testing, final controller/contact, legal bases, provider agreements/transfers/logs and production privacy notice.
 - [ ] Backup encryption and Dev access restrictions; separate Testing/Stable promotion after review.
+
+## Dev 12 update
+- [x] Optional password-encrypted fleet backup and automatic legacy import; visible legacy branding removed except historical Dev changelog.
+- [x] Fix dotted development version comparison.
+- [ ] Run real Web Crypto and mobile end-to-end backup tests; audit CSP, APIs, XSS and deployment access.
+- [ ] Dev 13: mandatory online account, separate local garage data by account, login before onboarding. No cloud garage synchronization. Review auth provider and privacy before implementation.
