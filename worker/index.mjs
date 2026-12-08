@@ -121,13 +121,20 @@ async function handle(r,e){
   const p=new URL(r.url).pathname,m=r.method;
   if(r.headers.has('Origin')&&r.headers.get('Origin')!==allowedOrigin) return reply({error:'Forbidden origin'},403);
   if(m==='OPTIONS')return new Response(null,{status:204,headers:cors});
-  if(m==='GET'&&(p==='/'||p==='/health'))return reply({service:'mygarage-notifications',pushReady:ready(e),revision:'2026-12-08-r6'});
+  if(m==='GET'&&(p==='/'||p==='/health'))return reply({service:'mygarage-notifications',pushReady:ready(e),revision:'2026-12-08-r7'});
   if(p==='/feedback'||p.startsWith('/feedback/'))return feedback(r,e,p,m);
   if(p.startsWith('/testing/')||p.startsWith('/dev/'))return testerPush(r,e,p,m);
   if(!ready(e))return reply({error:'Service not configured'},503);
   if(!await authorized(r,e))return reply({error:'Unauthorized'},401);
   if(m==='GET'&&p==='/config')return reply({publicKey:publicKey(JSON.parse(e.VAPID_JWK))});
   const kv=e.NOTIFICATIONS,key='schedule:v1';
+  if(m==='POST'&&p==='/diagnostics'){
+    const s=await kv.get(key,'json'), last=await kv.get('stable-test:result','json'),pending=await kv.get('stable-test:pending','json');
+    let body;try{const raw=await r.text();if(raw.length>10000)throw Error();body=JSON.parse(raw);endpoint(body.subscription)}catch{return reply({error:'Invalid subscription'},400)}
+    const local=body.subscription,remote=s?.subscription;
+    const match=!!remote&&local.endpoint===remote.endpoint&&local.keys?.p256dh===remote.keys?.p256dh&&local.keys?.auth===remote.keys?.auth;
+    return reply({ok:true,registered:!!remote,match,count:s?.times?.length||0,pendingAt:pending?.at||null,last:last&&last.endpoint===local.endpoint?{at:last.at,status:last.status,stage:last.stage||null,type:last.type}:null});
+  }
   if(m==='PUT'&&p==='/schedule'){
     const raw=await r.text();if(raw.length>100000)return reply({error:'Too large'},413);
     let b;try{b=JSON.parse(raw);endpoint(b.subscription);if(decode(b.subscription.keys?.p256dh||'').length!==65||decode(b.subscription.keys?.auth||'').length!==16)throw Error('Invalid keys')}catch{return reply({error:'Invalid subscription'},400)}
@@ -152,7 +159,7 @@ async function handle(r,e){
     const s=await kv.get(key,'json');if(!s)return reply({error:'No subscription'},409);
     const last=Number(await kv.get('test:last')||0);if(await kv.get('stable-test:pending','json')||Date.now()-last<30000)return reply({error:'Retry in 30 seconds'},429);
     await kv.put('test:last',String(Date.now()),{expirationTtl:60});
-    try{const res=await send(e,s.subscription,'test');return reply({ok:res.ok,providerStatus:res.status},res.ok?200:502)}catch(err){console.error('Push test failed',err?.name||'Error');return reply({error:'Push failed',stage:err?.stage||'unknown'},502)}
+    try{const res=await send(e,s.subscription,'test');await saveTestResult402(kv,s,'immediate',res.status);return reply({ok:res.ok,providerStatus:res.status},res.ok?200:502)}catch(err){await saveTestResult402(kv,s,'immediate',null,err?.stage||'unknown');return reply({error:'Push failed',stage:err?.stage||'unknown'},502)}
   }
   return reply({error:'Not found'},404);
 }
@@ -169,6 +176,7 @@ async function tick(e){
   latest.sent=[...new Set([...(latest.sent||[]),...due])].filter(t=>latest.times.includes(t));
   await kv.put(key,JSON.stringify(latest));
 }
+async function saveTestResult402(kv,s,type,status,stage=null){await kv.put('stable-test:result',JSON.stringify({at:Date.now(),endpoint:s.subscription.endpoint,type,status,stage}),{expirationTtl:86400})}
 async function tickDelayed(e,now=Date.now()){
   if(!ready(e))return;
   const kv=e.NOTIFICATIONS,job=await kv.get('stable-test:pending','json');if(!job||job.at>now)return;
@@ -176,6 +184,6 @@ async function tickDelayed(e,now=Date.now()){
   if(now>job.at+180000||!s||s.subscription.endpoint!==job.endpoint){await kv.delete('stable-test:pending');return}
   // Claim before sending to avoid repeated test notifications on subsequent ticks.
   await kv.delete('stable-test:pending');
-  try{const res=await send(e,s.subscription,'test');if(!res.ok)console.error('Delayed Stable test provider status',res.status)}catch(err){console.error('Delayed Stable test failed',err?.stage||'unknown')}
+  try{const res=await send(e,s.subscription,'test');await saveTestResult402(kv,s,'delayed',res.status);if(!res.ok)console.error('Delayed Stable test provider status',res.status)}catch(err){await saveTestResult402(kv,s,'delayed',null,err?.stage||'unknown');console.error('Delayed Stable test failed',err?.stage||'unknown')}
 }
 export default {async fetch(r,e){try{return await handle(r,e)}catch(err){console.error('Request failed',r.method,new URL(r.url).pathname,err?.name||'Error');return reply({error:'Request failed'},500)}},scheduled(c,e,ctx){if(c.cron==='* * * * *'){ctx.waitUntil(tickDelayed(e));return}ctx.waitUntil(Promise.allSettled([tick(e),tickTesters(e),tickTesters(e,'dev-schedule:')]))}};
