@@ -121,7 +121,7 @@ async function handle(r,e){
   const p=new URL(r.url).pathname,m=r.method;
   if(r.headers.has('Origin')&&r.headers.get('Origin')!==allowedOrigin) return reply({error:'Forbidden origin'},403);
   if(m==='OPTIONS')return new Response(null,{status:204,headers:cors});
-  if(m==='GET'&&(p==='/'||p==='/health'))return reply({service:'mygarage-notifications',pushReady:ready(e),revision:'2026-11-29-r5'});
+  if(m==='GET'&&(p==='/'||p==='/health'))return reply({service:'mygarage-notifications',pushReady:ready(e),revision:'2026-12-08-r6'});
   if(p==='/feedback'||p.startsWith('/feedback/'))return feedback(r,e,p,m);
   if(p.startsWith('/testing/')||p.startsWith('/dev/'))return testerPush(r,e,p,m);
   if(!ready(e))return reply({error:'Service not configured'},503);
@@ -138,10 +138,19 @@ async function handle(r,e){
     await kv.put(key,JSON.stringify({subscription:{endpoint:b.subscription.endpoint,keys:b.subscription.keys},times,sent}));
     return reply({ok:true,count:times.length});
   }
-  if(m==='DELETE'&&p==='/schedule'){await kv.delete(key);return reply({ok:true})}
+  if(m==='DELETE'&&p==='/schedule'){await kv.delete('stable-test:pending');await kv.delete(key);return reply({ok:true})}
+  if(m==='POST'&&p==='/test-delayed'){
+    const s=await kv.get(key,'json');if(!s)return reply({error:'No subscription'},409);
+    const now=Date.now(),pending=await kv.get('stable-test:pending','json'),last=Number(await kv.get('test:last')||0);
+    if(pending&&pending.at+180000>now||now-last<60000)return reply({error:'Retry later'},429);
+    const at=now+60000;
+    await kv.put('stable-test:pending',JSON.stringify({at,endpoint:s.subscription.endpoint}),{expirationTtl:300});
+    await kv.put('test:last',String(now),{expirationTtl:120});
+    return reply({ok:true,at});
+  }
   if(m==='POST'&&p==='/test'){
     const s=await kv.get(key,'json');if(!s)return reply({error:'No subscription'},409);
-    const last=Number(await kv.get('test:last')||0);if(Date.now()-last<30000)return reply({error:'Retry in 30 seconds'},429);
+    const last=Number(await kv.get('test:last')||0);if(await kv.get('stable-test:pending','json')||Date.now()-last<30000)return reply({error:'Retry in 30 seconds'},429);
     await kv.put('test:last',String(Date.now()),{expirationTtl:60});
     try{const res=await send(e,s.subscription,'test');return reply({ok:res.ok,providerStatus:res.status},res.ok?200:502)}catch(err){console.error('Push test failed',err?.name||'Error');return reply({error:'Push failed',stage:err?.stage||'unknown'},502)}
   }
@@ -160,4 +169,13 @@ async function tick(e){
   latest.sent=[...new Set([...(latest.sent||[]),...due])].filter(t=>latest.times.includes(t));
   await kv.put(key,JSON.stringify(latest));
 }
-export default {async fetch(r,e){try{return await handle(r,e)}catch(err){console.error('Request failed',r.method,new URL(r.url).pathname,err?.name||'Error');return reply({error:'Request failed'},500)}},scheduled(c,e,ctx){ctx.waitUntil(Promise.allSettled([tick(e),tickTesters(e),tickTesters(e,'dev-schedule:')]))}};
+async function tickDelayed(e,now=Date.now()){
+  if(!ready(e))return;
+  const kv=e.NOTIFICATIONS,job=await kv.get('stable-test:pending','json');if(!job||job.at>now)return;
+  const s=await kv.get('schedule:v1','json');
+  if(now>job.at+180000||!s||s.subscription.endpoint!==job.endpoint){await kv.delete('stable-test:pending');return}
+  // Claim before sending to avoid repeated test notifications on subsequent ticks.
+  await kv.delete('stable-test:pending');
+  try{const res=await send(e,s.subscription,'test');if(!res.ok)console.error('Delayed Stable test provider status',res.status)}catch(err){console.error('Delayed Stable test failed',err?.stage||'unknown')}
+}
+export default {async fetch(r,e){try{return await handle(r,e)}catch(err){console.error('Request failed',r.method,new URL(r.url).pathname,err?.name||'Error');return reply({error:'Request failed'},500)}},scheduled(c,e,ctx){if(c.cron==='* * * * *'){ctx.waitUntil(tickDelayed(e));return}ctx.waitUntil(Promise.allSettled([tick(e),tickTesters(e),tickTesters(e,'dev-schedule:')]))}};

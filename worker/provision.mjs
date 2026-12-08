@@ -10,7 +10,7 @@ while(true){const j=await request('/storage/kv/namespaces?per_page=100&page='+pa
 if(matches.length>1)throw Error('Ambiguous namespace');
 const ns=matches[0]|| (await request('/storage/kv/namespaces','POST',{title})).result;
 if(!/^[a-f0-9]{32}$/i.test(ns.id))throw Error('Unexpected namespace ID');
-writeFileSync('wrangler.generated.toml','name = "mygarage-notifications"\nmain = "index.mjs"\ncompatibility_date = "2026-11-01"\nworkers_dev = true\n[triggers]\ncrons = ["*/15 * * * *"]\n[[kv_namespaces]]\nbinding = "NOTIFICATIONS"\nid = "'+ns.id+'"\n');
+writeFileSync('wrangler.generated.toml','name = "mygarage-notifications"\nmain = "index.mjs"\ncompatibility_date = "2026-11-01"\nworkers_dev = true\n[triggers]\ncrons = ["*/15 * * * *", "* * * * *"]\n[[kv_namespaces]]\nbinding = "NOTIFICATIONS"\nid = "'+ns.id+'"\n');
 const secrets=(await request('/workers/scripts/mygarage-notifications/secrets')).result;
 const names=new Set(secrets.map(x=>x.name));
 const put=async(name,text)=>request('/workers/scripts/mygarage-notifications/secrets','PUT',{name,text,type:'secret_text'});

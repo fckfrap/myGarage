@@ -64,3 +64,6 @@ assert.equal((await dev(b,'/schedule','DELETE')).status,200);
 assert.equal([...store.keys()].filter(k=>k.startsWith('tester-schedule:')).length,1);
 assert.equal(store.get('schedule:v1'),mainBefore);
 console.log('Dev push isolated from Testing and main.');
+
+// Delayed test: authenticated, persisted, independent from regular and tester schedules.
+store.delete('test:last');const beforeDelayed=calls;const planned=await request('/test-delayed','POST',{});assert.equal(planned.status,200);const job=await planned.json();assert.ok(job.at>Date.now());assert.equal(calls,beforeDelayed);assert.equal((await request('/test-delayed','POST',{})).status,429);assert.equal((await request('/test','POST',{})).status,429);let jobs=[];worker.scheduled({cron:'* * * * *'},env,{waitUntil:p=>jobs.push(p)});await Promise.all(jobs);assert.equal(calls,beforeDelayed);const pending=JSON.parse(store.get('stable-test:pending'));pending.at=Date.now()-1;store.set('stable-test:pending',JSON.stringify(pending));jobs=[];worker.scheduled({cron:'* * * * *'},env,{waitUntil:p=>jobs.push(p)});await Promise.all(jobs);assert.equal(calls,beforeDelayed+1);assert.equal(store.has('stable-test:pending'),false);assert.equal(store.get('schedule:v1'),mainBefore);console.log('Delayed Stable test scheduling and delivery passed with simulated provider.');
