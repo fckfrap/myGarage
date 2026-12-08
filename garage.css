@@ -257,3 +257,6 @@ dialog.mg-vehicle-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(10
 
 /* beta.38: settings root uses the bottom navigation, only child pages have a back button. */
 #detail[data-section1716="6"]:not(:has(.settings-shell[data-detail36="true"])) #back{display:none!important}
+
+/* beta.39: calendar is a top-level dock destination. */
+#detail[data-section1716="8"] #back{display:none!important}
