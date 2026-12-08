@@ -56,7 +56,7 @@ function polishSettings36(group,name,back,top){
  content.querySelectorAll('input[type=checkbox]').forEach(n=>n.classList.add('switch'));
 }
 function settingsLayout34(shell){
- if(!shell||shell.dataset.layout34)return;shell.dataset.layout34='true';
+ if(!shell||shell.dataset.layout34)return;shell.dataset.layout34='true';$('sectionTitle').textContent='Impostazioni';$('sectionSubtitle').textContent='Preferenze e sicurezza';
  const categories=[['Personalizzazione',['Aspetto e temi','Personalizza Home','Interazioni']],['Garage',['Il mio garage','Notifiche']],['Supporto e sicurezza',['Dati e sicurezza','Informazioni']]];
  const descriptions={'Notifiche':'Promemoria e notifiche push','Aspetto e temi':'Tema e colori','Personalizza Home':'Schede e riepiloghi','Il mio garage':'Veicoli e sezioni','Interazioni':'Feedback aptico','Dati e sicurezza':'Backup e archiviazione','Informazioni':'Versione e aggiornamenti'};
  const groups=[...shell.children].filter(x=>x.classList.contains('setting-group')),byName=new Map(groups.map(x=>[x.querySelector(':scope > h2')?.textContent.trim(),x]));
