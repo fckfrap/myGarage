@@ -35,16 +35,22 @@ async function writeDocs(id,docs){return new Promise((resolve,reject)=>{const re
 $('backupFile').onchange=async()=>{const file=$('backupFile').files[0];$('backupFile').value='';if(!file)return;const created=[];try{if(file.size>backupMax16)throw Error('Backup troppo grande');const b=JSON.parse(await file.text()),incoming=b.format==='myGarage-fleet'&&b.version===1?b.vehicles:[b];if(!Array.isArray(incoming)||!incoming.length||incoming.length>50)throw Error('Backup non valido');const parsed=[];for(const v of incoming){const x=b.format==='myGarage-fleet'?{...v,format:'myGarage-backup',version:2}:v;parsed.push({data:validateCopy16(x),docs:x.version===2?await decodeDocs16(x.docs):[]})}if(!confirm('Importare '+parsed.length+' veicolo/i come nuovi, senza sovrascrivere quelli presenti?'))return;for(const v of parsed){const id=garageId();created.push(id);for(const k of keys)localStorage.setItem(garageKey(k,id),JSON.stringify(v.data[k]??(k==='records'?[]:null)));await writeDocs(id,v.docs)}garageWrite('vehicles',[...garageVehicles,...created.map(id=>({id}))]);garageVehicles=[...garageVehicles,...created.map(id=>({id}))];switchTo(created[0])}catch(e){for(const id of created){for(const k of keys)localStorage.removeItem(garageKey(k,id));indexedDB.deleteDatabase('mygarage-documents:'+id)}alert('Importazione non riuscita: '+(e.message||''))}};
 function settingsLayout34(shell){
  if(!shell||shell.dataset.layout34)return;shell.dataset.layout34='true';
- const order=['Profilo','Notifiche','Aspetto e temi','Personalizza Home','Il mio garage','Interazioni','Dati e sicurezza','Informazioni'];
- const descriptions={'Notifiche':'Frequenza, orari e promemoria','Aspetto e temi':'Tema, colori e stagioni','Personalizza Home':'Schede e riepiloghi','Il mio garage':'Veicoli e organizzazione','Interazioni':'Feedback dei comandi','Dati e sicurezza':'Backup e archiviazione','Informazioni':'Versione e aggiornamenti'};
- const groups=[...shell.children].filter(x=>x.classList.contains('setting-group'));
- groups.sort((a,b)=>{const rank=x=>{const n=order.indexOf(x.querySelector(':scope > h2')?.textContent.trim());return n<0?99:n};return rank(a)-rank(b)});
- for(const group of groups){const heading=group.querySelector(':scope > h2'),name=heading?.textContent.trim();if(!heading||name==='Profilo'){shell.append(group);continue}
- const fold=document.createElement('details');fold.className='settings-category34';fold.open=name==='Notifiche';const summary=document.createElement('summary');summary.className='settings-summary34';
- const icon=heading.querySelector('.settings-icon1725');if(icon)summary.append(icon);
- const copy=document.createElement('span');copy.className='settings-copy34';const title=document.createElement('b');title.textContent=name;copy.append(title);if(descriptions[name]){const sub=document.createElement('small');sub.textContent=descriptions[name];copy.append(sub)}summary.append(copy);const arrow=document.createElement('span');arrow.className='settings-arrow34';arrow.setAttribute('aria-hidden','true');arrow.textContent='›';summary.append(arrow);
- const body=document.createElement('div');body.className='settings-body34';while(group.firstChild){const n=group.firstChild;if(n===heading)n.remove();else body.append(n)}fold.append(summary,body);group.append(fold);shell.append(group);
+ const categories=[['Personalizzazione',['Aspetto e temi','Personalizza Home','Interazioni']],['Garage',['Il mio garage','Notifiche']],['Supporto e sicurezza',['Dati e sicurezza','Informazioni']]];
+ const descriptions={'Notifiche':'Promemoria e notifiche push','Aspetto e temi':'Tema e colori','Personalizza Home':'Schede e riepiloghi','Il mio garage':'Veicoli e sezioni','Interazioni':'Feedback aptico','Dati e sicurezza':'Backup e archiviazione','Informazioni':'Versione e aggiornamenti'};
+ const groups=[...shell.children].filter(x=>x.classList.contains('setting-group')),byName=new Map(groups.map(x=>[x.querySelector(':scope > h2')?.textContent.trim(),x]));
+ const profile=byName.get('Profilo');if(profile)shell.prepend(profile);
+ for(const [category,names] of categories){
+  const block=document.createElement('section');block.className='settings-cluster35';const caption=document.createElement('h3');caption.className='settings-caption35';caption.textContent=category;const list=document.createElement('div');list.className='settings-list35';block.append(caption,list);shell.append(block);
+  for(const name of names){const group=byName.get(name);if(!group)continue;const heading=group.querySelector(':scope > h2'),icon=heading.querySelector('.settings-icon1725');
+   const button=document.createElement('button');button.type='button';button.className='settings-link35';if(icon)button.append(icon);
+   const copy=document.createElement('span');copy.className='settings-copy34';const title=document.createElement('b');title.textContent=name;const sub=document.createElement('small');sub.textContent=descriptions[name];copy.append(title,sub);button.append(copy);const arrow=document.createElement('span');arrow.textContent='›';arrow.className='settings-arrow34';arrow.setAttribute('aria-hidden','true');button.append(arrow);list.append(button);
+   group.classList.add('settings-page35');group.hidden=true;heading.remove();const back=document.createElement('button');back.type='button';back.className='settings-back35 secondary';back.textContent='‹ Tutte le impostazioni';const top=document.createElement('h2');top.textContent=name;group.prepend(back,top);shell.append(group);
+   const show=(open)=>{for(const n of shell.children)n.hidden=open?n!==group:n.classList.contains('settings-page35');$('sectionTitle').textContent=open?name:'Impostazioni';$('sectionSubtitle').textContent=open?descriptions[name]:'Preferenze e sicurezza';document.querySelector('main').scrollTop=0;window.scrollTo(0,0)};
+   button.onclick=()=>show(true);back.onclick=()=>show(false);
+  }
  }
+ for(const group of groups){if(!group.classList.contains('settings-page35')&&group!==profile)shell.append(group)}
 }
+
 draw();
 })();
