@@ -247,3 +247,10 @@ dialog.mg-vehicle-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(10
 #pushSettings14 .push-save34{min-height:48px;font-size:14px}
 @media(min-width:650px){#pushSettings14 .push-modes34{grid-template-columns:repeat(3,minmax(0,1fr))}#pushSettings14 .push-mode34{display:grid;text-align:center;justify-content:center;min-height:60px}}
 @media(prefers-reduced-motion:no-preference){.settings-page35:not([hidden]) .settings-page-body36{animation:settingsEnter36 .18s ease-out}@keyframes settingsEnter36{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}}
+
+/* beta.37: use only the global section heading; no nested header collision */
+#detail #content .settings-shell[data-layout34][data-detail36=true]{display:block;max-width:760px;width:100%;margin-inline:auto;padding:0}
+#detail #content .settings-shell[data-layout34]>.settings-page35:not([hidden]){display:block;width:100%;min-width:0;margin:0;padding:0!important}
+#detail #content .settings-page-body36{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:100%;min-width:0}
+#detail #content .settings-block36{width:100%;box-sizing:border-box;min-width:0}
+#detail #content .settings-shell[data-layout34] [hidden]{display:none!important}
