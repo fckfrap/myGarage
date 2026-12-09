@@ -41,3 +41,24 @@ const christmas26=vm.runInNewContext(christmasSource26+';christmasSeason166');
 for(const [m,d,expected] of [[10,27,false],[10,28,true],[11,30,true],[11,31,false],[0,1,false],[0,2,false],[0,3,false],[0,6,false]])assert.equal(christmas26(new Date(2027,m,d)),expected);
 assert.equal(season24(1,2,2027),'newyear');
 assert.equal(season24(1,3,2027),'');
+
+/* Regression checks: extract the same pure functions used in the app. */
+const extract436=(start,end)=>html.slice(html.indexOf(start),html.indexOf(end,html.indexOf(start)));
+const context436=vm.createContext({});
+const domain436=extract436("function recurringDates31(","const calEvents=")+extract436("function recurringNext29(","function recurringEdit29(")+extract436("function finance41(","function financePlans41(")+extract436("function monthShift42(","function forecastCard42(")+extract436("function validMaintenance43(","function maintenanceEditor43(");
+vm.runInContext("const day=d=>Date.parse(d)/86400000,today=()=>day('2026-12-09');"+domain436,context436);
+const run436=s=>vm.runInContext(s,context436);
+const sample436={id:'p1',section:4,stato:'planned',descrizione:'Tagliando',data:'2027-02-28',kmTarget:90000,officina:'Officina',note:'Conservare',importo:'150',calendarExported:true,maintenance43:{id:'plan',months:1,km:10000}};
+context436.sample=sample436;
+const edited436=run436("updateMaintenance436(sample,'Tagliando',sample.data,sample.kmTarget,2,15000)");
+assert.equal(edited436.data,sample436.data);assert.equal(edited436.note,sample436.note);assert.equal(edited436.importo,sample436.importo);assert.equal(edited436.calendarExported,true);assert.equal(edited436.maintenance43.km,15000);
+assert.equal(run436("validMaintenance43({section:4,serviceKm43:-1})"),false);
+assert.equal(run436("validMaintenance43({section:4,serviceKm43:100})"),true);
+assert.equal(run436("nextMaintenance43(sample,'2026-01-31',80000,'next').data"),'2026-02-28');
+const rollover436=run436("completeMaintenance43([sample],'p1','2026-12-09',88000,100,'','', 'next')");
+assert.equal(rollover436.length,2);assert.equal(rollover436[0].serviceKm43,88000);assert.equal(rollover436[1].kmTarget,98000);assert.equal(rollover436[1].data,'2027-01-09');
+context436.recurring={id:'r',section:22,stato:'planned',data:'2026-12-15',ricorrenza:1,anchor:15,left:2,importo:200};
+assert.equal(run436("finance41([recurring],'2026-12').upcoming"),200);
+assert.equal(run436("forecast42([recurring],'2026-12').total"),200);
+assert.equal(run436("recurringDates31(recurring,'2027-02').length"),0);
+console.log('Maintenance edit preservation, rollover, backup mileage validation and finite recurring forecast passed.');
