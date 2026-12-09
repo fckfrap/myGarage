@@ -77,3 +77,8 @@ assert.throws(()=>flow437.addRefresh('a',()=>{}));assert.throws(()=>flow437.addR
 assert.equal((html.match(/uiFlow437\.addRoute\(/g)||[]).length,22);assert.equal((html.match(/uiFlow437\.addRefresh\(/g)||[]).length,18);
 assert.ok(!/\b(?:openSection|refresh)\s*=\s*function/.test(html));
 console.log('Central UI flow: route ordering, redirects, short circuit and refresh registration passed.');
+
+const attachmentSource44=html.slice(html.indexOf('function attachmentRef44('),html.indexOf('async function compressDoc44('));
+const attachment44=vm.runInNewContext(attachmentSource44+';({attachmentRef44,attachmentEligible44,attachmentRows44,archiveFilter44})');
+assert.equal(attachment44.attachmentRef44({recordId:'r'}).recordId,'r');assert.equal(Object.keys(attachment44.attachmentRef44({})).length,0);assert.throws(()=>attachment44.attachmentRef44({recordId:42}));assert.equal(attachment44.attachmentEligible44({section:3,tipo:'odo'}),false);assert.equal(attachment44.attachmentEligible44({section:3,tipo:'fuel'}),true);
+const docs44=[{name:'Ricevuta',category:'Rifornimenti',recordId:'r'},{name:'Fattura',category:'Manutenzione',recordId:'gone'},{name:'Libretto',category:'Libretto'}];assert.equal(attachment44.attachmentRows44(docs44,'r').length,1);assert.equal(attachment44.archiveFilter44(docs44,'','', 'orphan',new Set(['r'])).length,1);assert.equal(attachment44.archiveFilter44(docs44,'ricev','', '',new Set()).length,1);console.log('Attachment links and archive filters passed.');
