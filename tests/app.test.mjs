@@ -82,3 +82,9 @@ const attachmentSource44=html.slice(html.indexOf('function attachmentRef44('),ht
 const attachment44=vm.runInNewContext(attachmentSource44+';({attachmentRef44,attachmentEligible44,attachmentRows44,archiveFilter44})');
 assert.equal(attachment44.attachmentRef44({recordId:'r'}).recordId,'r');assert.equal(Object.keys(attachment44.attachmentRef44({})).length,0);assert.throws(()=>attachment44.attachmentRef44({recordId:42}));assert.equal(attachment44.attachmentEligible44({section:3,tipo:'odo'}),false);assert.equal(attachment44.attachmentEligible44({section:3,tipo:'fuel'}),true);
 const docs44=[{name:'Ricevuta',category:'Rifornimenti',recordId:'r'},{name:'Fattura',category:'Manutenzione',recordId:'gone'},{name:'Libretto',category:'Libretto'}];assert.equal(attachment44.attachmentRows44(docs44,'r').length,1);assert.equal(attachment44.archiveFilter44(docs44,'','', 'orphan',new Set(['r'])).length,1);assert.equal(attachment44.archiveFilter44(docs44,'ricev','', '',new Set()).length,1);console.log('Attachment links and archive filters passed.');
+
+const volumeSource441=html.slice(html.indexOf('function documentVolumes441('),html.indexOf('async function documentExport441('));
+const volume441=vm.runInNewContext(volumeSource441+';documentVolumes441');
+assert.equal(volume441(Array.from({length:5},(_,i)=>({id:String(i),blob:{size:50*1024*1024}}))).length,5);
+assert.equal(volume441([]).length,1);assert.equal(volume441([{blob:{size:1024}},{blob:{size:1024}}]).length,1);
+assert.throws(()=>volume441([{blob:{size:100*1024*1024}}]));console.log('Bounded archive volume grouping passed.');
