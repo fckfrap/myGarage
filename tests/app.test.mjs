@@ -62,3 +62,18 @@ assert.equal(run436("finance41([recurring],'2026-12').upcoming"),200);
 assert.equal(run436("forecast42([recurring],'2026-12').total"),200);
 assert.equal(run436("recurringDates31(recurring,'2027-02').length"),0);
 console.log('Maintenance edit preservation, rollover, backup mileage validation and finite recurring forecast passed.');
+
+/* Central navigation and refresh dispatch regression. */
+const flowSource437=html.slice(html.indexOf('function createUIFlow437('),html.indexOf('const uiFlow437='));
+const makeFlow437=vm.runInNewContext(flowSource437+';createUIFlow437');
+const trace437=[],flow437=makeFlow437((i,h)=>{trace437.push(['base',i,h]);return 'base'},()=>trace437.push('refresh'));
+flow437.addRoute('inner',(next,i,h)=>{trace437.push(['inner',i,h]);return next(i,h)});
+flow437.addRoute('outer',(next,i,h)=>{trace437.push(['outer',i,h]);return i===22?next(2,true):i===99?'handled':next(i,h)});
+flow437.addRefresh('a',()=>trace437.push('a'));flow437.addRefresh('b',()=>trace437.push('b'));
+assert.equal(flow437.navigate(22),'base');flow437.refresh();
+assert.deepEqual(trace437,[['outer',22,false],['inner',2,true],['base',2,true],'refresh','a','b']);
+assert.equal(flow437.navigate(99),'handled');assert.deepEqual(trace437.at(-1),['outer',99,false]);
+assert.throws(()=>flow437.addRefresh('a',()=>{}));assert.throws(()=>flow437.addRoute('outer',()=>{}));
+assert.equal((html.match(/uiFlow437\.addRoute\(/g)||[]).length,22);assert.equal((html.match(/uiFlow437\.addRefresh\(/g)||[]).length,18);
+assert.ok(!/\b(?:openSection|refresh)\s*=\s*function/.test(html));
+console.log('Central UI flow: route ordering, redirects, short circuit and refresh registration passed.');
