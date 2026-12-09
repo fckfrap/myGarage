@@ -88,3 +88,5 @@ const volume441=vm.runInNewContext(volumeSource441+';documentVolumes441');
 assert.equal(volume441(Array.from({length:5},(_,i)=>({id:String(i),blob:{size:50*1024*1024}}))).length,5);
 assert.equal(volume441([]).length,1);assert.equal(volume441([{blob:{size:1024}},{blob:{size:1024}}]).length,1);
 assert.throws(()=>volume441([{blob:{size:100*1024*1024}}]));console.log('Bounded archive volume grouping passed.');
+
+const push442=fs.readFileSync('push.js','utf8');const policy442=vm.runInNewContext(push442.slice(push442.indexOf('function dailyPolicy442('),push442.indexOf('function schedule('))+';dailyPolicy442');const now442=new Date(2026,11,9).getTime(),day442=Date.UTC(2026,11,9)/86400000,slots442=['09:00','13:00','18:00'];const count442=events=>policy442(events,slots442,now442).filter(x=>new Date(x).getMonth()===11&&new Date(x).getDate()===9).length;for(const [delta,n] of [[-1,1],[0,3],[6,3],[7,3],[8,1],[30,1]])assert.equal(count442([{day:day442+delta,first:true}]),n);assert.equal(count442([]),0);assert.equal(count442([{day:day442+6,first:true},{day:day442+1,first:true}]),3);console.log('Automatic daily reminder boundaries and deduplication passed.');
