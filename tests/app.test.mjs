@@ -100,3 +100,5 @@ const tyreSource452=html.slice(html.indexOf('const tyrePositions452='),html.inde
 const expense453=vm.runInNewContext(html.slice(html.indexOf('function tyreExpense453('),html.indexOf('function tyreValid452('))+';tyreExpense453');assert.equal(expense453({section:9,tyreExpense453:true,importo:'250'}),true);assert.equal(expense453({section:9,importo:250}),true);assert.equal(expense453({section:9,tyreExpense453:true,importo:0}),false);assert.equal(expense453({section:9,tyreExpense453:false,importo:250}),true);console.log('Automatic tyre expense accounting passed.');
 
 assert.equal(run436("finance41([{section:9,importo:250,data:'2026-12-11'}],'2026-12').spent"),250);assert.equal(expense453({section:9,importo:''}),false);
+
+assert.ok(!html.includes('document.body.append(quick)'));assert.ok(!/\bquick\.(?:onclick|hidden|classList)/.test(html));console.log('Floating quick action removed.');
