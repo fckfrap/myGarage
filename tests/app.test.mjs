@@ -45,7 +45,7 @@ assert.equal(season24(1,3,2027),'');
 /* Regression checks: extract the same pure functions used in the app. */
 const extract436=(start,end)=>html.slice(html.indexOf(start),html.indexOf(end,html.indexOf(start)));
 const context436=vm.createContext({});
-const domain436=extract436("function tyreExpense453(","function tyreValid452(")+extract436("function recurringDates31(","const calEvents=")+extract436("function recurringNext29(","function recurringEdit29(")+extract436("function finance41(","function financePlans41(")+extract436("function monthShift42(","function forecastCard42(")+extract436("function validMaintenance43(","function maintenanceEditor43(");
+const domain436=extract436("function tyreExpense453(","function tyreValid452(")+extract436("function recurringAmount29(","const calEvents=")+extract436("function recurringNext29(","function recurringEdit29(")+extract436("function finance41(","function financePlans41(")+extract436("function monthShift42(","function forecastCard42(")+extract436("function validMaintenance43(","function maintenanceEditor43(");
 vm.runInContext("const day=d=>Date.parse(d)/86400000,today=()=>day('2026-12-09');"+domain436,context436);
 const run436=s=>vm.runInContext(s,context436);
 const sample436={id:'p1',section:4,stato:'planned',descrizione:'Tagliando',data:'2027-02-28',kmTarget:90000,officina:'Officina',note:'Conservare',importo:'150',calendarExported:true,maintenance43:{id:'plan',months:1,km:10000}};
@@ -59,6 +59,7 @@ const rollover436=run436("completeMaintenance43([sample],'p1','2026-12-09',88000
 assert.equal(rollover436.length,2);assert.equal(rollover436[0].serviceKm43,88000);assert.equal(rollover436[1].kmTarget,98000);assert.equal(rollover436[1].data,'2027-01-09');
 context436.recurring={id:'r',section:22,stato:'planned',data:'2026-12-15',ricorrenza:1,anchor:15,left:2,importo:200};
 assert.equal(run436("finance41([recurring],'2026-12').upcoming"),200);
+assert.equal(run436("finance41([{...recurring,firstAmount:250}],'2026-12').upcoming"),250);
 assert.equal(run436("forecast42([recurring],'2026-12').total"),200);
 assert.equal(run436("recurringDates31(recurring,'2027-02').length"),0);
 console.log('Maintenance edit preservation, rollover, backup mileage validation and finite recurring forecast passed.');
@@ -74,7 +75,7 @@ assert.equal(flow437.navigate(22),'base');flow437.refresh();
 assert.deepEqual(trace437,[['outer',22,false],['inner',2,true],['base',2,true],'refresh','a','b']);
 assert.equal(flow437.navigate(99),'handled');assert.deepEqual(trace437.at(-1),['outer',99,false]);
 assert.throws(()=>flow437.addRefresh('a',()=>{}));assert.throws(()=>flow437.addRoute('outer',()=>{}));
-assert.equal((html.match(/uiFlow437\.addRoute\(/g)||[]).length,22);assert.equal((html.match(/uiFlow437\.addRefresh\(/g)||[]).length,18);
+assert.equal((html.match(/uiFlow437\.addRoute\(/g)||[]).length,23);assert.equal((html.match(/uiFlow437\.addRefresh\(/g)||[]).length,18);
 assert.ok(!/\b(?:openSection|refresh)\s*=\s*function/.test(html));
 console.log('Central UI flow: route ordering, redirects, short circuit and refresh registration passed.');
 
