@@ -103,3 +103,7 @@ const expense453=vm.runInNewContext(html.slice(html.indexOf('function tyreExpens
 assert.equal(run436("finance41([{section:9,importo:250,data:'2026-12-11'}],'2026-12').spent"),250);assert.equal(expense453({section:9,importo:''}),false);
 
 assert.ok(!html.includes('document.body.append(quick)'));assert.ok(!/\bquick\.(?:onclick|hidden|classList)/.test(html));console.log('Floating quick action removed.');
+
+/* Derived financing summary: no duplicated contract fields. */
+const totals4610=vm.runInNewContext(html.slice(html.indexOf('function recurringNext29('),html.indexOf('function recurringEdit29('))+html.slice(html.indexOf('function financeTotals4610('),html.indexOf('function financeExtras459('))+';financeTotals4610');
+const t4610=totals4610({data:'2026-12-15',ricorrenza:1,anchor:15},{paid:1,left:2,amount:250,remaining:400},[]);assert.equal(t4610.count,3);assert.equal(t4610.total,650);assert.equal(t4610.last,'2027-01-15');assert.equal(totals4610({data:'2027-02-28',ricorrenza:1,anchor:31},{paid:0,left:1,amount:0,remaining:200},[]).last,'2027-02-28');assert.equal(totals4610(null,{paid:1,amount:200},[]).total,null);console.log('Derived finance totals passed.');
