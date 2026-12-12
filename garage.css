@@ -334,3 +334,5 @@ dialog.mg-vehicle-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(10
 #content .expense47-toll{padding:14px;gap:9px}
 #detail[data-section1716="22"] #content .rec-card412{gap:8px;padding:12px}
 #detail[data-section1716="11"] #content .forecast42{padding:14px;gap:9px}
+
+#content .payment458-method{display:block;color:var(--accent);font-size:12px;line-height:1.4;margin-top:3px;overflow-wrap:anywhere}#content .rec-pay412{white-space:normal;line-height:1.3}
