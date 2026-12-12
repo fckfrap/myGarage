@@ -302,3 +302,35 @@ dialog.mg-vehicle-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(10
 .budget46-editor{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:10px}.budget46 [hidden]{display:none!important}.budget46-editor label{margin:0!important}.budget46-editor input{width:100%;margin:5px 0 0!important}.budget46-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.budget46-actions button{min-height:44px}.budget46-actions [data-clear41]{grid-column:1/-1}
 .budget46-info{color:var(--muted);font-size:12px}.budget46-info summary{cursor:pointer;min-height:28px;display:list-item}.budget46-info p{margin:6px 0 0!important;font-size:12px;line-height:1.45}
 @media(prefers-reduced-motion:reduce){.budget46-track i{transition:none}}
+
+/* Expense section compact layout */
+#content .expense47-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px}
+#content .expense47-tabs button{min-width:0;min-height:44px;padding:6px 2px;font-size:clamp(10px,3.2vw,14px);white-space:normal}
+#content .budget46{gap:9px;padding:14px}
+#content .budget46-head{gap:5px}
+#content .budget46-head h2{flex:1}
+#content .budget46-head .budget46-edit,#content .budget46-head .expense47-info{width:44px;min-height:44px;padding:8px;display:grid;place-items:center;flex:none;color:var(--accent);border:0;background:transparent}
+#content .budget46-head .expense47-info svg{width:18px;height:18px}
+#content .budget46 .finance41-summary{gap:8px}
+#content .budget46-row{padding:5px 0}
+#content .budget46 .expense47-comparison{margin:0;padding:9px 0 0;gap:8px;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#content .budget46 .expense47-comparison>div{border:0;padding:0;min-width:0}
+#content .budget46 .expense47-comparison small{font-size:11px}
+#content .budget46 .expense47-comparison b{font-size:14px;overflow-wrap:anywhere}
+#content .budget46-info{margin:0;padding:0;border:0}
+#content .budget46-info summary{display:none}
+#content .budget46-info p{margin:0!important}
+#content .expense47-chart{display:grid;gap:10px;min-width:0;padding:14px}
+#content .expense47-chart h2{margin:0;font-size:17px}
+.expense47-charttotal{display:grid;gap:3px}.expense47-charttotal small{color:var(--muted);font-size:12px}.expense47-charttotal strong{font-size:24px;color:var(--accent);font-variant-numeric:tabular-nums}
+.expense47-columns{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;align-items:end}
+#content .expense47-column{display:grid;grid-template-rows:108px auto;gap:4px;min-width:0;width:100%;padding:0!important;background:none;border:0;color:var(--muted);border-radius:4px;font-weight:500;min-height:44px}
+.expense47-plot{height:108px;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--line);background:var(--input);border-radius:4px 4px 0 0}
+.expense47-plot i{display:block;width:75%;background:var(--accent);border-radius:4px 4px 0 0}
+#content .expense47-column[aria-pressed=true]{color:var(--accent);outline:1px solid var(--accent);outline-offset:1px}
+.expense47-column small{font-size:10px}.expense47-month{font-size:13px;color:var(--text);margin:0!important;text-align:center;font-variant-numeric:tabular-nums}
+.expense47-data{font-size:12px;color:var(--muted)}.expense47-data>div{display:flex;justify-content:space-between;padding:5px 0;gap:8px}.expense47-data summary,.expense47-fold summary{cursor:pointer}
+#content .expense47-fold{padding:12px;min-width:0}#content .expense47-fold>summary{font-size:14px;font-weight:650}#content .expense47-fold>.settings-card{margin:10px 0 0;padding:10px}#content .expense47-fold>#csv14{width:100%;margin-top:10px}
+#content .expense47-toll{padding:14px;gap:9px}
+#detail[data-section1716="22"] #content .rec-card412{gap:8px;padding:12px}
+#detail[data-section1716="11"] #content .forecast42{padding:14px;gap:9px}
