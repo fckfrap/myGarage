@@ -331,7 +331,7 @@ assert.ok(profileSource4526.includes("['Personalizzazione',['Aspetto e temi','Pe
 console.log('Profile shortcuts removed, original settings and garage summary retained.');
 
 // Beta 45.28: all theme state is resolved before any splash or app paint.
-const bootSource4528=html.slice(html.indexOf('function christmasSeason166('),html.indexOf('applyBootTheme4528();\nconst preload4528'));
+const bootSource4528=html.slice(html.indexOf('function christmasSeason166('),html.indexOf('applyBootTheme4528();\ndocument.documentElement.dataset.booting4529'));
 const resolve4528=vm.runInNewContext(bootSource4528+';resolveTheme4528');
 const cases4528=[
  [{theme:'dark'},{palette:'purple'},new Date(2026,11,24),false,'christmas'],
@@ -350,9 +350,36 @@ for(const [prefs,smart,date,system,key] of cases4528){
  assert.equal(assets4523(state).logo,'logo'+(key?'-'+key:'')+'.svg');
  assert.equal(state.christmas==='true',key.startsWith('christmas'));
 }
-assert.ok(html.indexOf('applyBootTheme4528();\nconst preload4528')<html.indexOf('<body>'));
+assert.ok(html.indexOf('applyBootTheme4528();\ndocument.documentElement.dataset.booting4529')<html.indexOf('<body>'));
 assert.ok(html.includes('window.finishSplash7=finish;applyBootTheme4528();splash.hidden=false;'));
 assert.ok(!html.includes('window.finishSplash7?.()'));
 assert.ok(!html.includes('<img src="logo.svg" alt="myGarage"'));
 assert.ok(html.includes("document.addEventListener('DOMContentLoaded',()=>finish(),{once:true})"));
 console.log('First-paint theme resolution, seasonal precedence, splash branding and readiness passed.');
+
+// Beta 45.29: initial visual state has no dependency on store.js, CSS or an image request.
+const boot4529=vm.runInNewContext(bootSource4528+';({bootPrefs4529,splashLogo4529})');
+const ownStorage4529={getItem:k=>({'mygarage:vehicles':'[{"id":"a"},{"id":"b"}]','mygarage:active':'"b"','mygarage:vehicle:b:prefs':'{"theme":"light"}','mygarage:vehicle:b:smartPrefs178':'{"palette":"purple","season":false}'})[k]??null};
+const p4529=boot4529.bootPrefs4529(ownStorage4529);assert.equal(p4529.prefs.theme,'light');assert.equal(p4529.smart.palette,'purple');assert.equal(p4529.smart.season,false);
+for(const file of fs.readdirSync('.').filter(f=>/^logo.*\.svg$/.test(f)))assert.equal(decodeURIComponent(boot4529.splashLogo4529(file).split(',')[1]),fs.readFileSync(file,'utf8'));
+assert.ok(html.indexOf("applyBootTheme4528();\ndocument.documentElement.dataset.booting4529")<html.indexOf('src="garage-store.js"'));
+assert.ok(html.indexOf('id="splash7"')<html.indexOf('src="garage-store.js"'));
+assert.ok(!html.includes('rel="manifest" href="manifest.webmanifest"'));
+assert.ok(html.includes('html[data-booting4529=true] main{visibility:hidden}'));
+assert.ok(html.includes('id="splashLogo4529"'));
+assert.ok(html.includes("window.addEventListener('pagehide',snapshot);window.addEventListener('pageshow',resume)"));
+// Simulate the full splash controller, including an iOS background/return after the first launch.
+const events4529={},docEvents4529={},timers4529=new Map(),frames4529=[],cls4529=new Set();let timerId4529=0;
+const splashNode4529={hidden:false,classList:{add:x=>cls4529.add(x),remove:x=>cls4529.delete(x)},setAttribute(){},removeAttribute(){}};
+const doc4529={documentElement:{dataset:{booting4529:'true'}},getElementById:()=>splashNode4529,addEventListener:(name,fn)=>docEvents4529[name]=fn,hidden:false};
+const context4529={document:doc4529,navigator:{standalone:true},window:{matchMedia:()=>({matches:false}),addEventListener:(name,fn)=>events4529[name]=fn},applyBootTheme4528(){},requestAnimationFrame:fn=>frames4529.push(fn),performance:{now:()=>0},setTimeout:(fn,delay)=>{const id=++timerId4529;timers4529.set(id,{fn,delay});return id},clearTimeout:id=>timers4529.delete(id)};
+vm.runInNewContext(html.slice(html.indexOf('(function(){\n const splash=document.getElementById'),html.indexOf('</script><script src="garage-store.js">')),context4529);
+assert.equal(splashNode4529.hidden,false);
+while(frames4529.length)frames4529.shift()();docEvents4529.DOMContentLoaded();
+assert.equal(doc4529.documentElement.dataset.booting4529,'true');
+[...timers4529.values()].find(x=>x.delay===4000).fn();
+assert.equal(doc4529.documentElement.dataset.booting4529,undefined);assert.ok(cls4529.has('splash-done7'));
+[...timers4529.values()].find(x=>x.delay===650).fn();assert.equal(splashNode4529.hidden,true);
+doc4529.hidden=true;docEvents4529.visibilitychange();assert.equal(splashNode4529.hidden,false);assert.ok(cls4529.has('splash-snapshot4529'));
+doc4529.hidden=false;docEvents4529.visibilitychange();assert.equal(splashNode4529.hidden,true);assert.ok(!cls4529.has('splash-snapshot4529'));
+console.log('Inline splash assets, independent initial theme and instant standalone resume passed.');
