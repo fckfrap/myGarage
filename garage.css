@@ -103,7 +103,7 @@ main{min-width:0}
 #home .mg-welcome{border-radius:var(--mg-card-radius);padding:16px}
 #home .mg-welcome h2{font-size:20px;line-height:1.25}
 #home .mg-welcome p{font-size:14px}
-#home .hero,#home .metric,#home .range1712,#home #statusHome1728,#home .hu-row{border-radius:var(--mg-card-radius)}
+#home .hero,#home .metric,#home .range1712,#home .hu-row{border-radius:var(--mg-card-radius)}
 #home .metric{padding:14px;min-width:0}
 #home .metric b{font-size:clamp(17px,4.7vw,24px);line-height:1.2;overflow-wrap:anywhere}
 #home .metric small{font-size:12px;line-height:1.35}
@@ -353,7 +353,7 @@ dialog.mg-vehicle-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(10
 #home .home-budget4612[data-level=near] b{color:#e99a42}#home .home-budget4612[data-level=over] b{color:#ef6666}
 #home .notice-top179[data-level=late]{border-color:#ef6666}#home .notice-top179[data-level=soon]{border-color:var(--accent)}
 #home .home-upcoming{padding:13px;gap:8px}#home .hu-row{min-height:54px;padding:8px 0;gap:8px}#home .hu-name{overflow-wrap:anywhere}#home .hu-count{font-size:11px}
-#home .status-home1728{padding:12px;gap:8px}#home .status-home1728 strong{font-size:11px;max-width:35%;white-space:normal;text-align:right}
+
 #home #alerts{display:grid;gap:9px}#home #alerts:empty{display:none}
 #content .notice-row179{padding:12px;gap:9px}#content .notice-actions179 button{min-height:44px}
 
@@ -420,7 +420,7 @@ dialog.mg-vehicle-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(10
   #dock button>span{display:block;max-width:100%;overflow-wrap:normal}
   #dock svg{flex-shrink:0}
   #searchTop16.active{border-color:var(--accent);background:var(--soft);color:var(--accent)}
-  #home :is(.hero,.metric,.home-upcoming,#statusHome1728),#garageView172 .mg-switch{min-width:0}
+  #home :is(.hero,.metric,.home-upcoming),#garageView172 .mg-switch{min-width:0}
   #home #dashboard>button{min-width:0;box-sizing:border-box}
   #home .home-budget4612>span{min-width:0;overflow-wrap:anywhere}
   #home .home-budget4612>b{min-width:0;overflow-wrap:anywhere;text-align:right}

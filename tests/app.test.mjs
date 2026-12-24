@@ -75,7 +75,7 @@ assert.equal(flow437.navigate(22),'base');flow437.refresh();
 assert.deepEqual(trace437,[['outer',22,false],['inner',2,true],['base',2,true],'refresh','a','b']);
 assert.equal(flow437.navigate(99),'handled');assert.deepEqual(trace437.at(-1),['outer',99,false]);
 assert.throws(()=>flow437.addRefresh('a',()=>{}));assert.throws(()=>flow437.addRoute('outer',()=>{}));
-assert.equal((html.match(/uiFlow437\.addRoute\(/g)||[]).length,23);assert.equal((html.match(/uiFlow437\.addRefresh\(/g)||[]).length,19);
+assert.equal((html.match(/uiFlow437\.addRoute\(/g)||[]).length,23);assert.equal((html.match(/uiFlow437\.addRefresh\(/g)||[]).length,18);
 assert.ok(!/\b(?:openSection|refresh)\s*=\s*function/.test(html));
 console.log('Central UI flow: route ordering, redirects, short circuit and refresh registration passed.');
 
@@ -182,3 +182,7 @@ assert.equal(page4519,'Personalizza Home');assert.equal(layoutCount4519,1);asser
 vm.runInContext("openingSettings4519=true;renderSettings()",rerenderCtx4519);
 assert.equal(layoutCount4519,1);
 console.log('Dock destinations, seasonal palette boundaries, matching settings icons and settings-page preservation passed.');
+
+// Beta 45.20: remove only the redundant Home card; retain Garage controls and legacy data.
+assert.ok(!html.includes('statusHome1728'));assert.ok(!html.includes('status1730'));assert.ok(html.includes('function vehicle178()'));assert.ok(html.includes("sections[21]=['Stato veicolo'"));assert.ok(!fs.readFileSync('garage.css','utf8').includes('status-home1728'));
+console.log('Home registration summary removed without removing Garage controls.');
