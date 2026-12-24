@@ -125,7 +125,8 @@ function fixture4518({failRegistry=false,failProfile=false,failActive=false,fail
  let seq=0,reloads=0,armed=false;
  const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>{if(armed&&(failRegistry&&k==='mygarage:vehicles'||failProfile&&k==='mygarage:profile'||failActive&&k==='mygarage:active'))throw Error('QuotaExceeded');data.set(k,v)},removeItem:k=>data.delete(k)};
  const context=vm.createContext({localStorage:storage,crypto:{randomUUID:()=> 'v-'+(++seq)},location:{reload:()=>reloads++},alert:m=>alerts.push(m),notify:m=>notices.push(m),confirm:()=>true,$:()=>fileInput,keys:['auto','records'],backupMax16:10000,writeDocs:async(id,rows)=>{if(failDocs)throw Error('IndexedDB error');docs.set(id,rows)},validateCopy16:x=>x.data,decodeDocs16:async d=>d,validIdentity45:()=>({}),indexedDB:{deleteDatabase:name=>{deleted.push(name);docs.delete(name.split(':').at(-1))}},draw:()=>{},refresh:()=>{},window:{}});
- vm.runInContext(storeSource4518+helper4518+import4518,context);armed=true;
+ const profileHelpers4526=garageSource4518.slice(garageSource4518.indexOf("function profileText4526("),garageSource4518.indexOf("function paintProfileIdentity45("));
+ vm.runInContext(storeSource4518+helper4518+profileHelpers4526+import4518,context);armed=true;
  return {data,docs,deleted,alerts,notices,run:s=>vm.runInContext(s,context),reloads:()=>reloads,async import(payload){fileInput.files=[{size:100,text:async()=>JSON.stringify(payload)}];await fileInput.onchange()}};
 }
 const add4518=fixture4518();
@@ -293,3 +294,31 @@ assert.ok(css4525.includes('#splash7 .splash-credit7{color:var(--text);font-weig
 assert.ok(css4525.includes('#splash7 .splash-partners7 span{color:var(--muted);font-weight:500}'));
 assert.ok(css4525.includes('#detail .palette-choice1725:disabled{opacity:1!important;cursor:not-allowed;border-style:dashed!important}'));
 console.log('Light splash credits, readable disabled previews, and explicit seasonal lock passed.');
+
+// Beta 45.26: profile schema, greeting, asset bounds, local fleet restore.
+const profileSource4526=fs.readFileSync('garage.js','utf8');
+const identitySource4526=profileSource4526.slice(profileSource4526.indexOf('const icons45='),profileSource4526.indexOf('function paintVehicleIdentity45('));
+const helpersSource4526=profileSource4526.slice(profileSource4526.indexOf('function profileText4526('),profileSource4526.indexOf('function paintProfileIdentity45('));
+const profile4526=vm.runInNewContext(identitySource4526+helpersSource4526+';({normalizeProfile4526,profileFullName4526,profileGreeting4526,profilePhoto4526})');
+const old4526=profile4526.normalizeProfile4526({name:' Francesco ',identity45:{icon:'initials',color:'blue'}});
+assert.equal(old4526.name,'Francesco');assert.equal(old4526.surname,'');assert.equal(old4526.homeAvatar,false);assert.equal(profile4526.profileGreeting4526(old4526,9),'Buongiorno, Francesco');
+const photo4526='data:image/jpeg;base64,/9j/AAAA';
+const updated4526=profile4526.normalizeProfile4526({name:'Francesco',surname:'Rossi',nickname:'Frank',greeting:'nickname',homeAvatar:true,identity45:{icon:'car',color:'purple'},photo:photo4526});
+assert.equal(profile4526.profileFullName4526(updated4526),'Francesco Rossi');
+assert.equal(profile4526.profileGreeting4526(updated4526,14),'Buon pomeriggio, Frank');
+assert.equal(profile4526.profileGreeting4526({...updated4526,greeting:'full'},20),'Buonasera, Francesco Rossi');
+assert.equal(profile4526.profileGreeting4526({...updated4526,greeting:'none'},9),'Buongiorno');
+assert.equal(profile4526.profilePhoto4526(photo4526),photo4526);
+for(const invalid of ['https://example.com/image.jpg','data:image/svg+xml;base64,aaaa','data:image/jpeg;base64,aaaa','data:image/jpeg;base64,/9j/'+('A'.repeat(180000))])assert.equal(profile4526.profilePhoto4526(invalid),null);
+assert.equal(profile4526.normalizeProfile4526({nickname:'a'.repeat(100),homeAvatar:'true',greeting:'invalid'}).nickname.length,40);
+assert.equal(profile4526.normalizeProfile4526({homeAvatar:'true'}).homeAvatar,false);
+const restoredProfile4526=fixture4518();
+await restoredProfile4526.import({...fleet4518,profile:updated4526});
+const stored4526=JSON.parse(restoredProfile4526.data.get('mygarage:profile'));
+for(const key of ['name','surname','nickname','photo','greeting','homeAvatar'])assert.equal(stored4526[key],updated4526[key]);
+assert.ok(profileSource4526.includes("openers.set('Profilo',show)"));
+assert.ok(profileSource4526.includes("if(first&&typeof user==='string')garageWrite('profile'"));
+assert.ok(profileSource4526.includes("shell.openSettings4519(name)"));
+assert.ok(profileSource4526.includes("updateGreeting1731=function()"));
+assert.ok(profileSource4526.includes("canvas.width=canvas.height=256"));
+console.log('Legacy profiles, local photo bounds, personalized greetings, full backup restore and integrated profile navigation passed.');
