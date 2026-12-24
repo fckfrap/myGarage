@@ -622,3 +622,7 @@ html[data-theme=light][data-brand-theme] #detail .palette-swatch1725 i:nth-child
  .header-snow1718,.christmas-snow166{display:none!important}
  .christmas-lights166 i{animation:none!important}
 }
+
+#home.no-vehicle4532 :is(.home-quick4521,#dashboard,.hero),
+#garageView172 :is(#menu,.garage-menu-title4614)[hidden]{display:none!important}
+.mg-vehicle-option .mg-vcopy b,.mg-vehicle-trigger .mg-vname{overflow-wrap:anywhere}

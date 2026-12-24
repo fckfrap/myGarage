@@ -446,3 +446,27 @@ assert.ok(html.includes("if(returnTo===8&&next.data!==existing?.data)focusCalend
 assert.ok(html.includes("['#178fa1','Pagamenti effettuati']"));
 assert.ok(js4530.includes("esc(a.currentValue??'')"));
 console.log('Contextual utility back, normalized search, calendar focus, and period-aligned vehicle costs passed.');
+
+// Beta 45.32: exercise Home recovery and repeated history entries.
+{
+ const elements=new Map(),vehicles=[];
+ const el=k=>{
+  if(!elements.has(k))elements.set(k,{querySelector:s=>el(k+s),classList:{toggle:(key,v)=>el(k)[key]=v},setAttribute(){},append(){}});
+  return elements.get(k);
+ };
+ let action;
+ const ctx={garageConfiguredVehicles:()=>vehicles,garageActive:'empty',garageRead:()=>'',get:()=>({}),nameOf:()=>'',paintVehicleIdentity45(){},renderPlate(){},updateGreeting1731(){},bar:el('bar'),compact:el('compact'),welcome:el('welcome'),garageCount4614:el('count'),garageMenuTitle4614:el('title'),$:el,document:{querySelector:el},vehiclePicker:()=>action='pick',setup:()=>action='setup'};
+ const src=js4530;
+ vm.runInNewContext(src.slice(src.indexOf("welcome.querySelector('#mgStart').onclick"),src.indexOf('function vehiclePicker('))+src.slice(src.indexOf('function draw(){'),src.indexOf("bar.querySelector('.mg-vehicle-trigger').onclick")),ctx);
+ ctx.draw();el('welcome#mgStart').onclick();assert.equal(action,'setup');assert.ok(el('home')['no-vehicle4532']);
+ vehicles.push({id:'car'});ctx.draw();el('welcome#mgStart').onclick();assert.equal(action,'pick');assert.equal(el('welcome').hidden,false);
+ ctx.garageActive='car';ctx.draw();assert.equal(el('welcome').hidden,true);assert.equal(el('home')['no-vehicle4532'],false);
+ let pop;
+ const origins=new Map(),routes={sections:sections4531,menuOrigins4531:origins,window:{addEventListener:(k,fn)=>pop=fn},openSection(){},showHome(){}};
+ const start=html.indexOf("window.addEventListener('popstate',e=>{const i=e.state?.mygarage");
+ vm.runInNewContext(html.slice(start,html.indexOf('});refresh()',start)+3),routes);
+ for(const i of [14,15]){
+  for(const origin of [-1,20,4,-1,99]){pop({state:{mygarage:i,origin4532:origin}});assert.equal(menu4531.backTarget4531(i,origins),origin===99?20:origin)}
+ }
+ console.log('Home setup, vehicle recovery and utility history passed.');
+}
