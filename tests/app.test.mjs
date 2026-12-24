@@ -75,12 +75,12 @@ assert.equal(flow437.navigate(22),'base');flow437.refresh();
 assert.deepEqual(trace437,[['outer',22,false],['inner',2,true],['base',2,true],'refresh','a','b']);
 assert.equal(flow437.navigate(99),'handled');assert.deepEqual(trace437.at(-1),['outer',99,false]);
 assert.throws(()=>flow437.addRefresh('a',()=>{}));assert.throws(()=>flow437.addRoute('outer',()=>{}));
-assert.equal((html.match(/uiFlow437\.addRoute\(/g)||[]).length,23);assert.equal((html.match(/uiFlow437\.addRefresh\(/g)||[]).length,18);
+assert.equal((html.match(/uiFlow437\.addRoute\(/g)||[]).length,23);assert.equal((html.match(/uiFlow437\.addRefresh\(/g)||[]).length,19);
 assert.ok(!/\b(?:openSection|refresh)\s*=\s*function/.test(html));
 console.log('Central UI flow: route ordering, redirects, short circuit and refresh registration passed.');
 
 const attachmentSource44=html.slice(html.indexOf('function attachmentRef44('),html.indexOf('async function compressDoc44('));
-const attachment44=vm.runInNewContext(attachmentSource44+';({attachmentRef44,attachmentEligible44,attachmentRows44,archiveFilter44})');
+const attachment44=vm.runInNewContext(extract436('function tyreExpense453(', 'function tyreValid452(')+attachmentSource44+';({attachmentRef44,attachmentEligible44,attachmentRows44,archiveFilter44})');
 assert.equal(attachment44.attachmentRef44({recordId:'r'}).recordId,'r');assert.equal(Object.keys(attachment44.attachmentRef44({})).length,0);assert.throws(()=>attachment44.attachmentRef44({recordId:42}));assert.equal(attachment44.attachmentEligible44({section:3,tipo:'odo'}),false);assert.equal(attachment44.attachmentEligible44({section:3,tipo:'fuel'}),true);
 const docs44=[{name:'Ricevuta',category:'Rifornimenti',recordId:'r'},{name:'Fattura',category:'Manutenzione',recordId:'gone'},{name:'Libretto',category:'Libretto'}];assert.equal(attachment44.attachmentRows44(docs44,'r').length,1);assert.equal(attachment44.archiveFilter44(docs44,'','', 'orphan',new Set(['r'])).length,1);assert.equal(attachment44.archiveFilter44(docs44,'ricev','', '',new Set()).length,1);console.log('Attachment links and archive filters passed.');
 
@@ -107,3 +107,51 @@ assert.ok(!html.includes('document.body.append(quick)'));assert.ok(!/\bquick\.(?
 /* Derived financing summary: no duplicated contract fields. */
 const totals4610=vm.runInNewContext(html.slice(html.indexOf('function recurringNext29('),html.indexOf('function recurringEdit29('))+html.slice(html.indexOf('function financeTotals4610('),html.indexOf('function financeExtras459('))+';financeTotals4610');
 const t4610=totals4610({data:'2026-12-15',ricorrenza:1,anchor:15},{paid:1,left:2,amount:250,remaining:400},[]);assert.equal(t4610.count,3);assert.equal(t4610.total,650);assert.equal(t4610.last,'2027-01-15');assert.equal(totals4610({data:'2027-02-28',ricorrenza:1,anchor:31},{paid:0,left:1,amount:0,remaining:200},[]).last,'2027-02-28');assert.equal(totals4610(null,{paid:1,amount:200},[]).total,null);console.log('Derived finance totals passed.');
+
+// Beta 45.18: one cost predicate covers imported legacy maintenance and forecasts.
+assert.equal(run436("finance41([{section:4,data:'2026-12-10',importo:'125'},{section:4,stato:'planned',data:'2026-12-20',importo:500},{section:9,importo:50,data:'2026-12-11'}],'2026-12').spent"),175);
+assert.equal(run436("forecast42([{section:4,data:'2026-11-10',importo:125},{section:4,stato:'planned',data:'2026-11-20',importo:500}],'2026-12').base"),125);
+assert.equal(run436("isRecordedCost4518({section:3,tipo:'odo',importo:50})"),false);
+assert.equal(run436("isRecordedCost4518({section:4,stato:'done',importo:0})"),true);
+console.log('Legacy maintenance costs agree across budget, history and forecast.');
+
+// Real garage store and production vehicle helpers in a simulated browser.
+const storeSource4518=fs.readFileSync('garage-store.js','utf8');
+const garageSource4518=fs.readFileSync('garage.js','utf8');
+const helper4518=garageSource4518.slice(garageSource4518.indexOf('function switchTo('),garageSource4518.indexOf('function dialog('));
+const import4518=garageSource4518.slice(garageSource4518.indexOf("$('backupFile').onchange=async()=>"),garageSource4518.indexOf('function polishSettings36'));
+function fixture4518({failRegistry=false,failProfile=false,failActive=false,failDocs=false}={}){
+ const data=new Map(),deleted=[],alerts=[],notices=[],docs=new Map(),fileInput={files:[],value:''};
+ let seq=0,reloads=0,armed=false;
+ const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>{if(armed&&(failRegistry&&k==='mygarage:vehicles'||failProfile&&k==='mygarage:profile'||failActive&&k==='mygarage:active'))throw Error('QuotaExceeded');data.set(k,v)},removeItem:k=>data.delete(k)};
+ const context=vm.createContext({localStorage:storage,crypto:{randomUUID:()=> 'v-'+(++seq)},location:{reload:()=>reloads++},alert:m=>alerts.push(m),notify:m=>notices.push(m),confirm:()=>true,$:()=>fileInput,keys:['auto','records'],backupMax16:10000,writeDocs:async(id,rows)=>{if(failDocs)throw Error('IndexedDB error');docs.set(id,rows)},validateCopy16:x=>x.data,decodeDocs16:async d=>d,validIdentity45:()=>({}),indexedDB:{deleteDatabase:name=>{deleted.push(name);docs.delete(name.split(':').at(-1))}},draw:()=>{},refresh:()=>{},window:{}});
+ vm.runInContext(storeSource4518+helper4518+import4518,context);armed=true;
+ return {data,docs,deleted,alerts,notices,run:s=>vm.runInContext(s,context),reloads:()=>reloads,async import(payload){fileInput.files=[{size:100,text:async()=>JSON.stringify(payload)}];await fileInput.onchange()}};
+}
+const add4518=fixture4518();
+assert.equal(add4518.run("const newId=addVehicle4518({modello:'Panda'});switchTo(newId)"),true);
+assert.equal(add4518.reloads(),1);
+assert.equal(add4518.run("garageConfiguredVehicles()[0].id"),'v-2');
+assert.equal(add4518.data.get('mygarage:active'),'"v-2"');
+const failedAdd4518=fixture4518({failRegistry:true});
+assert.throws(()=>failedAdd4518.run("addVehicle4518({modello:'Panda'})"));
+assert.equal(failedAdd4518.data.has('mygarage:vehicle:v-2:auto'),false);
+const fleet4518={format:'myGarage-fleet',version:1,profile:{name:'Test'},vehicles:[{data:{auto:{modello:'Auto test'},records:[{id:'one'}]},docs:[]}]};
+for(const option of ['failProfile','failActive']){
+ const f=fixture4518({[option]:true});await f.import(fleet4518);
+ assert.equal(f.run("garageConfiguredVehicles()[0].id"),'v-2');
+ assert.equal(f.data.has('mygarage:vehicle:v-2:records'),true);
+ assert.equal(f.deleted.length,0);
+ assert.ok(f.alerts.length);
+}
+for(const option of ['failRegistry','failDocs']){
+ const f=fixture4518({[option]:true});await f.import(fleet4518);
+ assert.equal(f.run("garageVehicles.length"),1);
+ assert.equal(f.data.has('mygarage:vehicle:v-2:auto'),false);
+ assert.equal(f.deleted.length,1);
+}
+const emptyImport4518=fixture4518();
+await emptyImport4518.import({format:'myGarage-fleet',version:1,vehicles:[{data:{auto:null,records:[]},docs:[]},{data:{auto:{modello:'Auto test'},records:[]},docs:[]}]});
+assert.equal(emptyImport4518.data.get('mygarage:active'),'"v-3"');
+assert.equal(emptyImport4518.reloads(),1);
+console.log('Vehicle creation, switching, import rollback and profile/selection failure isolation passed.');
