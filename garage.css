@@ -436,3 +436,71 @@ dialog.mg-vehicle-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(10
   #detail #content .cal-grid>button{padding-inline:1px;font-size:13px}
   #dock button>span{font-size:11px}
 }
+
+/* beta.45.21 — Home redesign: a single vehicle card, compact shortcuts and summary. */
+@media screen{
+ #home .homeVehicle4521{padding:14px;min-width:0;margin:0 0 12px;display:grid;gap:12px}
+ #home .homeVehicle4521[hidden]{display:none!important}
+ #home .homeVehicle4521 .christmas-lights166{margin:0 0 2px}
+ #home .homeVehicle4521 .christmas-greeting166{margin:0!important;font-size:12px;line-height:1.35;letter-spacing:0;text-align:left}
+ #home .homeVehicle4521 .vehicle-top421{align-items:center!important;gap:9px}
+ #home .homeVehicle4521 .mg-home-switch{display:block;flex:1 1 0;min-width:0;width:0;margin:0;padding:0;border:0;background:transparent}
+ #home .homeVehicle4521 .mg-home-switch[hidden]{display:none!important}
+ #home .homeVehicle4521 .mg-vehicle-trigger{display:flex;align-items:center;gap:8px;min-width:0;width:100%;padding:5px 0;background:transparent;border:0;text-align:left}
+ #home .homeVehicle4521 .mg-vcopy{flex:1;min-width:0;gap:4px}
+ #home .homeVehicle4521 .mg-vcopy b{font-size:clamp(16px,4.6vw,21px);line-height:1.2;overflow-wrap:anywhere;letter-spacing:-.02em}
+ #home .homeVehicle4521 .mg-vcopy small{font-size:12px;line-height:1.35}
+ #home .homeVehicle4521 .mg-vicon{width:34px;height:34px;flex:0 0 34px;border-radius:10px}
+ #home .homeVehicle4521 .mg-vicon svg{width:22px;height:22px}
+ #home .homeVehicle4521 .mg-vchevron{width:16px;height:16px;flex:0 0 16px;transform:rotate(90deg)}
+ #home .homeVehicle4521 #vehiclePhoto421{flex:0 0 80px!important;width:80px!important;min-width:80px!important;max-width:80px!important;height:60px!important;min-height:60px!important;max-height:60px!important}
+ #home .homeVehicle4521 #vehicleImage421{max-width:80px!important;max-height:60px!important}
+ #home .homeVehicle4521 #vehicleFields1713:not([hidden]){margin:0;gap:7px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #home .homeVehicle4521 #vehicleFields1713>div{padding:8px;border:1px solid var(--line);border-radius:11px;min-width:0;background:var(--input)}
+ #home .homeVehicle4521 #vehicleFields1713 small{font-size:11px;margin:0 0 4px;line-height:1.3}
+ #home .homeVehicle4521 #vehicleFields1713 b{font-size:14px;line-height:1.35}
+ #home .homeVehicle4521 .vehicle-plate{margin:0;padding:0}
+ #home .homeVehicle4521 .plate-wrap{width:100%;max-width:none;margin:0}
+ #home .homeVehicle4521 .plate-caption{font-size:11px;letter-spacing:.04em}
+ #home .homeVehicle4521 #mgPlate{margin:5px 0 0;gap:5px}
+ #home .homeVehicle4521 #mgPlate.has-plate4521{grid-template-columns:minmax(0,1fr) 44px;align-items:center;column-gap:8px}
+ #home .homeVehicle4521 #mgPlate.has-plate4521>:is(svg,img){grid-column:1;grid-row:1;width:100%;max-height:75px;object-fit:contain}
+ #home .homeVehicle4521 #mgPlate.has-plate4521>small{grid-column:1;grid-row:2;font-size:10px;line-height:1.25;color:var(--muted)}
+ #home .homeVehicle4521 #mgPlate.has-plate4521>.plate-edit4521{grid-column:2;grid-row:1/3;min-height:44px;width:44px;padding:8px;display:grid;place-items:center}
+ #home .homeVehicle4521 #mgPlate .plate-edit4521 svg{width:20px;height:20px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ #home .homeVehicle4521 button.autoLink1715{margin:0!important;min-height:44px;font-size:14px;padding:8px 12px}
+ #home .home-quick4521{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 12px}
+ #home .home-quick4521>:is(#topNotice179,#parkingHome1610){display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-content:start;align-items:center;gap:7px 5px;width:100%;min-width:0;min-height:100px;margin:0!important;padding:12px;border-radius:var(--mg-card-radius);text-align:left}
+ #home .home-quick4521 :is(.bell179,.park-icon1610){width:34px;height:34px;min-width:0;border-radius:11px;grid-column:1;grid-row:1;justify-self:start}
+ #home .home-quick4521 :is(.bell179,.park-icon1610) svg{width:22px;height:22px}
+ #home .home-quick4521 :is(.notice-copy179,.park-copy1610){grid-column:1/-1;grid-row:2;min-width:0;gap:3px}
+ #home .home-quick4521 :is(.notice-copy179,.park-copy1610) b{font-size:14px;line-height:1.25;overflow-wrap:anywhere}
+ #home .home-quick4521 :is(.notice-copy179,.park-copy1610) small{font-size:12px;line-height:1.25;overflow-wrap:anywhere}
+ #home .home-quick4521 .count179{grid-column:2;grid-row:1;min-width:26px;height:26px;padding:3px;font-size:13px;border-radius:9px}
+ #home .home-quick4521 #topNotice179>span:last-child{display:none}
+ #home .home-quick4521 .park-arrow1610{grid-column:2;grid-row:1}
+ #home #dashboard>button[data-go="1"] svg{stroke:var(--accent)!important}
+ #home #dashboard>button[data-go="1"][data-deadline-level4521="soon"] svg{stroke:#e99a42!important}
+ #home #dashboard>button[data-go="1"][data-deadline-level4521="late"] svg{stroke:var(--danger)!important}
+ #home #dashboard>button[data-go="1"][data-deadline-level4521="none"] svg{stroke:var(--muted)!important}
+ #home #dashboard .expense-home1610 .home-budget4612{width:100%;align-self:stretch;box-sizing:border-box;justify-content:space-between;margin:1px 0 0}
+ #home #dashboard .expense-home1610 .home-budget4612 b{font-size:18px!important}
+ #home #dashboard .expense-home1610 .delta1724{align-self:stretch;width:100%;text-align:left}
+ #home #dashboard .range-compact4521{display:grid;grid-template-columns:minmax(0,1fr);justify-items:stretch;align-content:start;gap:9px;padding:14px;min-height:0;text-align:left}
+ #home #dashboard .range-compact4521>small{font-size:13px;text-align:left}
+ #home .range-head4521{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+ #home .range-head4521 b{font-size:clamp(24px,6.6vw,32px)!important;font-variant-numeric:tabular-nums;line-height:1.15}
+ #home .range-head4521>span{font-size:12px;color:var(--muted)}
+ #home .range-track4521{height:10px;background:var(--input);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+ #home .range-track4521>span{height:100%;display:block;background:var(--accent);border-radius:20px}
+ #home .range-track4521.unknown4521{border-style:dashed}
+ #home .range-compact4521 .gaugeStats1715{padding:8px 0 0;gap:8px;text-align:left}
+ #home .range-compact4521 .gaugeStats1715>span+span{padding-inline-start:8px}
+ #home .range-compact4521 .gaugeStats1715 b{font-size:14px!important}
+ #home .range-compact4521 .range-hint1712{font-size:11px;text-align:left;margin:0}
+}
+@media screen and (max-width:360px){
+ #home .homeVehicle4521 .mg-vicon{display:none}
+ #home .homeVehicle4521 .mg-vcopy b{font-size:16px}
+ #home .home-quick4521>button{padding:10px}
+}

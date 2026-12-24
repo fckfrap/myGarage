@@ -62,6 +62,17 @@ document.querySelector('#greeting1731').after(compact);
 const welcome=document.createElement('section');welcome.className='mg-welcome';welcome.innerHTML='<h2>Benvenuto in myGarage</h2><p class="muted">Configura il tuo primo veicolo oppure importa un backup di myPanda.</p><div class="actions"><button type="button" class="primary" id="mgStart">Configura veicolo</button><button type="button" class="secondary" id="mgImport">Importa backup</button></div>';
 compact.after(welcome);
 compact.querySelector('.mg-vehicle-trigger').onclick=()=>vehiclePicker();
+// Keep the existing selector, photo editor and vehicle data in one card.
+function arrangeHome4521(){
+ const hero=document.querySelector('#home .hero'),row=hero.querySelector('.vehicle-top421');
+ hero.classList.add('homeVehicle4521');row.querySelector('.tag').hidden=true;
+ // Retain legacy refresh targets, but render identity only once in the selector.
+ hero.querySelector('h1').hidden=true;hero.querySelector('.muted').hidden=true;
+ row.prepend(compact);welcome.after(hero);
+ const quick=document.createElement('div');quick.className='home-quick4521';
+ hero.after(quick);quick.append($('topNotice179'),$('parkingHome1610'));
+}
+arrangeHome4521();
 
 welcome.querySelector('#mgStart').onclick=()=>setup();
 welcome.querySelector('#mgImport').onclick=()=>$('backupFile').click();
@@ -80,9 +91,11 @@ function renderPlate(){
  let b=$('mgPlate');if(!b){b=document.createElement('div');b.id='mgPlate';old.after(b)}
  const raw=get('auto',{})?.digitalPlate,p=raw&&typeof raw.number==='string'&&raw.number.trim()?raw:null,photo=get('plate',null);
  old.hidden=true; // The legacy file input remains available, but its duplicate controls are not displayed.
- b.innerHTML=p?plateSvg(p)+'<small>Rappresentazione digitale</small>':'';
+ b.innerHTML=p?plateSvg(p)+'<small>Rappresentazione digitale</small>':'';b.classList.toggle('has-plate4521',!!(p||photo));
  if(!p&&photo){const img=document.createElement('img');img.src=photo;img.alt='Foto della targa';img.className='mgPlatePhoto438';b.append(img)}
- const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent='Gestisci targa';button.onclick=()=>managePlate438();b.append(button);
+ const button=document.createElement('button');button.type='button';button.className='secondary plate-edit4521';button.setAttribute('aria-label',p||photo?'Gestisci targa':'Aggiungi targa');
+ if(p||photo)button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12 4 4L8 20H4zM14 6l4 4"/></svg>';else button.textContent='Aggiungi targa';
+ button.onclick=()=>managePlate438();b.append(button);
 }
 function managePlate438(){
  const a=get('auto',{}),digital=!!a.digitalPlate?.number,photo=!!get('plate',null),d=document.createElement('dialog');d.className='plateManage438';

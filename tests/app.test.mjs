@@ -186,3 +186,33 @@ console.log('Dock destinations, seasonal palette boundaries, matching settings i
 // Beta 45.20: remove only the redundant Home card; retain Garage controls and legacy data.
 assert.ok(!html.includes('statusHome1728'));assert.ok(!html.includes('status1730'));assert.ok(html.includes('function vehicle178()'));assert.ok(html.includes("sections[21]=['Stato veicolo'"));assert.ok(!fs.readFileSync('garage.css','utf8').includes('status-home1728'));
 console.log('Home registration summary removed without removing Garage controls.');
+
+// Beta 45.21: reuse the existing Home controls and compact the range safely.
+const homeCode4521=fs.readFileSync('garage.js','utf8');
+const arrangement4521=homeCode4521.slice(homeCode4521.indexOf('function arrangeHome4521(){'),homeCode4521.indexOf('arrangeHome4521();'));
+const node4521=()=>{
+ const flags=new Set();
+ return {children:[],style:{},classList:{add:k=>flags.add(k),contains:k=>flags.has(k)},append(...n){this.children.push(...n)},prepend(...n){this.children.unshift(...n)},after(n){this.next=n},replaceChildren(...n){this.children=n},setAttribute(k,v){this[k]=v}};
+};
+const compact4521=node4521(),welcome4521=node4521(),hero4521=node4521(),header4521=node4521(),tag4521=node4521(),title4521=node4521(),meta4521=node4521(),notice4521=node4521(),park4521=node4521();
+header4521.querySelector=()=>tag4521;hero4521.querySelector=s=>({'.vehicle-top421':header4521,'h1':title4521,'.muted':meta4521})[s];
+notice4521.onclick=()=>13;park4521.onclick=()=>15;
+const ctx4521=vm.createContext({document:{querySelector:()=>hero4521,createElement:node4521},compact:compact4521,welcome:welcome4521,$:id=>({topNotice179:notice4521,parkingHome1610:park4521})[id]});
+vm.runInContext(arrangement4521+';arrangeHome4521()',ctx4521);
+assert.equal(header4521.children[0],compact4521);assert.equal(welcome4521.next,hero4521);
+assert.ok(title4521.hidden&&meta4521.hidden&&tag4521.hidden);
+assert.deepEqual(hero4521.next.children,[notice4521,park4521]);
+assert.equal(notice4521.onclick(),13);assert.equal(park4521.onclick(),15);
+const rangeCode4521=html.slice(html.indexOf('function rangeLevel4521('),html.indexOf('function polishHome4612('));
+vm.runInContext(rangeCode4521,ctx4521);
+for(const [v,expected] of [['100% carburante',100],['0% carburante',0],['120% carburante',100],['Livello non impostato',null]])assert.equal(vm.runInContext('rangeLevel4521',ctx4521)(v),expected);
+for(const [v,expected] of [[null,'none'],[0,'late'],[7,'soon'],[8,'future'],[38,'future']])assert.equal(vm.runInContext('homeDeadlineLevel4521',ctx4521)(v),expected);
+for(const label of ['100% carburante','Livello non impostato']){
+ const card=node4521(),stats=node4521(),hint=node4521();
+ card.querySelector=s=>({'.gaugeValue1715 b':{textContent:'566 km'},'.gaugeValue1715 span':{textContent:label},'.gaugeStats1715':stats,'.range-hint1712':hint})[s];card.onclick=()=>7;
+ vm.runInContext('compactRange4521',ctx4521)(card);
+ assert.ok(card.classList.contains('range-compact4521'));assert.equal(card.children[3],stats);assert.equal(card.children[4],hint);assert.equal(card.onclick(),7);
+ if(label.startsWith('100'))assert.equal(card.children[2].children[0].style.width,'100%');else assert.ok(card.children[2].classList.contains('unknown4521'));
+ vm.runInContext('compactRange4521',ctx4521)(card);assert.equal(card.children.length,5);
+}
+console.log('Compact Home uses the existing controls; range, unknown fuel and deadline colors passed.');
