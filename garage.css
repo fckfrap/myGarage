@@ -441,7 +441,7 @@ dialog.mg-vehicle-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(10
 @media screen{
  #home .homeVehicle4521{padding:14px;min-width:0;margin:0 0 12px;display:grid;gap:12px}
  #home .homeVehicle4521[hidden]{display:none!important}
- #home .homeVehicle4521 .christmas-lights166{margin:0 0 2px}
+ #home .homeVehicle4521 .christmas-lights166{margin:0;padding-bottom:0}
  #home .homeVehicle4521 .christmas-greeting166{margin:0!important;font-size:12px;line-height:1.35;letter-spacing:0;text-align:left}
  #home .homeVehicle4521 .vehicle-top421{align-items:center!important;gap:9px}
  #home .homeVehicle4521 .mg-home-switch{display:block;flex:1 1 0;min-width:0;width:0;margin:0;padding:0;border:0;background:transparent}
@@ -470,15 +470,14 @@ dialog.mg-vehicle-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(10
  #home .homeVehicle4521 #mgPlate .plate-edit4521 svg{width:20px;height:20px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
  #home .homeVehicle4521 button.autoLink1715{margin:0!important;min-height:44px;font-size:14px;padding:8px 12px}
  #home .home-quick4521{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 12px}
- #home .home-quick4521>:is(#topNotice179,#parkingHome1610){display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-content:start;align-items:center;gap:7px 5px;width:100%;min-width:0;min-height:100px;margin:0!important;padding:12px;border-radius:var(--mg-card-radius);text-align:left}
+ #home .home-quick4521>:is(#topNotice179,#parkingHome1610){display:grid;grid-template-columns:minmax(0,1fr) auto 12px;grid-template-rows:auto auto;align-content:start;align-items:center;gap:7px 5px;width:100%;min-width:0;min-height:100px;margin:0!important;padding:12px;border-radius:var(--mg-card-radius);text-align:left}
  #home .home-quick4521 :is(.bell179,.park-icon1610){width:34px;height:34px;min-width:0;border-radius:11px;grid-column:1;grid-row:1;justify-self:start}
  #home .home-quick4521 :is(.bell179,.park-icon1610) svg{width:22px;height:22px}
  #home .home-quick4521 :is(.notice-copy179,.park-copy1610){grid-column:1/-1;grid-row:2;min-width:0;gap:3px}
  #home .home-quick4521 :is(.notice-copy179,.park-copy1610) b{font-size:14px;line-height:1.25;overflow-wrap:anywhere}
  #home .home-quick4521 :is(.notice-copy179,.park-copy1610) small{font-size:12px;line-height:1.25;overflow-wrap:anywhere}
- #home .home-quick4521 .count179{grid-column:2;grid-row:1;min-width:26px;height:26px;padding:3px;font-size:13px;border-radius:9px}
- #home .home-quick4521 #topNotice179>span:last-child{display:none}
- #home .home-quick4521 .park-arrow1610{grid-column:2;grid-row:1}
+ #home .home-quick4521 .count179{grid-column:2;grid-row:1;display:grid;place-items:center;box-sizing:border-box;min-width:26px;height:26px;padding:0 5px;font-size:13px;line-height:1;text-align:center;border-radius:9px;font-variant-numeric:tabular-nums}
+ #home .home-quick4521 :is(.notice-arrow4522,.park-arrow1610){display:grid;place-items:center;grid-column:3;grid-row:1;width:12px;font-size:18px;line-height:1;color:var(--text);justify-self:end}
  #home #dashboard>button[data-go="1"] svg{stroke:var(--accent)!important}
  #home #dashboard>button[data-go="1"][data-deadline-level4521="soon"] svg{stroke:#e99a42!important}
  #home #dashboard>button[data-go="1"][data-deadline-level4521="late"] svg{stroke:var(--danger)!important}

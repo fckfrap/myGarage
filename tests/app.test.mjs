@@ -216,3 +216,14 @@ for(const label of ['100% carburante','Livello non impostato']){
  vm.runInContext('compactRange4521',ctx4521)(card);assert.equal(card.children.length,5);
 }
 console.log('Compact Home uses the existing controls; range, unknown fuel and deadline colors passed.');
+
+// Beta 45.22: festive greeting before the vehicle header; equal quick-action affordances.
+const christmasHome4522=html.slice(html.indexOf('<section id="home">'),html.indexOf('<div id="dashboard"'));
+assert.ok(christmasHome4522.indexOf('class="christmas-lights166"')<christmasHome4522.indexOf('class="christmas-greeting166"'));
+assert.ok(christmasHome4522.indexOf('class="christmas-greeting166"')<christmasHome4522.indexOf('class="vehicle-top421"'));
+assert.ok(html.includes('class="notice-arrow4522" aria-hidden="true"'));
+const css4522=fs.readFileSync('garage.css','utf8');
+assert.ok(css4522.includes('.count179{grid-column:2;grid-row:1;display:grid;place-items:center'));
+assert.ok(css4522.includes(':is(.notice-arrow4522,.park-arrow1610){display:grid;place-items:center;grid-column:3'));
+assert.ok(!css4522.includes('#topNotice179>span:last-child{display:none}'));
+console.log('Festive greeting order and consistent centered badge and quick-action arrows passed.');
