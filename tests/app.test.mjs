@@ -250,3 +250,29 @@ for(const [data,key] of [[{christmas:'true',palette:'sport'},'christmas'],[{chri
 const badge4523=vm.runInNewContext(html.slice(html.indexOf('function noticeBadge4523('),html.indexOf('const top179=document'))+';noticeBadge4523');
 assert.equal(badge4523(0,false),'');assert.equal(badge4523(0,true),'');assert.ok(badge4523(2,false).includes('>2</span>'));assert.ok(badge4523(2,true).includes('late179'));
 console.log('All theme transitions update prebuilt settings, header, splash and installation metadata; zero unread badge omitted.');
+
+// Beta 45.24: each palette and seasonal theme has an independent light variant.
+const lightKeys4524=['light','midnight-light','sport-light','amoled-light','graphite-light','purple-light','christmas-light','halloween-light','newyear-light','easter-light'];
+const css4524=fs.readFileSync('garage.css','utf8');
+const rgb4524=hex=>hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255);
+const lum4524=hex=>rgb4524(hex).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((s,x,i)=>s+x*[.2126,.7152,.0722][i],0);
+const contrast4524=(x,y)=>(Math.max(lum4524(x),lum4524(y))+.05)/(Math.min(lum4524(x),lum4524(y))+.05);
+for(const key of lightKeys4524){
+ const active=key==='light'?'':key.replace(/-light$/,'');
+ const seasonal=['christmas','halloween','newyear','easter'].includes(active);
+ const data={theme:'light',...(seasonal?{season:active,christmas:String(active==='christmas'),palette:'sport'}:{palette:active})};
+ for(const k of Object.keys(dataset4523))delete dataset4523[k];Object.assign(dataset4523,data);
+ sync4523();assert.equal(dataset4523.brandTheme,key);
+ const assets=assets4523(dataset4523);
+ assert.equal(assets.icon,'icon-'+key+'.svg');assert.equal(header4523.attrs.src,assets.logo);assert.equal(info4523.attrs.src,assets.icon);
+ const manifest=JSON.parse(fs.readFileSync(assets.manifest,'utf8'));assert.equal(manifest.icons[0].src,assets.icon);assert.equal(manifest.id,'./');
+ const rule=css4524.split('html[data-theme=light][data-brand-theme="'+key+'"]{')[1].split('}')[0];
+ const get=n=>rule.match(new RegExp('--'+n+':(#[0-9a-f]{6})'))[1];
+ assert.equal(get('card'),'#ffffff');assert.equal(manifest.background_color,get('bg'));assert.ok(lum4524(get('bg'))>.8);
+ for(const bg of ['bg','card','input','surface'])for(const fg of ['text','muted','accent'])assert.ok(contrast4524(get(bg),get(fg))>=4.5,key+': '+bg+'/'+fg);
+ for(const asset of Object.values(assets)){assert.ok(fs.existsSync(asset));assert.ok(fs.readFileSync('sw.js','utf8').includes("'"+asset+"'"))}
+ assert.ok(rule.includes('color-scheme:light'));
+}
+assert.ok(css4524.includes('main>header .christmas-logo166 img{background:transparent!important'));
+assert.ok(html.includes('b.dataset.palettePreview=v'));
+console.log('All ten light themes use light surfaces, readable contrast, matching preview and install icons.');

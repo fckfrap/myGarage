@@ -20,7 +20,7 @@ html[data-christmas=true] header .christmas-logo166 .christmas-hat166{right:5%;t
 html[data-christmas=true] #splash7 .christmas-logo166 .christmas-hat166{right:5%;top:-7px;width:43px;height:32px}
 #pushUrl14{font-size:12px;min-width:0}#mgPreview{margin-top:8px}
 dialog:has(#mgPreview){max-height:85dvh;overflow:auto}
-html[data-christmas=true] .christmas-logo166 img{content:url("logo-christmas.svg")}
+
 
 /* Beta 4: one scalable wordmark, integrated festive hat */
 #splash7 .splash-center7{width:min(88vw,400px);gap:19px}
@@ -511,3 +511,33 @@ html[data-brand-theme=light] #splash7{background:radial-gradient(ellipse at 50% 
 html[data-brand-theme=light] #splash7 .splash-version7{color:#59636b}
 html[data-brand-theme=light] #splash7 .splash-track7{background:#dce1e5}
 html[data-brand-theme=light] #splash7 .splash-track7:after{background:#17649d}
+
+/* Beta 45.24: each light palette owns the full color system, not just accents. */
+html[data-theme=light][data-brand-theme="light"]{--bg:#f3f5f8;--card:#ffffff;--input:#eef2f6;--surface:#e6edf3;--line:#d7dfe8;--accent:#155d96;--text:#18212d;--muted:#526172;--soft:color-mix(in srgb,#155d96 9%,transparent);--shadow:0 3px 14px #1823380b;--danger:#a82c27;--warning:#985000;--info:#245da6;--control-ink:#fff;color-scheme:light}
+html[data-theme=light][data-brand-theme="midnight-light"]{--bg:#f0f3f8;--card:#ffffff;--input:#eef2f8;--surface:#e5ebf5;--line:#d6deeb;--accent:#345b9b;--text:#182538;--muted:#52637b;--soft:color-mix(in srgb,#345b9b 9%,transparent);--shadow:0 3px 14px #1823380b;--danger:#a82c27;--warning:#985000;--info:#245da6;--control-ink:#fff;color-scheme:light}
+html[data-theme=light][data-brand-theme="sport-light"]{--bg:#f7f3f4;--card:#ffffff;--input:#f6eef0;--surface:#f0e2e5;--line:#e7d8dc;--accent:#b3384a;--text:#2c2025;--muted:#6b5058;--soft:color-mix(in srgb,#b3384a 9%,transparent);--shadow:0 3px 14px #1823380b;--danger:#a82c27;--warning:#985000;--info:#245da6;--control-ink:#fff;color-scheme:light}
+html[data-theme=light][data-brand-theme="amoled-light"]{--bg:#f5f6f7;--card:#ffffff;--input:#eff1f3;--surface:#e6e9ed;--line:#dadddf;--accent:#16649c;--text:#191d22;--muted:#59626e;--soft:color-mix(in srgb,#16649c 9%,transparent);--shadow:0 3px 14px #1823380b;--danger:#a82c27;--warning:#985000;--info:#245da6;--control-ink:#fff;color-scheme:light}
+html[data-theme=light][data-brand-theme="graphite-light"]{--bg:#f3f4f5;--card:#ffffff;--input:#edeff1;--surface:#e2e5e8;--line:#d8dce1;--accent:#475569;--text:#20262e;--muted:#55616f;--soft:color-mix(in srgb,#475569 9%,transparent);--shadow:0 3px 14px #1823380b;--danger:#a82c27;--warning:#985000;--info:#245da6;--control-ink:#fff;color-scheme:light}
+html[data-theme=light][data-brand-theme="purple-light"]{--bg:#f5f3f8;--card:#ffffff;--input:#f1edf7;--surface:#eae4f3;--line:#e0d9eb;--accent:#6745a5;--text:#282239;--muted:#685a7b;--soft:color-mix(in srgb,#6745a5 9%,transparent);--shadow:0 3px 14px #1823380b;--danger:#a82c27;--warning:#985000;--info:#245da6;--control-ink:#fff;color-scheme:light}
+html[data-theme=light][data-brand-theme="christmas-light"]{--bg:#f5f6f3;--card:#ffffff;--input:#edf2eb;--surface:#e4ece2;--line:#d7e2d5;--accent:#795a19;--text:#25342c;--muted:#52665a;--soft:color-mix(in srgb,#795a19 9%,transparent);--shadow:0 3px 14px #1823380b;--danger:#a82c27;--warning:#985000;--info:#245da6;--control-ink:#fff;color-scheme:light}
+html[data-theme=light][data-brand-theme="halloween-light"]{--bg:#f9f5f1;--card:#ffffff;--input:#f7eee6;--surface:#f3e5d7;--line:#ecdcd0;--accent:#a54e12;--text:#30251f;--muted:#715b50;--soft:color-mix(in srgb,#a54e12 9%,transparent);--shadow:0 3px 14px #1823380b;--danger:#a82c27;--warning:#985000;--info:#245da6;--control-ink:#fff;color-scheme:light}
+html[data-theme=light][data-brand-theme="newyear-light"]{--bg:#f5f4f1;--card:#ffffff;--input:#f0eee7;--surface:#eae6d9;--line:#e2ddcf;--accent:#705717;--text:#282721;--muted:#655e4e;--soft:color-mix(in srgb,#705717 9%,transparent);--shadow:0 3px 14px #1823380b;--danger:#a82c27;--warning:#985000;--info:#245da6;--control-ink:#fff;color-scheme:light}
+html[data-theme=light][data-brand-theme="easter-light"]{--bg:#f7f4f8;--card:#ffffff;--input:#f3edf6;--surface:#ede4f1;--line:#e5dced;--accent:#825093;--text:#302638;--muted:#6e5975;--soft:color-mix(in srgb,#825093 9%,transparent);--shadow:0 3px 14px #1823380b;--danger:#a82c27;--warning:#985000;--info:#245da6;--control-ink:#fff;color-scheme:light}
+
+/* Header is a wordmark, not an app-icon tile. Applies to every palette. */
+html body main>header .christmas-logo166 img{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:none!important;padding:0!important}
+html[data-theme=light][data-brand-theme] #splash7{background:radial-gradient(ellipse at 50% 43%,var(--card) 0%,var(--bg) 70%);color:var(--text)}
+html[data-theme=light][data-brand-theme] #splash7 .splash-version7{color:var(--muted)}
+html[data-theme=light][data-brand-theme] #splash7 .splash-track7{background:var(--line)}
+html[data-theme=light][data-brand-theme] #splash7 .splash-track7:after{background:var(--accent)}
+html[data-theme=light][data-brand-theme] #home .hero{background:linear-gradient(145deg,var(--card),var(--input))}
+html[data-theme=light][data-brand-theme] #home .christmas-greeting166{color:var(--accent)}
+html[data-theme=light][data-brand-theme] .theme-choice[aria-pressed=true]{background:var(--soft)}
+html[data-theme=light][data-brand-theme] .palette-swatch1725{background:var(--preview-light-bg)!important;color:var(--preview-light-accent)!important;border:1px solid var(--line)}
+html[data-theme=light][data-brand-theme] .parking-home1610 .park-icon1610{color:var(--accent)}
+.palette-choice1725[data-palette-preview=""]{--preview-light-bg:#eef2f6;--preview-light-accent:#155d96}
+.palette-choice1725[data-palette-preview="midnight"]{--preview-light-bg:#eef2f8;--preview-light-accent:#345b9b}
+.palette-choice1725[data-palette-preview="sport"]{--preview-light-bg:#f6eef0;--preview-light-accent:#b3384a}
+.palette-choice1725[data-palette-preview="amoled"]{--preview-light-bg:#eff1f3;--preview-light-accent:#16649c}
+.palette-choice1725[data-palette-preview="graphite"]{--preview-light-bg:#edeff1;--preview-light-accent:#475569}
+.palette-choice1725[data-palette-preview="purple"]{--preview-light-bg:#f1edf7;--preview-light-accent:#6745a5}
