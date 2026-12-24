@@ -503,3 +503,11 @@ dialog.mg-vehicle-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(10
  #home .homeVehicle4521 .mg-vcopy b{font-size:16px}
  #home .home-quick4521>button{padding:10px}
 }
+
+/* Beta 45.23: a single consistent theme wordmark in header and splash. */
+html:is([data-season=halloween],[data-season=easter],[data-season=newyear]) main>header::after{content:none!important}
+html[data-brand-theme=light] header .christmas-logo166 img{background:transparent!important;filter:none;padding:0}
+html[data-brand-theme=light] #splash7{background:radial-gradient(ellipse at 50% 43%,#fff 0%,#f3f5f7 70%);color:#17191c}
+html[data-brand-theme=light] #splash7 .splash-version7{color:#59636b}
+html[data-brand-theme=light] #splash7 .splash-track7{background:#dce1e5}
+html[data-brand-theme=light] #splash7 .splash-track7:after{background:#17649d}

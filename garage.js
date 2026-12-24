@@ -165,8 +165,7 @@ function polishSettings36(group,name,back,top){
  content.querySelectorAll('input[type=checkbox]').forEach(n=>n.classList.add('switch'));
 }
 function settingsAppIcon4519(data){
- const season=data.christmas==='true'?'christmas':data.season;
- return ['christmas','halloween','newyear','easter'].includes(season)?'icon-'+season+'.svg':'icon.svg';
+ return brandAssets4523(data).icon;
 }
 function settingsHeading4519(title,description,icon){
  $('sectionTitle').textContent=title;$('sectionSubtitle').textContent=description;
@@ -190,7 +189,7 @@ function settingsLayout34(shell){
     $('back').textContent=open?'← Impostazioni':'';
     for(const n of shell.children)n.hidden=open?n!==group:n.classList.contains('settings-page35');
     settingsHeading4519(open?name:'Impostazioni',open?descriptions[name]:'Preferenze e sicurezza',open?icon?.querySelector('svg'):rootIcon);
-    if(open)shell.returnSettings37=()=>show(false,true);else shell.returnSettings37=null;
+    if(open){syncSeasonIcon22();shell.returnSettings37=()=>show(false,true)}else shell.returnSettings37=null;
     document.querySelector('main').scrollTop=0;window.scrollTo(0,0);
     if(focus){if(open){$('sectionTitle').tabIndex=-1;$('sectionTitle').focus({preventScroll:true})}else button.focus({preventScroll:true})}
    };

@@ -167,7 +167,8 @@ const source4519=fs.readFileSync('garage.js','utf8');
 const settingsHelpers4519=source4519.slice(source4519.indexOf('function settingsAppIcon4519('),source4519.indexOf('function settingsLayout34('));
 const headingNodes4519={sectionTitle:{},sectionSubtitle:{},sectionIcon:{setAttribute(k,v){this[k]=v},replaceChildren(v){this.icon=v}}};
 const settingsContext4519=vm.createContext({$:id=>headingNodes4519[id]});
-vm.runInContext(settingsHelpers4519,settingsContext4519);
+const branding4523=html.slice(html.indexOf("function brandTheme4523("),html.indexOf("applyTheme=function(){iconThemePrev22()"));
+vm.runInContext(branding4523+settingsHelpers4519,settingsContext4519);
 assert.equal(vm.runInContext("settingsAppIcon4519({christmas:'true'})",settingsContext4519),'icon-christmas.svg');
 assert.equal(vm.runInContext("settingsAppIcon4519({season:'easter'})",settingsContext4519),'icon-easter.svg');
 assert.equal(vm.runInContext("settingsAppIcon4519({season:'invalid'})",settingsContext4519),'icon.svg');
@@ -227,3 +228,25 @@ assert.ok(css4522.includes('.count179{grid-column:2;grid-row:1;display:grid;plac
 assert.ok(css4522.includes(':is(.notice-arrow4522,.park-arrow1610){display:grid;place-items:center;grid-column:3'));
 assert.ok(!css4522.includes('#topNotice179>span:last-child{display:none}'));
 console.log('Festive greeting order and consistent centered badge and quick-action arrows passed.');
+
+// Beta 45.23: one theme for every logo and install asset, including prebuilt settings.
+const attrs4523=()=>({attrs:{},getAttribute(k){return this.attrs[k]},setAttribute(k,v){this.attrs[k]=v}});
+const links4523=Object.fromEntries(['apple-touch-icon','icon','manifest'].map(x=>[x,attrs4523()]));
+const header4523=attrs4523(),splash4523=attrs4523(),info4523=attrs4523(),dataset4523={};
+const doc4523={documentElement:{dataset:dataset4523},querySelector:s=>links4523[s.split('"')[1]],querySelectorAll:s=>s==='.christmas-logo166 img'?[header4523,splash4523]:[info4523]};
+const ctx4523=vm.createContext({document:doc4523});
+vm.runInContext(branding4523,ctx4523);
+const sync4523=vm.runInContext('syncSeasonIcon22',ctx4523),assets4523=vm.runInContext('brandAssets4523',ctx4523);
+for(const [data,key] of [[{christmas:'true',palette:'sport'},'christmas'],[{christmas:'false',season:'',palette:'',theme:'dark'},''],[{season:'halloween',palette:'purple'},'halloween'],[{season:'easter'},'easter'],[{season:'newyear'},'newyear'],[{theme:'light'},'light'],...['midnight','sport','amoled','graphite','purple'].map(p=>[{palette:p},p])]){
+ for(const k of Object.keys(dataset4523))delete dataset4523[k];Object.assign(dataset4523,data);
+ sync4523();const assets=assets4523(dataset4523);
+ const suffix=key?'-'+key:'';
+ assert.equal(assets.icon,'icon'+suffix+'.svg');
+ assert.equal(links4523['apple-touch-icon'].attrs.href,assets.icon);assert.equal(links4523.icon.attrs.href,assets.icon);
+ assert.equal(links4523.manifest.attrs.href,assets.manifest);assert.equal(header4523.attrs.src,assets.logo);assert.equal(splash4523.attrs.src,assets.logo);assert.equal(info4523.attrs.src,assets.icon);
+ const manifest=JSON.parse(fs.readFileSync(assets.manifest,'utf8'));assert.equal(manifest.id,'./');assert.equal(manifest.start_url,'./');assert.equal(manifest.icons[0].src,assets.icon);
+ for(const file of Object.values(assets)){assert.ok(fs.existsSync(file));assert.ok(fs.readFileSync('sw.js','utf8').includes("'"+file+"'"))}
+}
+const badge4523=vm.runInNewContext(html.slice(html.indexOf('function noticeBadge4523('),html.indexOf('const top179=document'))+';noticeBadge4523');
+assert.equal(badge4523(0,false),'');assert.equal(badge4523(0,true),'');assert.ok(badge4523(2,false).includes('>2</span>'));assert.ok(badge4523(2,true).includes('late179'));
+console.log('All theme transitions update prebuilt settings, header, splash and installation metadata; zero unread badge omitted.');
