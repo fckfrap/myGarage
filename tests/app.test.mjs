@@ -168,7 +168,7 @@ const source4519=fs.readFileSync('garage.js','utf8');
 const settingsHelpers4519=source4519.slice(source4519.indexOf('function settingsAppIcon4519('),source4519.indexOf('function settingsLayout34('));
 const headingNodes4519={sectionTitle:{},sectionSubtitle:{},sectionIcon:{setAttribute(k,v){this[k]=v},replaceChildren(v){this.icon=v}}};
 const settingsContext4519=vm.createContext({$:id=>headingNodes4519[id]});
-const branding4523=html.slice(html.indexOf("function brandTheme4523("),html.indexOf("applyTheme=function(){iconThemePrev22()"));
+const branding4523=html.slice(html.indexOf("function themeColor4528("),html.indexOf("function resolveTheme4528("));
 vm.runInContext(branding4523+settingsHelpers4519,settingsContext4519);
 assert.equal(vm.runInContext("settingsAppIcon4519({christmas:'true'})",settingsContext4519),'icon-christmas.svg');
 assert.equal(vm.runInContext("settingsAppIcon4519({season:'easter'})",settingsContext4519),'icon-easter.svg');
@@ -329,3 +329,30 @@ for(const duplicate of ['Preferenze e dati','Aspetto e temi','Notifiche','Dati e
 assert.ok(profilePage4527.includes('Dati personali'));assert.ok(profilePage4527.includes('Personalizza il saluto'));assert.ok(profilePage4527.includes('data-count'));assert.ok(profilePage4527.includes('data-favorite'));
 assert.ok(profileSource4526.includes("['Personalizzazione',['Aspetto e temi','Personalizza Home','Interazioni']]"));assert.ok(profileSource4526.includes("['Garage',['Il mio garage','Notifiche']]"));assert.ok(profileSource4526.includes("['Supporto e sicurezza',['Dati e sicurezza','Informazioni']]"));
 console.log('Profile shortcuts removed, original settings and garage summary retained.');
+
+// Beta 45.28: all theme state is resolved before any splash or app paint.
+const bootSource4528=html.slice(html.indexOf('function christmasSeason166('),html.indexOf('applyBootTheme4528();\nconst preload4528'));
+const resolve4528=vm.runInNewContext(bootSource4528+';resolveTheme4528');
+const cases4528=[
+ [{theme:'dark'},{palette:'purple'},new Date(2026,11,24),false,'christmas'],
+ [{theme:'light'},{palette:'purple'},new Date(2026,11,24),false,'christmas-light'],
+ [{theme:'auto'},{palette:'purple'},new Date(2026,11,24),true,'christmas-light'],
+ [{theme:'auto'},{palette:'purple'},new Date(2026,11,24),false,'christmas'],
+ [{theme:'light'},{season:false,palette:'purple'},new Date(2026,11,24),true,'purple-light'],
+ [{theme:'dark'},{season:false,palette:'sport'},new Date(2026,11,24),false,'sport'],
+ [{theme:'dark'},{palette:'sport'},new Date(2026,9,31),false,'halloween'],
+ [{theme:'light'},{palette:'sport'},new Date(2026,11,31),false,'newyear-light'],
+ [{theme:'light'},{palette:'midnight'},new Date(2027,2,28),false,'easter-light'],
+ [{},{},new Date(2027,6,1),false,'']
+];
+for(const [prefs,smart,date,system,key] of cases4528){
+ const state=resolve4528(prefs,smart,date,system);
+ assert.equal(assets4523(state).logo,'logo'+(key?'-'+key:'')+'.svg');
+ assert.equal(state.christmas==='true',key.startsWith('christmas'));
+}
+assert.ok(html.indexOf('applyBootTheme4528();\nconst preload4528')<html.indexOf('<body>'));
+assert.ok(html.includes('window.finishSplash7=finish;applyBootTheme4528();splash.hidden=false;'));
+assert.ok(!html.includes('window.finishSplash7?.()'));
+assert.ok(!html.includes('<img src="logo.svg" alt="myGarage"'));
+assert.ok(html.includes("document.addEventListener('DOMContentLoaded',()=>finish(),{once:true})"));
+console.log('First-paint theme resolution, seasonal precedence, splash branding and readiness passed.');
