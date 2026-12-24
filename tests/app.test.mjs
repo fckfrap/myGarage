@@ -155,3 +155,30 @@ await emptyImport4518.import({format:'myGarage-fleet',version:1,vehicles:[{data:
 assert.equal(emptyImport4518.data.get('mygarage:active'),'"v-3"');
 assert.equal(emptyImport4518.reloads(),1);
 console.log('Vehicle creation, switching, import rollback and profile/selection failure isolation passed.');
+
+// Beta 45.19: global destination, seasonal palette, and settings detail consistency.
+const dockSource4519=html.slice(html.indexOf('function dockSection4519('),html.indexOf('const navPrev172='));
+const dock4519=vm.runInNewContext(dockSource4519+';dockSection4519');
+for(const [section,expected] of [[null,-1],[13,-1],[8,8],[6,null],[7,null],[14,null],[20,20],[0,20],[2,20],[4,20],[22,20]])assert.equal(dock4519(section),expected);
+const seasonalSource4519=html.slice(html.indexOf('function seasonalActive4519('),html.indexOf('function paletteLocked1726('));
+const activeSeason4519=vm.runInNewContext(christmasSource26+seasonSource24+seasonalSource4519+';seasonalActive4519');
+for(const [date,enabled,expected] of [[new Date(2026,11,24),true,true],[new Date(2026,11,24),false,false],[new Date(2027,0,3),true,false],[new Date(2027,6,1),true,false],[new Date(2027,9,25),true,true],[new Date(2027,2,28),true,true]])assert.equal(activeSeason4519(date,enabled),expected);
+const source4519=fs.readFileSync('garage.js','utf8');
+const settingsHelpers4519=source4519.slice(source4519.indexOf('function settingsAppIcon4519('),source4519.indexOf('function settingsLayout34('));
+const headingNodes4519={sectionTitle:{},sectionSubtitle:{},sectionIcon:{setAttribute(k,v){this[k]=v},replaceChildren(v){this.icon=v}}};
+const settingsContext4519=vm.createContext({$:id=>headingNodes4519[id]});
+vm.runInContext(settingsHelpers4519,settingsContext4519);
+assert.equal(vm.runInContext("settingsAppIcon4519({christmas:'true'})",settingsContext4519),'icon-christmas.svg');
+assert.equal(vm.runInContext("settingsAppIcon4519({season:'easter'})",settingsContext4519),'icon-easter.svg');
+assert.equal(vm.runInContext("settingsAppIcon4519({season:'invalid'})",settingsContext4519),'icon.svg');
+vm.runInContext("settingsHeading4519('Informazioni','Versione e aggiornamenti',{cloneNode:()=> 'info-icon'})",settingsContext4519);
+assert.equal(headingNodes4519.sectionTitle.textContent,'Informazioni');assert.equal(headingNodes4519.sectionIcon.icon,'info-icon');assert.equal(headingNodes4519.sectionIcon['aria-hidden'],'true');
+// Exercise the same settings-render wrapper with a simulated page rebuild.
+const wrap4519=source4519.slice(source4519.indexOf('const renderSettings4519=renderSettings;'),source4519.indexOf('draw();applyScreen451(currentSection);',source4519.indexOf('const renderSettings4519=renderSettings;')));
+let page4519='Personalizza Home',layoutCount4519=0,applied4519=0;
+const rerenderCtx4519=vm.createContext({currentSection:6,openingSettings4519:false,$:()=>({querySelector:()=>({dataset:{settingsPage4519:page4519}})}),renderSettings:()=>{page4519=''},decorateSettings4519:()=>{layoutCount4519++;return {openSettings4519:(page,focus)=>{assert.equal(focus,false);page4519=page}}},applyScreen451:i=>{assert.equal(i,6);applied4519++}});
+vm.runInContext(wrap4519+';renderSettings()',rerenderCtx4519);
+assert.equal(page4519,'Personalizza Home');assert.equal(layoutCount4519,1);assert.equal(applied4519,1);
+vm.runInContext("openingSettings4519=true;renderSettings()",rerenderCtx4519);
+assert.equal(layoutCount4519,1);
+console.log('Dock destinations, seasonal palette boundaries, matching settings icons and settings-page preservation passed.');

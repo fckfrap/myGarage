@@ -384,3 +384,55 @@ dialog.mg-vehicle-sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(10
 
 /* Vehicle editing integrated into the vehicle card */
 #detail .auto-summary1716{position:relative}#detail .auto-summary1716>.auto-kicker1716,#detail .auto-summary1716>h2{display:block;padding-right:48px}#detail .auto-pencil4617{position:absolute;top:12px;right:12px;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:12px;color:var(--accent);background:var(--soft)}#detail .auto-pencil4617 svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#detail .auto-pencil4617[hidden],#detail .auto-inline4617[hidden],#detail .auto-spec1716[hidden]{display:none!important}#detail .auto-inline4617{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}#detail .auto-inline4617 .auto-form1716{padding:0;margin:0;border:0;background:transparent;box-shadow:none}#detail .auto-inline4617 .auto-group1716{padding:12px;background:var(--input)}#detail .auto-actions4617{display:grid;grid-template-columns:1fr 1fr;gap:8px}#detail .auto-actions4617 button{min-height:44px;width:100%}@media(prefers-reduced-motion:no-preference){.auto-inline4617:not([hidden]){animation:autoInline4617 .2s ease-out both}@keyframes autoInline4617{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}}
+
+/* beta.45.19 — consistent mobile spacing and accessible navigation.
+   The rules are presentation-only and keep all seasonal color variables. */
+@media screen{
+  #detail .section-heading{display:flex;align-items:center;gap:12px;padding:8px 0 12px;margin:0 0 12px;min-width:0}
+  #detail .section-heading>.section-icon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:15px}
+  #detail .section-heading>.section-icon svg{width:27px;height:27px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+  #detail .section-heading>div:last-child{flex:1;min-width:0}
+  #detail .section-heading h1{margin:0;font-size:clamp(23px,6vw,32px);line-height:1.15;overflow-wrap:anywhere}
+  #detail .section-heading p{margin:5px 0 0;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+  #detail #back:not([hidden]){min-height:44px;margin:0 0 4px;padding-block:6px;max-width:100%;text-align:left;overflow-wrap:anywhere}
+  #detail #content{min-width:0;gap:12px}
+  #detail #content :is(.settings-card,.recordcard,.setting-group,.cal-panel,.cal-agenda,.overview .metric,.finance41,.settings-block36){min-width:0;box-sizing:border-box}
+  #detail #content :is(.recordcard,.settings-card,.setting-group,.settings-block36) :is(h2,h3,p,small),#detail #content .setting-row span,#detail #content .settings-copy34,#detail #content .settings-brand36 div{overflow-wrap:anywhere;min-width:0}
+  #detail #content :is(.settings-brand36,.settings-block36,.settings-list35),#pushSettings14 .push-card36{border-radius:var(--mg-card-radius)}
+  #detail #content .settings-brand36{padding:14px;min-width:0}
+  #detail #content .settings-brand36 img{flex:0 0 48px;object-fit:contain}
+  #detail #content #updateStatus:empty{display:none}
+  #detail #content .setting-row :is(input[type=checkbox],.switch){flex-shrink:0}
+  #detail #content .settings-link35 .settings-copy34{flex:1}
+  #detail #content .settings-link35 .settings-icon1725,#detail #content .settings-link35 .settings-arrow34{flex-shrink:0}
+  #detail #content :is(.group-tabs1717,.finance-tabs30,.maintenance-tabs32,.notice-tabs179)>button{min-width:0;min-height:44px;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+  #detail #content :is(.cal-head,.cal-toolbar,.filterrow){min-width:0;flex-wrap:wrap}
+  #detail #content .cal-head>div:first-child{min-width:0;flex:1 1 105px}
+  #detail #content .cal-controls{flex-wrap:wrap}
+  #detail #content .cal-controls button{min-width:44px;min-height:44px}
+  #detail #content .cal-grid{grid-template-columns:repeat(7,minmax(0,1fr))}
+  #detail #content .cal-grid>button{min-width:0;min-height:44px}
+  #detail #content :is(input:not([type=checkbox]):not([type=file]),select,textarea),dialog :is(input:not([type=checkbox]):not([type=file]),select,textarea){box-sizing:border-box;min-width:0;max-width:100%}
+  #detail #content .actions>button,dialog .actions>button{min-width:0;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+  #detail #content :is(button,summary,a):focus-visible,#dock button:focus-visible,dialog :is(button,summary,a):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  #detail #sectionTitle:focus{outline:none}
+  #dock button{min-width:0;min-height:58px;line-height:1.15;padding-inline:4px;white-space:normal}
+  #dock button>span{display:block;max-width:100%;overflow-wrap:normal}
+  #dock svg{flex-shrink:0}
+  #searchTop16.active{border-color:var(--accent);background:var(--soft);color:var(--accent)}
+  #home :is(.hero,.metric,.home-upcoming,#statusHome1728),#garageView172 .mg-switch{min-width:0}
+  #home #dashboard>button{min-width:0;box-sizing:border-box}
+  #home .home-budget4612>span{min-width:0;overflow-wrap:anywhere}
+  #home .home-budget4612>b{min-width:0;overflow-wrap:anywhere;text-align:right}
+  #garageView172 #menu .tile{min-width:0}
+  #garageView172 #menu .tile small{line-height:1.35}
+  dialog:not(.mg-vehicle-sheet){max-width:min(calc(100vw - 24px),540px);max-height:min(85dvh,calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px));box-sizing:border-box;overscroll-behavior:contain}
+}
+@media screen and (max-width:360px){
+  #detail .section-heading{gap:10px}
+  #detail .section-heading>.section-icon{width:44px;height:44px;flex-basis:44px}
+  #detail #content .expense47-tabs,#detail #content .group-tabs1717:has(>button:nth-child(4)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #detail #content :is(.finance459-grid,.report-spec4615,.auto-spec1716)>div{min-width:0;overflow-wrap:anywhere}
+  #detail #content .cal-grid>button{padding-inline:1px;font-size:13px}
+  #dock button>span{font-size:11px}
+}
