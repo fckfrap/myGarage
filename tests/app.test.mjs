@@ -470,3 +470,23 @@ console.log('Contextual utility back, normalized search, calendar focus, and per
  }
  console.log('Home setup, vehicle recovery and utility history passed.');
 }
+
+// Garage is a dedicated view. It has no sections[20] descriptor.
+{
+ const hidden=new Set(['garage']),log=[],sections=[];
+ sections[8]=['Calendario'];
+ const node=id=>({classList:{add:()=>hidden.add(id),remove:()=>hidden.delete(id)}});
+ const dock={},ctx={sections,currentSection:null,returningMenu4531:false,menuOrigins4531:new Map(),
+  $:id=>id==='dock'?dock:node(id),garageView172:node('garage'),document:{querySelector:()=>({})},window:{scrollTo(){}},
+  history:{pushState:s=>log.push(s.mygarage)},refresh(){},navActive(){},animateScreen(){},applyScreen451(){},
+  rememberOrigin4531(){},uiFlow437:{addRoute:(_,route)=>ctx.openSection=(i,h)=>route(()=>assert.fail('unexpected fallback'),i,h)}};
+ const line=(source,start)=>source.split('\n').find(l=>l.startsWith(start));
+ const click=html.match(/\$\('dock'\)\.onclick=e=>\{[^}]+\}/)[0];
+ vm.runInNewContext([line(html,'function go(i)'),line(html,"uiFlow437.addRoute('openPrev172'"),js4530.slice(js4530.indexOf('const garageOpen451='),js4530.indexOf('const garageHome451=')),click].join('\n'),ctx);
+ const press=n=>dock.onclick({target:{closest:()=>({dataset:{nav:String(n)}})}});
+ press(99);assert.equal(ctx.currentSection,null);
+ press(20);assert.equal(ctx.currentSection,20);assert.ok(hidden.has('home')&&!hidden.has('garage'));
+ press(20);assert.deepEqual(log,[20]);
+ ctx.currentSection=8;ctx.openSection(20,true);assert.equal(ctx.currentSection,20);assert.deepEqual(log,[20]);
+ console.log('Garage dock click, repeat tap and history restoration passed.');
+}
