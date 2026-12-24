@@ -318,7 +318,14 @@ const stored4526=JSON.parse(restoredProfile4526.data.get('mygarage:profile'));
 for(const key of ['name','surname','nickname','photo','greeting','homeAvatar'])assert.equal(stored4526[key],updated4526[key]);
 assert.ok(profileSource4526.includes("openers.set('Profilo',show)"));
 assert.ok(profileSource4526.includes("if(first&&typeof user==='string')garageWrite('profile'"));
-assert.ok(profileSource4526.includes("shell.openSettings4519(name)"));
+assert.ok(!profileSource4526.includes("data-profile-links"));
 assert.ok(profileSource4526.includes("updateGreeting1731=function()"));
 assert.ok(profileSource4526.includes("canvas.width=canvas.height=256"));
 console.log('Legacy profiles, local photo bounds, personalized greetings, full backup restore and integrated profile navigation passed.');
+
+// Beta 45.27: profile owns identity; general settings and garage navigation stay in their original menus.
+const profilePage4527=profileSource4526.slice(profileSource4526.indexOf('function buildProfilePage4526('),profileSource4526.indexOf('function settingsLayout34('));
+for(const duplicate of ['Preferenze e dati','Aspetto e temi','Notifiche','Dati e sicurezza','data-garage','Apri il mio garage'])assert.ok(!profilePage4527.includes(duplicate),duplicate);
+assert.ok(profilePage4527.includes('Dati personali'));assert.ok(profilePage4527.includes('Personalizza il saluto'));assert.ok(profilePage4527.includes('data-count'));assert.ok(profilePage4527.includes('data-favorite'));
+assert.ok(profileSource4526.includes("['Personalizzazione',['Aspetto e temi','Personalizza Home','Interazioni']]"));assert.ok(profileSource4526.includes("['Garage',['Il mio garage','Notifiche']]"));assert.ok(profileSource4526.includes("['Supporto e sicurezza',['Dati e sicurezza','Informazioni']]"));
+console.log('Profile shortcuts removed, original settings and garage summary retained.');

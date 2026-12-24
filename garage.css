@@ -605,8 +605,6 @@ html[data-theme=light][data-brand-theme] #detail .palette-swatch1725 i:nth-child
 #detail .profile-garage-stats4526>div{display:grid;gap:6px;background:var(--input);border:1px solid var(--line);border-radius:11px;padding:10px;min-width:0}
 #detail .profile-garage-stats4526 b{font-size:16px;overflow-wrap:anywhere}
 #detail .profile-garage-stats4526 small{font-size:11px}
-#detail .profile-integrations4526 .setting-action{display:flex;align-items:center;gap:9px;min-width:0}
-#detail .profile-link-icon4526{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:10px;background:var(--input);color:var(--accent)}
-#detail .profile-link-icon4526 svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#detail .profile-integrations4526 .settings-copy34{flex:1;min-width:0}
 @media(max-width:350px){#detail .profile-name-grid4526{grid-template-columns:1fr}#detail .profile-icons4526,#detail .profile-colors4526{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+#detail .profile-local-note4527{margin:0;padding:0 4px;color:var(--muted);font-size:12px;line-height:1.45}
