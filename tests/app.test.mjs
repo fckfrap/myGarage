@@ -75,7 +75,7 @@ assert.equal(flow437.navigate(22),'base');flow437.refresh();
 assert.deepEqual(trace437,[['outer',22,false],['inner',2,true],['base',2,true],'refresh','a','b']);
 assert.equal(flow437.navigate(99),'handled');assert.deepEqual(trace437.at(-1),['outer',99,false]);
 assert.throws(()=>flow437.addRefresh('a',()=>{}));assert.throws(()=>flow437.addRoute('outer',()=>{}));
-assert.equal((html.match(/uiFlow437\.addRoute\(/g)||[]).length,23);assert.equal((html.match(/uiFlow437\.addRefresh\(/g)||[]).length,18);
+assert.equal((html.match(/uiFlow437\.addRoute\(/g)||[]).length,22);assert.equal((html.match(/uiFlow437\.addRefresh\(/g)||[]).length,18);
 assert.ok(!/\b(?:openSection|refresh)\s*=\s*function/.test(html));
 console.log('Central UI flow: route ordering, redirects, short circuit and refresh registration passed.');
 
@@ -383,3 +383,37 @@ assert.equal(doc4529.documentElement.dataset.booting4529,undefined);assert.ok(cl
 doc4529.hidden=true;docEvents4529.visibilitychange();assert.equal(splashNode4529.hidden,false);assert.ok(cls4529.has('splash-snapshot4529'));
 doc4529.hidden=false;docEvents4529.visibilitychange();assert.equal(splashNode4529.hidden,true);assert.ok(!cls4529.has('splash-snapshot4529'));
 console.log('Inline splash assets, independent initial theme and instant standalone resume passed.');
+
+// Beta 45.30: legacy date, odometer and reminder outputs are preserved on large ledgers.
+const dateCode4530=html.slice(html.indexOf('const dateCache4530='),html.indexOf('const remaining=r=>'));
+const driveCode4530=html.slice(html.indexOf('function validDriveRow4530('),html.indexOf('function driveValid('));
+const domain4530=vm.runInNewContext(dateCode4530+driveCode4530+';({day,parseDay4530,driveRows,driveStats,latestOdometer4530,dateCache4530})');
+for(const [d,valid] of [['2024-02-29',true],['2025-02-29',false],['2026-04-31',false],['1000-01-01',true],['0999-01-01',false],['2026-12-24',true],['2026-1-01',false]]){
+ assert.equal(Number.isFinite(domain4530.day(d)),valid);assert.equal(domain4530.day(d),domain4530.parseDay4530(d));
+}
+const sample4530=[{section:3,data:'2025-01-01',km:100},{section:3,data:'2025-01-01',km:110},{section:3,data:'2025-02-01',km:120},{section:3,data:'2025-02-30',km:999999},{section:3,data:'9999-12-31',km:999999},{section:2,data:'2025-12-31',km:999999},{section:3,data:'2025-03-01',km:''}];
+assert.equal(domain4530.latestOdometer4530(sample4530,80),domain4530.driveStats(sample4530,80).km);
+assert.equal(domain4530.latestOdometer4530([],80),80);assert.equal(domain4530.latestOdometer4530([],null),null);
+const large4530=Array.from({length:20000},(_,i)=>({id:String(i),section:i%3===0?3:4,data:'2025-01-'+String(i%28+1).padStart(2,'0'),km:i,kmTarget:i+1000,stato:'planned'}));
+const unchanged4530=JSON.stringify(large4530);
+assert.equal(domain4530.latestOdometer4530(large4530,0),domain4530.driveStats(large4530,0).km);
+assert.equal(JSON.stringify(large4530),unchanged4530);
+for(let y=2000;y<2400;y++)for(let m=1;m<=12;m++)domain4530.day(y+'-'+String(m).padStart(2,'0')+'-01');
+assert.ok(domain4530.dateCache4530.size<=4096);
+const alertSource4530=html.slice(html.indexOf('const alerts178='),html.indexOf('function ',html.indexOf('const unread178=')));
+let reads4530=0,kmCalls4530=0;
+const alertsCtx4530={records:()=>{reads4530++;return large4530},get:()=>({km:0}),latestOdometer4530:()=>{kmCalls4530++;return 19000},due:r=>r.section===4,remaining:r=>45,kmDue:(r,k)=>r.kmTarget-k,prefs178:()=>({read:['1|2025-01-02']})};
+const alertFns4530=vm.runInNewContext(alertSource4530+';({alerts178,unread178})',alertsCtx4530);
+const found4530=alertFns4530.alerts178();
+assert.equal(found4530.length,large4530.filter(r=>r.section===4&&r.kmTarget-19000<=1000).length);
+assert.equal(reads4530,1);assert.equal(kmCalls4530,1);
+assert.equal(alertFns4530.unread178(found4530),found4530.length-1);assert.equal(reads4530,1);
+const homeScan4530=vm.runInNewContext(html.slice(html.indexOf('function nextHome4530('),html.indexOf("uiFlow437.addRefresh('refreshOld'"))+';nextHome4530',{due:r=>r.stato==='planned',remaining:r=>Number(r.data.slice(-2))-10});
+const result4530=homeScan4530([{id:'late',section:1,data:'2025-01-01',stato:'planned'},{id:'first',section:1,data:'2025-01-11',stato:'planned'},{id:'second',section:1,data:'2025-01-12',stato:'planned'},{id:'service',section:4,data:'2025-01-15',stato:'planned'}]);
+assert.equal(result4530.deadline.id,'first');assert.equal(result4530.maintenance.id,'service');
+const wake4530=vm.runInNewContext(html.slice(html.indexOf('function coalesceWake4530('),html.indexOf('const wakeRefresh4530='))+';coalesceWake4530');let renders4530=0,visible4530=true;const queue4530=[];const schedule4530=wake4530(()=>renders4530++,f=>queue4530.push(f),()=>visible4530);
+schedule4530();schedule4530();schedule4530();assert.equal(queue4530.length,1);queue4530.shift()();assert.equal(renders4530,1);
+schedule4530();visible4530=false;queue4530.shift()();assert.equal(renders4530,1);schedule4530();assert.equal(queue4530.length,0);
+assert.ok(!html.includes('void el.offsetWidth'));assert.ok(!html.includes('void root.offsetWidth'));
+const js4530=fs.readFileSync('garage.js','utf8');assert.ok(js4530.includes("animateScreen(i===20?garageView172:entering?$('detail'):$('content')"));
+console.log('Large-ledger parity, bounded date cache, single-pass alerts, coalesced wake and unified motion passed.');

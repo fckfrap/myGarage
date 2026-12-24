@@ -608,3 +608,17 @@ html[data-theme=light][data-brand-theme] #detail .palette-swatch1725 i:nth-child
 @media(max-width:350px){#detail .profile-name-grid4526{grid-template-columns:1fr}#detail .profile-icons4526,#detail .profile-colors4526{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 #detail .profile-local-note4527{margin:0;padding:0 4px;color:var(--muted);font-size:12px;line-height:1.45}
+
+/* Beta 45.30: stable touch targets and low-cost long-list rendering. */
+#content :is(.recordcard,.settings-card,.setting-group) :is(.actions, .photo-options) button{min-height:44px}
+#content :is(.recordcard,.settings-card,.setting-group) :is(h2,h3){overflow-wrap:anywhere}
+:where(button,a,input,select,textarea,summary):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media screen{
+ @supports (content-visibility:auto){
+  #content .recordcard{content-visibility:auto;contain-intrinsic-size:auto 155px}
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ .header-snow1718,.christmas-snow166{display:none!important}
+ .christmas-lights166 i{animation:none!important}
+}
