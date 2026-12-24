@@ -417,3 +417,32 @@ schedule4530();visible4530=false;queue4530.shift()();assert.equal(renders4530,1)
 assert.ok(!html.includes('void el.offsetWidth'));assert.ok(!html.includes('void root.offsetWidth'));
 const js4530=fs.readFileSync('garage.js','utf8');assert.ok(js4530.includes("animateScreen(i===20?garageView172:entering?$('detail'):$('content')"));
 console.log('Large-ledger parity, bounded date cache, single-pass alerts, coalesced wake and unified motion passed.');
+
+// Beta 45.31: context-aware utility navigation, cross-field search, calendar focus and cost periods.
+const menu4531=vm.runInNewContext(html.slice(html.indexOf('function backTarget4531('),html.indexOf('const menuOrigins4531='))+';({backTarget4531,rememberOrigin4531})');
+const origins4531=new Map();
+menu4531.rememberOrigin4531(15,null,origins4531);assert.equal(menu4531.backTarget4531(15,origins4531),-1);
+menu4531.rememberOrigin4531(14,15,origins4531);assert.equal(menu4531.backTarget4531(14,origins4531),-1);
+menu4531.rememberOrigin4531(14,4,origins4531);assert.equal(menu4531.backTarget4531(14,origins4531),4);
+menu4531.rememberOrigin4531(15,20,origins4531);assert.equal(menu4531.backTarget4531(15,origins4531),20);assert.equal(menu4531.backTarget4531(13,origins4531),-1);
+const sections4531=Array.from({length:23},(_,i)=>['Sezione '+i]);sections4531[4]=['Manutenzione'];sections4531[8]=['Calendario'];sections4531[16]=['Viaggi'];
+const searches4531=vm.runInNewContext(html.slice(html.indexOf('function searchKey4531('),html.indexOf('function search16()'))+';({searchableRows4531,openSearchResult4531})',{sections:sections4531,label:r=>r.descrizione,dateFmt:d=>d.split('-').reverse().join('/'),focusCalendar4531:d=>{selected4531=d},go:i=>{destination4531=i}});
+let selected4531,destination4531;
+const records4531=[{section:4,descrizione:'Cambio olio',note:'Qualità premium',data:'2025-01-03'},{section:4,descrizione:'Cambio olio',note:'Qualità premium',data:'2025-02-02'},{section:8,descrizione:'Visita officina',data:'2025-02-15'},{section:99,descrizione:'Cambio olio',data:'2025-01-01'}];
+const smart4531=[{kind:'trip',title:'Gita a Roma',note:'Autostrada',date:'2025-02-09'}];
+assert.equal(searches4531.searchableRows4531(records4531,smart4531,'qualita cambio').length,2);
+assert.equal(searches4531.searchableRows4531(records4531,smart4531,'qualita cambio')[0].date,'2025-02-02');
+assert.equal(searches4531.searchableRows4531(records4531,smart4531,'roma autostrada')[0].section,16);
+assert.equal(searches4531.searchableRows4531(records4531,smart4531,'15/02/2025')[0].section,8);
+assert.equal(searches4531.searchableRows4531(records4531,smart4531,'   ').length,0);
+searches4531.openSearchResult4531({section:8,date:'2025-02-15'});assert.equal(destination4531,8);assert.equal(selected4531,'2025-02-15');
+searches4531.openSearchResult4531({section:99});assert.equal(destination4531,8);
+const calendar4531=vm.runInNewContext("let calSelected='2025-01-01',calMonth='2025-01';"+html.slice(html.indexOf('function focusCalendar4531('),html.indexOf('function editRecord('))+';({focusCalendar4531,read:()=>[calSelected,calMonth]})',{day:domain4530.day});assert.equal(calendar4531.focusCalendar4531('2025-03-15'),true);assert.equal(calendar4531.read().join('/'),'2025-03-15/2025-03');assert.equal(calendar4531.focusCalendar4531('2025-02-30'),false);
+const compare4531=vm.runInNewContext(html.slice(html.indexOf('function vehicleComparison4531('),html.indexOf('function tyreValid452('))+';vehicleComparison4531',{driveRows:domain4530.driveRows,sum14:a=>a.reduce((n,r)=>n+(Number(r.importo)||0),0),tyreExpense453:r=>r.section===9&&r.tyreExpense453});
+const cost4531=compare4531([{section:3,km:100,data:'2025-01-01'},{section:3,km:200,data:'2025-02-01'},{section:2,importo:80,data:'2024-12-01'},{section:2,importo:30,data:'2025-01-15'},{section:4,stato:'planned',importo:100,data:'2025-01-15'},{section:9,tyreExpense453:true,importo:20,data:'2025-02-01'}]);
+assert.equal(cost4531.total,130);assert.equal(cost4531.costKm,.5);assert.equal(compare4531([]).costKm,null);
+assert.ok(html.includes("if(mode==='edit')return maintenanceEditor43(r,i===8?8:4)"));
+assert.ok(html.includes("if(returnTo===8&&next.data!==existing?.data)focusCalendar4531(next.data);openSection(returnTo)"));
+assert.ok(html.includes("['#178fa1','Pagamenti effettuati']"));
+assert.ok(js4530.includes("esc(a.currentValue??'')"));
+console.log('Contextual utility back, normalized search, calendar focus, and period-aligned vehicle costs passed.');
