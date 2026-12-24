@@ -541,3 +541,26 @@ html[data-theme=light][data-brand-theme] .parking-home1610 .park-icon1610{color:
 .palette-choice1725[data-palette-preview="amoled"]{--preview-light-bg:#eff1f3;--preview-light-accent:#16649c}
 .palette-choice1725[data-palette-preview="graphite"]{--preview-light-bg:#edeff1;--preview-light-accent:#475569}
 .palette-choice1725[data-palette-preview="purple"]{--preview-light-bg:#f1edf7;--preview-light-accent:#6745a5}
+
+/* Beta 45.25: light-mode hierarchy, readable splash credits, unmistakable disabled palette state. */
+html[data-theme=light][data-brand-theme] #splash7 .splash-credit7{color:var(--text);font-weight:600}
+html[data-theme=light][data-brand-theme] #splash7 .splash-credit7 svg{color:var(--text)}
+html[data-theme=light][data-brand-theme] #splash7 .splash-partners7 span{color:var(--muted);font-weight:500}
+html[data-theme=light][data-brand-theme] #splash7 .splash-partners7 svg{color:var(--text)}
+html[data-theme=light][data-brand-theme] #splash7 .splash-partners7 .cloudflare7 svg{color:#bd5a13}
+html[data-theme=light][data-brand-theme] #splash7 .splash-version7{font-weight:500;letter-spacing:.04em}
+html[data-theme=light][data-brand-theme]{
+ --line:color-mix(in srgb,var(--muted) 32%,var(--surface))!important;
+ --light-control-line:color-mix(in srgb,var(--muted) 62%,var(--card));
+}
+html[data-theme=light][data-brand-theme] #detail #content .settings-block36{box-shadow:0 2px 6px #1823380d;border-color:var(--line)}
+html[data-theme=light][data-brand-theme] #detail .section-icon{border-color:var(--line)}
+html[data-theme=light][data-brand-theme] #detail :is(.theme-choice,.palette-choice1725):not([aria-pressed=true]){border-color:var(--light-control-line)!important}
+html[data-theme=light][data-brand-theme] #detail .palette-swatch1725{border-color:var(--line)}
+html[data-theme=light][data-brand-theme] #detail .palette-swatch1725 i:nth-child(2){opacity:.76}
+html[data-theme=light][data-brand-theme] #detail .palette-swatch1725 i:nth-child(3){opacity:.52}
+#detail .palette-choice1725:disabled{opacity:1!important;cursor:not-allowed;border-style:dashed!important}
+#detail .palette-choice1725:disabled .palette-swatch1725{filter:none}
+#detail .palette-choice1725:disabled b{color:var(--muted)}
+#detail .palette-status1725{line-height:1.45}
+#detail .palette-status1725[data-locked="true"]{border:1px solid var(--line);border-radius:11px;background:var(--input);padding:10px 12px;color:var(--text);font-weight:500}

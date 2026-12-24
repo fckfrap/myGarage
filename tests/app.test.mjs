@@ -276,3 +276,20 @@ for(const key of lightKeys4524){
 assert.ok(css4524.includes('main>header .christmas-logo166 img{background:transparent!important'));
 assert.ok(html.includes('b.dataset.palettePreview=v'));
 console.log('All ten light themes use light surfaces, readable contrast, matching preview and install icons.');
+
+// Beta 45.25: light splash credits and explicit seasonal palette lock.
+const statusCode4525=html.slice(html.indexOf('function paletteStatus4525('),html.indexOf('function seasonalActive4519('));
+const helpers4525=vm.runInNewContext(statusCode4525+';({paletteStatus4525,seasonStatus4525})');
+assert.equal(helpers4525.paletteStatus4525(false,'Royal Purple'),'Palette selezionata: Royal Purple');
+assert.ok(helpers4525.paletteStatus4525(true,'Royal Purple').includes('Disattiva i temi stagionali'));
+assert.ok(helpers4525.paletteStatus4525(true,'Royal Purple').includes('Palette salvata: Royal Purple'));
+for(const [data,expected] of [[{christmas:'true'},'Christmas Edition'],[{season:'halloween'},'Halloween'],[{season:'newyear'},'Capodanno'],[{season:'easter'},'Pasqua']])assert.equal(helpers4525.seasonStatus4525(true,data),expected+' · Tema attivo');
+assert.equal(helpers4525.seasonStatus4525(false,{christmas:'true'}),'Temi stagionali disattivati.');
+assert.ok(html.includes('appearance.insertBefore(status,palette)'));
+assert.ok(html.includes('appearance.insertBefore(node,paletteHeading4525)'));
+assert.ok(html.includes('b.disabled=paletteLocked1726()'));
+const css4525=fs.readFileSync('garage.css','utf8');
+assert.ok(css4525.includes('#splash7 .splash-credit7{color:var(--text);font-weight:600}'));
+assert.ok(css4525.includes('#splash7 .splash-partners7 span{color:var(--muted);font-weight:500}'));
+assert.ok(css4525.includes('#detail .palette-choice1725:disabled{opacity:1!important;cursor:not-allowed;border-style:dashed!important}'));
+console.log('Light splash credits, readable disabled previews, and explicit seasonal lock passed.');
