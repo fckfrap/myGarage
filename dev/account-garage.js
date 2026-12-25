@@ -218,6 +218,54 @@ function privacyCenter(host){if(!host)return;
  box.querySelector('#privacyBackup11').onclick=chooseBackup12;
  box.querySelector('#privacyErase11').onclick=privacyErase;
 }
+function size25(bytes){
+ const unit=bytes>=1048576?'MiB':bytes>=1024?'KiB':'B';
+ return (bytes/(unit==='MiB'?1048576:unit==='KiB'?1024:1)).toLocaleString('it-IT',{maximumFractionDigits:2})+' '+unit;
+}
+function inventory25(rows){
+ const bytes=rows.reduce((sum,r)=>sum+r.blob.size,0);
+ return rows.length+' allegati · '+size25(bytes);
+}
+function capacity25(content){
+ const box=document.createElement('section');box.className='settings-block36';
+ const title=document.createElement('h3');title.textContent='Allegati del garage';
+ const list=document.createElement('div');list.setAttribute('role','status');
+ const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent='Calcola spazio allegati';
+ box.append(title,list,button);content.prepend(box);
+ button.onclick=async()=>{
+  button.disabled=true;list.textContent='Calcolo in corso…';
+  try{
+   const detail=document.createDocumentFragment();let count=0,total=0;
+   for(const [index,v] of garageVehicles.entries()){
+    const docs=await readDocs(v.id);
+    if(!docs.length)continue;
+    count+=docs.length;
+    for(const doc of docs)total+=doc.blob.size;
+    const line=document.createElement('p');line.className='muted';
+    line.textContent=(garageVehicleRead(v.id,'auto',{})?.modello||'Veicolo '+(index+1))+' · '+inventory25(docs);
+    detail.append(line);
+   }
+   const summary=document.createElement('strong');
+   summary.textContent=count?count+' allegati in totale · '+size25(total):'Nessun allegato nel garage';
+   list.replaceChildren(summary,detail);button.textContent='Ricalcola spazio';
+  }catch{list.textContent='Calcolo non riuscito. Riprova.'}
+  finally{button.disabled=false}
+ };
+}
+async function loadBackup25(file){
+ if(file.size>MG_BACKUP_CRYPTO.maxFile)throw Error('File oltre il limite di importazione');
+ const value=JSON.parse(await file.text());
+ if(value?.format!==MG_BACKUP_CRYPTO.FORMAT){
+  if(file.size>backupMax16)throw Error('Backup non cifrato oltre 100 MiB');
+  return value;
+ }
+ MG_BACKUP_CRYPTO.validate(value);
+ const pw=await passwordDialog12(false);
+ if(pw===null)return null;
+ const plain=await MG_BACKUP_CRYPTO.decrypt(value,pw);
+ if(new Blob([plain]).size>backupMax16)throw Error('Dati del backup oltre 100 MiB');
+ return JSON.parse(plain);
+}
 async function exportAll(password=null){try{
  // Keep fleet exports within the same limits enforced by the importer.
  if(garageVehicles.length>50)throw Error('Il backup completo supporta fino a 50 veicoli. Esporta i veicoli singolarmente.');
@@ -229,13 +277,14 @@ $('backupFile').onchange=async()=>{
  const file=$('backupFile').files[0];$('backupFile').value='';if(!file)return;
  const created=[];let b;
  try{
-  if(file.size>backupMax16)throw Error('Backup troppo grande');
-  b=JSON.parse(await file.text());if(b.format===MG_BACKUP_CRYPTO.FORMAT){MG_BACKUP_CRYPTO.validate(b);const pw=await passwordDialog12(false);if(pw===null)return;b=JSON.parse(await MG_BACKUP_CRYPTO.decrypt(b,pw))}
+  b=await loadBackup25(file);if(b===null)return;
   const incoming=b.format==='myGarage-fleet'&&b.version===1?b.vehicles:[b];
   if(!Array.isArray(incoming)||!incoming.length||incoming.length>50)throw Error('Backup non valido');
   const parsed=[];
   for(const v of incoming){const x=b.format==='myGarage-fleet'?{...v,format:'myGarage-backup',version:2}:v;parsed.push({data:validateCopy16(x),docs:x.version===2?await decodeDocs16(x.docs):[]})}
-  if(!confirm('Importare '+parsed.length+' veicolo/i come nuovi, senza sovrascrivere quelli presenti?'))return;
+  const attachments=parsed.flatMap(v=>v.docs);
+  const entries=parsed.reduce((n,v)=>n+(v.data.records?.length||0),0);
+  if(!confirm(['Riepilogo del backup','Veicoli: '+parsed.length,'Registrazioni: '+entries,inventory25(attachments),'','Aggiungere come nuovi veicoli? Quelli presenti rimarranno invariati.'].join('\n')))return;
   for(const v of parsed){const id=garageId();created.push(id);for(const k of keys)localStorage.setItem(garageKey(k,id),JSON.stringify(v.data[k]??(k==='records'?[]:null)));await writeDocs(id,v.docs)}
   registerVehicles4518(created);
  }catch(e){
@@ -266,6 +315,7 @@ function polishSettings36(group,name,back,top){
  }else if(name==='Dati e sicurezza'){
  const head=findText('Archiviazione locale');const nodes=children();const index=nodes.indexOf(head);const backup=nodes.filter(n=>n.textContent.includes('Backup garage completo'));if(head)head.remove();
  block('Backup e ripristino',[...nodes.slice(0,index<0?nodes.length:index).filter(n=>!backup.includes(n)),...backup]);block('Archiviazione e integrità',children().filter(n=>!n.classList.contains('settings-block36')));
+  capacity25(content);
  }else if(name==='Notifiche'){const duplicate=children().find(n=>n.classList.contains('setting-row')&&n.textContent.includes('Promemoria e calendario'));if(duplicate)duplicate.remove();}
  else if(name==='Informazioni'){
  const brand=document.createElement('div');brand.className='settings-brand36';brand.innerHTML='<img src="icon.svg" alt=""><div><b>myDriveBase</b><small>Versione '+esc(BUILD)+'</small></div>';brand.querySelector('img').src=settingsAppIcon4519(document.documentElement.dataset);content.prepend(brand);block('Applicazione',children().filter(n=>n!==brand));

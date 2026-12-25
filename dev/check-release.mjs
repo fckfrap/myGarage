@@ -26,7 +26,7 @@ const ctx={AbortController,setTimeout,clearTimeout,URL,navigator:{onLine:true},
  BUILD:'1.0.0-dev.21',updateBusy7:false};
 vm.runInNewContext([parser,comparator,updater].join('\n'),ctx);
 assert(ctx.newer7('1.0.0-dev.10','1.0.0-dev.9'));
-assert(ctx.newer7('1.0.0','1.0.0-dev.24'));
+assert(ctx.newer7('1.0.0','1.0.0-dev.25'));
 ctx.fetch=async()=>({ok:true,json:async()=>({version:v})});
 await ctx.update7(true);
 assert.equal(status.action.textContent,'Aggiorna');
@@ -71,3 +71,23 @@ button.onclick();await new Promise(setImmediate);assert.equal(saved,false);asser
 permission='granted';button.onclick();await new Promise(setImmediate);assert.equal(saved,true);assert.equal(pending.length,61);
 await win.stopAlerts24();assert.deepEqual(pending,[{id:7}]);
 console.log('Promemoria locali verificati con API simulata');
+
+const garage=file('account-garage.js');
+const backupEnv={crypto,TextEncoder,TextDecoder,Blob,atob,btoa,backupMax16:100*1024*1024,
+ passwordDialog12:async()=>'test-password-25'};
+vm.createContext(backupEnv);
+vm.runInContext(file('backup-crypto.js'),backupEnv);
+vm.runInContext(garage.slice(garage.indexOf('function size25'),garage.indexOf('async function exportAll(')),backupEnv);
+const sample=JSON.stringify({format:'myGarage-fleet',version:1,vehicles:[{data:{records:[]},docs:[]}]});
+const encrypted=await backupEnv.MG_BACKUP_CRYPTO.encrypt(sample,'test-password-25');
+const readAs=(body,size=body.length)=>backupEnv.loadBackup25({size,text:async()=>body});
+assert.equal(JSON.stringify(await readAs(sample)),sample);
+assert.equal(JSON.stringify(await readAs(encrypted)),sample);
+const overLimit=backupEnv.backupMax16+1;
+await assert.rejects(readAs(sample,overLimit),/100 MiB/);
+assert.equal(JSON.stringify(await readAs(encrypted,overLimit)),sample);
+await assert.rejects(readAs(encrypted,backupEnv.MG_BACKUP_CRYPTO.maxFile+1),/limite/);
+backupEnv.passwordDialog12=async()=>null;
+assert.equal(await readAs(encrypted),null);
+assert.equal(backupEnv.inventory25([{blob:{size:512}},{blob:{size:512}}]),'2 allegati · 1 KiB');
+console.log('Backup e conteggio degli allegati verificati');
