@@ -626,3 +626,21 @@ html[data-theme=light][data-brand-theme] #detail .palette-swatch1725 i:nth-child
 #home.no-vehicle4532 :is(.home-quick4521,#dashboard,.hero),
 #garageView172 :is(#menu,.garage-menu-title4614)[hidden]{display:none!important}
 .mg-vehicle-option .mg-vcopy b,.mg-vehicle-trigger .mg-vname{overflow-wrap:anywhere}
+
+/* Account details live in the profile page, outside the settings list. */
+.mg-profile-account{display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0;margin:18px 0;box-sizing:border-box}
+.mg-profile-account>h2{font-size:16px;margin:0 0 12px;color:var(--text)}
+.mg-profile-account .mg-account-fields{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 14px;margin-bottom:12px}
+.mg-profile-account .mg-account-fields .setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;border:0;border-bottom:1px solid var(--line);padding:10px 0;font-size:14px}
+.mg-profile-account .mg-account-fields .setting-row:last-child{border:0}
+.mg-profile-account .mg-account-fields .setting-row:first-child{flex-direction:column;align-items:flex-start;gap:4px}
+.mg-profile-account .mg-account-fields .setting-row:first-child b{max-width:100%;text-align:left}
+.mg-profile-account>button.mg-setting-button{appearance:none;display:flex;align-items:center;justify-content:space-between;box-sizing:border-box;width:100%;min-width:0;gap:12px;margin:0;padding:14px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:0;text-align:left;font:600 15px/1.35 system-ui;white-space:normal;min-height:56px}
+.mg-profile-account>button.mg-setting-button:first-of-type{border-radius:16px 16px 0 0}
+.mg-profile-account>button.mg-setting-button+button:not(.danger){border-top:0}
+.mg-profile-account>button.mg-setting-button:nth-last-of-type(2){border-radius:0 0 16px 16px}
+.mg-profile-account>button.mg-setting-button.danger{margin-top:14px;border-radius:16px;color:#ff8585}
+.mg-profile-account .mg-setting-button small{font-weight:400;font-size:13px}
+.mg-profile-account .mg-chevron{font-size:24px;line-height:1;color:var(--accent);flex:none}
+.mg-profile-account .danger .mg-chevron{color:inherit}
+.mg-profile-account>button:active{opacity:.75}
