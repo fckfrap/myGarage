@@ -1,1 +1,53 @@
-<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#101214"><title>myDriveBase Dev · 1.0.0-dev.26</title><!-- Application shell declares const BUILD='1.0.0-dev.26' after account verification. --><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg?v=19"><link rel="apple-touch-icon" sizes="180x180" href="touch-19.png"><style>body{background:#101214;color:#eef4f8;font:16px system-ui;margin:0;min-height:100dvh;display:grid;place-items:center;text-align:center}img{width:180px}main{padding:24px}button,a{color:#60bfff}button{background:#202830;border:1px solid #394553;padding:14px;border-radius:12px;font:inherit}</style><script defer src="auth-config.js"></script><script defer src="vendor/supabase.js"></script><script defer src="account-gate.js?v=26.1"></script></head><body><main><img src="logo.svg" alt="myDriveBase"><p id="gateStatus" role="status">Verifica dell’account…</p><button id="gateRetry" hidden onclick="location.reload()">Riprova</button><p><a href="auth.html?v=26.1">Accesso account</a></p><small>Dev 26 · <a href="licenses.html">Licenze</a></small><p><a href="legacy-dev12.html">Recupera backup archivio Dev 12</a></p></main></body></html>
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#101214"><title>myDriveBase Dev · 1.0.0-dev.26.1</title><!-- Application shell declares const BUILD='1.0.0-dev.26.1' after account verification. --><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg?v=19"><link rel="apple-touch-icon" sizes="180x180" href="touch-19.png"><style>
+:root{color-scheme:dark;--accent:#60bfff;background:#101214;color:#eef4f8;font:16px system-ui}
+html.festive{--accent:#e6bd68;background:#101b16}
+body{margin:0;text-align:center}
+main{min-height:100dvh;box-sizing:border-box;display:grid;place-content:center;padding:24px}
+#brand{width:min(72vw,270px);position:relative}
+.track{margin:26px auto 0;width:124px;height:3px;border-radius:4px;background:#ffffff1a;overflow:hidden}
+.track:after{content:"";display:block;width:45%;height:100%;border-radius:4px;background:var(--accent);animation:load 1.45s ease-in-out infinite alternate}
+@keyframes load{to{transform:translateX(123%)}}
+#snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;opacity:.38;mask-image:linear-gradient(black,transparent 46%,transparent 55%,black)}
+#snow i{position:absolute;top:-24px;animation:fall 9s linear infinite;font-style:normal}
+@keyframes fall{to{transform:translate(18px,110vh)}}
+@media(prefers-reduced-motion:reduce){.track:after,#snow i{animation:none}}
+#gateStatus{font-size:14px;max-width:290px;line-height:1.55;color:#bbc6cf}
+button,a{font:inherit;min-height:44px;display:grid;place-items:center;text-decoration:none;color:var(--accent)}
+button{border:0;border-radius:14px;background:var(--accent);color:#101214;width:100%;font-weight:650}
+[hidden]{display:none!important}
+</style>
+<script defer src="auth-config.js"></script><script defer src="vendor/supabase.js"></script><script defer src="account-gate.js?v=26.2"></script></head>
+<body><main><div id="snow" aria-hidden="true"></div>
+<img id="brand" alt="myDriveBase"><div class="track" aria-hidden="true"></div>
+<p id="gateStatus" role="status" hidden></p>
+<div id="gateHelp" hidden><button id="gateRetry" hidden>Riprova</button>
+<a href="auth.html?v=26.2">Accedi al tuo account</a>
+<details><summary>Aiuto</summary><a href="licenses.html">Licenze</a><a href="legacy-dev12.html">Recupera backup Dev 12</a></details></div>
+</main><script>
+(()=>{
+ if(window.Capacitor?.isNativePlatform?.())document.querySelector('a[href="legacy-dev12.html"]')?.remove();
+ const d=new Date(),m=d.getMonth(),day=d.getDate();
+ let festive=(m===10&&day>=28)||(m===11&&day<31);
+ try{if(localStorage.getItem('mdb-season-off')==='1')festive=false}catch{}
+ if(festive){
+  document.documentElement.classList.add('festive');
+  document.querySelector('meta[name="theme-color"]').content='#101b16';
+  for(let n=0;n<22;n++){
+   const flake=document.createElement('i');flake.textContent='❄';
+   flake.style.cssText='left:'+((n*37)%99)+'%;animation-delay:-'+((n*1.71)%9)+'s;font-size:'+(9+n%5*2)+'px';
+   document.getElementById('snow').append(flake);
+  }
+ }
+ document.getElementById('brand').src=festive?'logo-christmas.svg':'logo.svg';
+ const status=document.getElementById('gateStatus'),retry=document.getElementById('gateRetry');
+ retry.onclick=()=>{const u=new URL(location.href);u.searchParams.set('reload',Date.now());location.replace(u)};
+ window.gateProblem=message=>{
+  if(!status.isConnected)return;
+  status.hidden=false;status.textContent=message;
+  document.getElementById('gateHelp').hidden=false;retry.hidden=false;
+  document.querySelector('.track').hidden=true;
+ };
+ setTimeout(()=>{if(status.isConnected&&status.hidden){status.hidden=false;status.textContent='Verifica dell’account…'}},3500);
+ setTimeout(()=>{if(retry.hidden)window.gateProblem('La verifica sta impiegando più tempo del previsto.')},12000);
+})();
+</script></body></html>
