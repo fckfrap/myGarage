@@ -644,3 +644,15 @@ html[data-theme=light][data-brand-theme] #detail .palette-swatch1725 i:nth-child
 .mg-profile-account .mg-chevron{font-size:24px;line-height:1;color:var(--accent);flex:none}
 .mg-profile-account .danger .mg-chevron{color:inherit}
 .mg-profile-account>button:active{opacity:.75}
+
+/* Dev 26 · monthly totals and accessible ordering controls */
+#content .expense47-chart{min-width:0}
+#content .expense47-columns{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 4px;min-width:0}
+#content .expense47-column{grid-template-rows:66px auto;gap:6px;border-radius:8px}
+#content .expense47-column .expense47-plot{height:66px}
+#content .expense47-column small{font-size:12px;line-height:18px;font-weight:600}
+#content .expense47-column[aria-pressed=true]{background:var(--input);outline-offset:0}
+#content .expense47-column:focus-visible,#content button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#content :is(.order1724,.order-row7){grid-template-columns:minmax(0,1fr) 44px 44px;gap:5px}
+#content :is(.order1724,.order-row7) button{width:44px!important;min-height:44px!important;padding:4px!important}
+#content :is(.order1724,.order-row7)>:first-child{min-width:0;overflow-wrap:anywhere}
