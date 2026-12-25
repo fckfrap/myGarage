@@ -12,5 +12,5 @@ Confronto effettuato con font locale identificato mediante fontTools (name table
 ## Dev 10 — 30 novembre 2026
 Lucide 0.468.0 vendored from tagged upstream SVG files; see THIRD-PARTY-NOTICES.md and LICENSES/. Menu SVGs migrated by exact geometry substitution and shared registry references. Egg, sparkles and snowflakes use Lucide; hat and pumpkin redrawn in this update. Wordmark glyph paths unchanged in five updated seasonal files. Remaining checks: physical rendering, complete audit of legacy fragments and dynamic icons; no legal certification.
 
-## Dev 17 · myGarage One
-La dicitura One è ricavata da Liberation Sans Bold Italic 2.1.5 tramite fontTools SVGPathPen. Tracciati inclusi nei due logotipi e nelle cinque icone. Il file font non è distribuito. Nome commerciale in valutazione, senza dichiarazione di registrazione.
+## Dev 18 · myDriveBase
+Tracciati di myDriveBase generati da Liberation Sans Bold Italic 2.1.5 tramite fontTools SVGPathPen per due loghi e cinque icone. Il font non viene distribuito. Verifica del marchio ancora da completare.

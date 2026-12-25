@@ -1,4 +1,4 @@
-# Registro di provenienza e licenze — myGarage
+# Registro di provenienza e licenze — myDriveBase
 Data: 29 novembre 2026. Baseline: 5d3bcfa5f1719fa00036f761f2dd9af80f03c148. Verifica preliminare, non certificazione legale.
 
 | Componente | Evidenza | Stato |
@@ -16,7 +16,7 @@ Data: 29 novembre 2026. Baseline: 5d3bcfa5f1719fa00036f761f2dd9af80f03c148. Veri
 | GitHub Pages / Cloudflare | hosting e backend, non librerie incorporate | Verificare termini, privacy, accordi trattamento |
 | OpenAI | assistenza alla generazione del codice | Termini UE: output attribuito all'utente nei limiti della legge; non garantisce diritti di terzi né proteggibilità |
 | Repository | nessun LICENSE presente nella baseline | Nessuna licenza open source concessa con questo aggiornamento; condizioni GitHub per repository pubblici restano applicabili |
-| Nome myGarage | potenziali anteriorità e app omonime già rilevate | Decisione rinviata dall'utente; verifica professionale prima della pubblicazione |
+| Nome myDriveBase | potenziali anteriorità e app omonime già rilevate | Decisione rinviata dall'utente; verifica professionale prima della pubblicazione |
 
 ## Riferimenti ufficiali
 - https://openai.com/policies/eu-terms-of-use/

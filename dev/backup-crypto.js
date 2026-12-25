@@ -1,4 +1,4 @@
-/* myGarage — local authenticated backup encryption, format v1. */
+/* myDriveBase — local authenticated backup encryption, format v1. */
 (()=>{'use strict';
 const FORMAT='myGarage-encrypted',ITER=600000,MAX=100*1024*1024;
 const encoder=new TextEncoder(),decoder=new TextDecoder('utf-8',{fatal:true});

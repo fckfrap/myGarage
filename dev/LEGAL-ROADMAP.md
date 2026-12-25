@@ -1,11 +1,11 @@
-# myGarage — Legal Roadmap
+# myDriveBase — Legal Roadmap
 
 Preliminary compliance checklist; not legal certification.
 
 ## 1. Branding
 - [x] Remove OpenAI logo and Powered by OpenAI from Dev splash.
 - [x] Remove GitHub and Cloudflare logos from Dev splash.
-- [x] Retain myGarage wordmark and seasonal artwork in Dev.
+- [x] Retain myDriveBase wordmark and seasonal artwork in Dev.
 - [x] Verify and normalize wordmark glyphs against Liberation Sans Bold Italic 2.1.5 (OFL 1.1); see GRAPHICS-PROVENANCE.md.
 - [ ] Verify or replace menu icons and seasonal decorative drawings.
 - [ ] Search EUIPO, UIBM, WIPO and app stores for conflicting names.
