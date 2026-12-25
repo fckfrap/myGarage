@@ -14,3 +14,6 @@ Lucide 0.468.0 vendored from tagged upstream SVG files; see THIRD-PARTY-NOTICES.
 
 ## Dev 18 · myDriveBase
 Tracciati di myDriveBase generati da Liberation Sans Bold Italic 2.1.5 tramite fontTools SVGPathPen per due loghi e cinque icone. Il font non viene distribuito. Verifica del marchio ancora da completare.
+
+## Dev 19 · Icona Home
+D con strada, concept generato con OpenAI e ridisegnato in SVG. PNG iOS derivato dal vettoriale. Decorazioni stagionali riprese dalla Dev 18. Il logotipo esteso resta interno.
