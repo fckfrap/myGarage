@@ -196,6 +196,7 @@ async function privacyErase(){
  try{
   if(typeof window.mygarageDisablePushForPrivacy!=='function')throw Error('Servizio push non pronto. Riapri l’app.');
 
+  await window.stopAlerts24?.();
   const ids=await privacyDbIds();
   if(db16){try{(await db16).close()}catch{}db16=undefined}
   for(const id of ids)await privacyDeleteDb(id);

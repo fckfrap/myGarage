@@ -1,3 +1,4 @@
+import { LocalNotifications } from '@capacitor/local-notifications';
 import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { Keyboard } from '@capacitor/keyboard';
@@ -6,6 +7,8 @@ import { Share } from '@capacitor/share';
 import { Geolocation } from '@capacitor/geolocation';
 
 if(Capacitor.isNativePlatform()){
+  window.nativeAlerts24=LocalNotifications;
+  window.dispatchEvent(new Event('deviceReady24'));
   const android=Capacitor.getPlatform()==='android';
   document.documentElement.classList.add('native');
   if(android) App.addListener('backButton',({canGoBack})=>{

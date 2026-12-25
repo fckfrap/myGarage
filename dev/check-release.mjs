@@ -26,7 +26,7 @@ const ctx={AbortController,setTimeout,clearTimeout,URL,navigator:{onLine:true},
  BUILD:'1.0.0-dev.21',updateBusy7:false};
 vm.runInNewContext([parser,comparator,updater].join('\n'),ctx);
 assert(ctx.newer7('1.0.0-dev.10','1.0.0-dev.9'));
-assert(ctx.newer7('1.0.0','1.0.0-dev.23'));
+assert(ctx.newer7('1.0.0','1.0.0-dev.24'));
 ctx.fetch=async()=>({ok:true,json:async()=>({version:v})});
 await ctx.update7(true);
 assert.equal(status.action.textContent,'Aggiorna');
@@ -46,3 +46,28 @@ ctx.navigator.onLine=false;
 await ctx.update7(true);
 assert.match(status.textContent,/offline/);
 console.log('Controllo aggiornamenti verificato');
+
+const reminders=file('reminders.js');
+const planner=vm.runInNewContext(reminders+';reminderPlan24');
+const start=new Date(2026,11,25,8);
+assert.equal(planner([],start).length,0);
+assert.equal(planner(['2026-12-24'],start).length,0);
+assert.equal(planner(['2026-12-25','2026-12-25'],start).length,3);
+assert.equal(planner(['2027-01-02'],start).length,25);
+assert.equal(planner(['2027-09-10'],start).length,60);
+assert.equal(planner(['2026-12-25'],new Date(2026,11,25,15)).length,1);
+let permission='denied',saved=false,pending=[{id:7}],button;
+const host={replaceChildren(){},append(el){if(el.type==='button')button=el}};
+const api={requestPermissions:async()=>({display:permission}),checkPermissions:async()=>({display:permission}),
+ getPending:async()=>({notifications:pending}),schedule:async({notifications})=>pending.push(...notifications),
+ cancel:async({notifications})=>{pending=pending.filter(a=>!notifications.some(b=>a.id===b.id))}};
+const win={addEventListener(){}};
+vm.runInNewContext(reminders,{window:win,document:{addEventListener(){},getElementById:()=>host,createElement:()=>({})},
+ garageRead:()=>saved,garageWrite:(_,v)=>saved=v,garageConfiguredVehicles:()=>[{id:'test'}],
+ garageVehicleRead:()=>[{data:'2099-12-31'}],due:()=>true});
+win.nativeAlerts24=api;
+win.renderPush14();
+button.onclick();await new Promise(setImmediate);assert.equal(saved,false);assert.equal(pending.length,1);
+permission='granted';button.onclick();await new Promise(setImmediate);assert.equal(saved,true);assert.equal(pending.length,61);
+await win.stopAlerts24();assert.deepEqual(pending,[{id:7}]);
+console.log('Promemoria locali verificati con API simulata');
