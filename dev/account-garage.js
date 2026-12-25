@@ -2,40 +2,167 @@
 'use strict';
 const select=(items,value)=>items.map(x=>'<option '+(x===value?'selected':'')+'>'+esc(x)+'</option>').join('');
 const types=['Auto','Moto','Furgone','Altro'], fuels=['Benzina','Diesel','GPL','Metano','Benzina / mild hybrid','Full hybrid','Plug-in hybrid','Elettrico','Altro'];
-const iconChoices={ '':'Automatico','car-front':'Auto','circle-dot':'Ruota','gauge':'Sport','fuel':'Carburante','sparkles':'Stella luminosa','star':'Stella','route':'Viaggio','house':'Casa','shield-check':'Scudo','sun':'Sole','moon':'Luna','activity':'Attività','wrench':'Officina'};function iconMarkup(k){return k&&Object.hasOwn(iconChoices,k)&&Object.hasOwn(window.MG_ICONS,k)?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+window.MG_ICONS[k]+'</svg>':''}function iconSelect(value){return Object.entries(iconChoices).map(([k,n])=>'<option value="'+k+'" '+(k===value?'selected':'')+'>'+n+'</option>').join('')}function vehicleIcon(a){return iconMarkup(a?.icon)||iconMarkup('car-front')}window.MG_ICON13={choices:iconChoices,markup:iconMarkup};window.MG_SETUP13=(add)=>setup(add);window.MG_BACKUP13=()=>chooseBackup12();
+/* Local visual identities: curated SVG icons, no external assets. */
+const icons45={
+ car:['Auto','<path d="m5 11 2-6h10l2 6M4 11h16v7H4zM6 18v2m12-2v2M7 14h2m6 0h2"/>'],
+ sport:['Sportiva','<path d="M3 15v-3l4-1 4-5h6l4 5 1 4v3h-3m-12 0H3v-3m4 3h10"/><circle cx="7" cy="17" r="2"/><circle cx="18" cy="17" r="2"/>'],
+ moto:['Moto','<circle cx="5" cy="17" r="3"/><circle cx="19" cy="17" r="3"/><path d="m5 17 5-7 4 7H5m9 0 2-10h-3m3 0 3 10M8 8h4"/>'],
+ van:['Furgone','<path d="M3 5h12v13H3zM15 10h4l3 4v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>'],
+ bolt:['Elettrico','<path d="m13 2-9 12h7l-1 8 10-13h-8z"/>'],
+ wheel:['Volante','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M4 9l6 2m4 0 6-2m-8 5v7"/>'],
+ person:['Persona','<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>'],
+ star:['Stella','<path d="m12 3 3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z"/>'],
+ shield:['Scudo','<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/>'],
+ heart:['Cuore','<path d="M20 5c-3-3-7 0-8 2-1-2-5-5-8-2-5 5 3 11 8 15 5-4 13-10 8-15z"/>']
+};
+const colors45={auto:'Automatico',blue:'Blu',teal:'Verde acqua',green:'Verde',amber:'Ambra',rose:'Rosa',purple:'Viola',slate:'Grigio'};
+const profileIcons45=['initials','person','star','shield','heart','wheel','bolt','car','sport','moto'];
+const vehicleIcons45=['auto','car','sport','moto','van','bolt','wheel','star'];
+function validIdentity45(value,profile=false){
+ const allowed=profile?profileIcons45:vehicleIcons45;
+ return {icon:allowed.includes(value?.icon)?value.icon:allowed[0],color:Object.hasOwn(colors45,value?.color)?value.color:'auto'}
+}
+function vehicleIcon45(a){const v=validIdentity45(a?.identity45);return v.icon==='auto'?(a?.kind==='Moto'?'moto':a?.kind==='Furgone'?'van':a?.alimentazione==='Elettrico'?'bolt':'car'):v.icon}
+function iconSvg45(key){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(icons45[key]||icons45.car)[1]+'</svg>'}
+function initials45(name){return String(name||'').trim().split(/\s+/).filter(Boolean).slice(0,2).map(n=>Array.from(n)[0]).join('').toUpperCase()||'—'}
+function paintVehicleIdentity45(host,a){if(!host)return;host.dataset.color45=validIdentity45(a?.identity45).color;host.innerHTML=iconSvg45(vehicleIcon45(a))}
+// Local profile schema; old {name, identity45} profiles remain valid.
+function profileText4526(value,max=60){return typeof value==='string'?value.trim().slice(0,max):''}
+function profilePhoto4526(value){return typeof value==='string'&&value.length<=180000&&value.slice(23).length%4===0&&/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]*={0,2}$/.test(value)?value:null}
+function normalizeProfile4526(value){
+ const p=value&&typeof value==='object'?value:{};
+ return {name:profileText4526(p.name),surname:profileText4526(p.surname),nickname:profileText4526(p.nickname,40),identity45:validIdentity45(p.identity45,true),photo:profilePhoto4526(p.photo),greeting:['name','nickname','full','none'].includes(p.greeting)?p.greeting:'name',homeAvatar:p.homeAvatar===true};
+}
+function profileFullName4526(p){return [p.name,p.surname].filter(Boolean).join(' ')||p.nickname||'Il tuo profilo'}
+function profileGreeting4526(p,hour=new Date().getHours()){
+ const label=hour>=6&&hour<12?'Buongiorno':hour>=12&&hour<18?'Buon pomeriggio':'Buonasera';
+ const name=p.greeting==='none'?'':p.greeting==='nickname'?p.nickname||p.name:p.greeting==='full'?[p.name,p.surname].filter(Boolean).join(' ')||p.nickname:p.name||p.nickname;
+ return label+(name?', '+name:'');
+}
+function paintProfileIdentity45(host,value){
+ if(!host)return;const p=normalizeProfile4526(value),v=p.identity45;host.dataset.color45=v.color;
+ host.classList.toggle('has-profile-photo4526',!!p.photo);
+ if(p.photo){const img=document.createElement('img');img.src=p.photo;img.alt='';host.replaceChildren(img)}
+ else if(v.icon==='initials')host.textContent=initials45([p.name,p.surname].filter(Boolean).join(' ')||p.nickname);
+ else host.innerHTML=iconSvg45(v.icon);
+}
+function identityFields45(value,profile=false){
+ const v=validIdentity45(value,profile),allowed=profile?profileIcons45:vehicleIcons45;
+ return '<fieldset class="identity45"><legend>Icona e colore</legend><div class="identity-preview45" aria-hidden="true"></div><label>Icona<select name="identityIcon45">'+allowed.map(k=>'<option value="'+k+'" '+(k===v.icon?'selected':'')+'>'+(k==='auto'?'Automatica':k==='initials'?'Iniziali':icons45[k][0])+'</option>').join('')+'</select></label><label>Colore<select name="identityColor45">'+Object.entries(colors45).map(([k,n])=>'<option value="'+k+'" '+(k===v.color?'selected':'')+'>'+n+'</option>').join('')+'</select></label></fieldset>'
+}
+function bindIdentity45(d,profile=false,a={}){
+ const f=d.querySelector('form'),host=f.querySelector('.identity-preview45');if(!host)return;
+ const draw=()=>{const identity45={icon:f.elements.identityIcon45.value,color:f.elements.identityColor45.value};if(profile)paintProfileIdentity45(host,{name:f.elements.name?.value,identity45});else paintVehicleIdentity45(host,{...a,kind:f.elements.kind?.value||a.kind,alimentazione:f.elements.alimentazione?.value||a.alimentazione,identity45})};
+ f.addEventListener('input',draw);draw()
+}
 const nameOf=id=>garageVehicleRead(id,'auto',{})?.modello||'Nessun veicolo';
-function switchTo(id){garageWrite('active',id);location.reload()}
+function switchTo(id){
+ if(!garageConfiguredVehicles().some(v=>v.id===id))return false;
+ try{garageWrite('active',id);if(garageRead('active','')!==id)throw Error('Selezione non salvata')}catch{alert('Impossibile selezionare il veicolo. I dati restano salvati.');return false}
+ location.reload();return true;
+}
+function registerVehicles4518(ids){
+ const next=[...garageVehicles,...ids.map(id=>({id}))];
+ garageWrite('vehicles',next);garageVehicles=next;
+}
+function addVehicle4518(auto){
+ const id=garageId(),key=garageKey('auto',id);
+ try{localStorage.setItem(key,JSON.stringify(auto));registerVehicles4518([id])}catch(e){localStorage.removeItem(key);throw e}
+ return id;
+}
 function dialog(title,html,action){const d=document.createElement('dialog');d.innerHTML='<h2>'+esc(title)+'</h2><form>'+html+'<div class="actions"><button class="primary" type="submit">Salva</button><button class="secondary" type="button" data-close>Annulla</button></div></form>';document.body.append(d);d.querySelector('[data-close]').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());d.querySelector('form').onsubmit=async e=>{e.preventDefault();try{await action(Object.fromEntries(new FormData(e.target)));d.close()}catch(err){alert(err.message||'Salvataggio non riuscito')}};d.showModal();return d}
-function setup(add=false){const a=add?{}:get('auto',{}),p=garageRead('profile',{});const editor=dialog(add?'Aggiungi veicolo':a.modello?'Modifica veicolo':'Configurazione iniziale · 1 di 2','<label>Nome utente (facoltativo)<input name="user" maxlength="60" value="'+esc(p.name||'')+'"></label><label>Marca e modello<input name="modello" required maxlength="100" value="'+esc(a.modello||'')+'"></label><label>Tipologia<select name="kind">'+select(types,a.kind||'Auto')+'</select></label><label>Icona veicolo<select name="icon">'+iconSelect(a.icon||'')+'</select></label><div class="mg-icon-preview" aria-hidden="true"></div><label>Anno<input name="anno" type="number" min="1886" max="2100" value="'+esc(a.anno||'')+'"></label><label>Alimentazione<select name="alimentazione">'+select(fuels,a.alimentazione||'Benzina')+'</select></label>',v=>{const {user,...auto}=v;auto.modello=auto.modello.trim();if(!auto.modello)throw Error('Inserisci marca e modello');garageWrite('profile',{...p,name:user.trim()});if(add){const id=garageId();localStorage.setItem(garageKey('auto',id),JSON.stringify(auto));garageWrite('vehicles',[...garageVehicles,{id}]);switchTo(id)}else{if(!set('auto',{...a,...auto}))throw Error('Salvataggio non riuscito');refresh();draw();if(!a.modello)setTimeout(()=>plateEditor(true),0)}});const sel=editor.querySelector('[name=icon]'),preview=editor.querySelector('.mg-icon-preview');const paint=()=>preview.innerHTML=vehicleIcon({icon:sel.value});sel.onchange=paint;paint()}
-const bar=document.createElement('section');bar.className='mg-switch';bar.innerHTML='<button type="button" class="mg-vehicle-trigger" aria-haspopup="dialog"><span class="mg-vicon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8"/><path d="M7 14h.01"/><path d="M17 14h.01"/><rect width="18" height="8" x="3" y="10" rx="2"/><path d="M5 18v2"/><path d="M19 18v2"/></svg></span><span class="mg-vcopy"><small>Veicolo attivo</small><b class="mg-vname"></b></span><svg class="mg-vchevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><div class="actions"><button type="button" class="secondary" id="mgAdd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>Aggiungi</span></button><button type="button" class="secondary" id="mgEdit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>Configura</span></button><button type="button" class="secondary" id="mgFavorite" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg><span>Preferito</span></button></div>';garageIntro172.after(bar);
-const compact=document.createElement('div');compact.className='mg-home-switch';compact.innerHTML='<button type="button" class="mg-vehicle-trigger" aria-haspopup="dialog"><span class="mg-vicon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8"/><path d="M7 14h.01"/><path d="M17 14h.01"/><rect width="18" height="8" x="3" y="10" rx="2"/><path d="M5 18v2"/><path d="M19 18v2"/></svg></span><span class="mg-vcopy"><small>Veicolo attivo</small><b class="mg-vname"></b></span><svg class="mg-vchevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>';
+function setup(add=false){const a=add?{}:get('auto',{}),p=garageRead('profile',{}),first=!add&&!a.modello;const editor=dialog(add?'Aggiungi veicolo':a.modello?'Modifica veicolo':'Configurazione iniziale · 1 di 2',(first?'<label>Nome utente (facoltativo)<input name="user" maxlength="60" value="'+esc(p.name||'')+'"></label>':'')+'<label>Marca e modello<input name="modello" required maxlength="100" value="'+esc(a.modello||'')+'"></label><label>Tipologia<select name="kind">'+select(types,a.kind||'Auto')+'</select></label><label>Anno<input name="anno" type="number" min="1886" max="2100" value="'+esc(a.anno||'')+'"></label><label>Alimentazione<select name="alimentazione">'+select(fuels,a.alimentazione||'Benzina')+'</select></label>'+identityFields45(a.identity45),v=>{const {user,identityIcon45,identityColor45,...auto}=v;auto.identity45=validIdentity45({icon:identityIcon45,color:identityColor45});auto.modello=auto.modello.trim();if(!auto.modello)throw Error('Inserisci marca e modello');if(first&&typeof user==='string')garageWrite('profile',{...p,name:user.trim()});if(add){const id=addVehicle4518(auto);if(!switchTo(id)){draw();notify('Veicolo salvato. Selezionalo dal garage.');}}else{if(!set('auto',{...a,...auto}))throw Error('Salvataggio non riuscito');refresh();draw();if(!a.modello)setTimeout(()=>plateEditor(true),0)}});bindIdentity45(editor,false,a)}
+const bar=document.createElement('section');bar.className='mg-switch';bar.innerHTML='<button type="button" class="mg-vehicle-trigger" aria-haspopup="dialog"><span class="mg-vicon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 11 2-6h10l2 6M4 11h16v7H4zM6 18v2m12-2v2M7 14h2m6 0h2"/></svg></span><span class="mg-vcopy"><small>Veicolo attivo</small><b class="mg-vname"></b></span><svg class="mg-vchevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><div class="actions"><button type="button" class="secondary" id="mgAdd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Aggiungi</span></button><button type="button" class="secondary" id="mgEdit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12 4 4L8 20H4zM14 6l4 4"/></svg><span>Configura</span></button><button type="button" class="secondary" id="mgFavorite" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/></svg><span>Preferito</span></button></div>';garageIntro172.after(bar);
+const garageCount4614=document.createElement('small');garageCount4614.className='garage-count4614';garageIntro172.append(garageCount4614);
+const garageMenuTitle4614=document.createElement('h2');garageMenuTitle4614.className='garage-menu-title4614';garageMenuTitle4614.textContent='Gestione veicolo';$('menu').before(garageMenuTitle4614);
+const dataTools4614=garageView172.querySelector('.data-tools');if(dataTools4614){const fold=document.createElement('details');fold.className='garage-data4614';const summary=document.createElement('summary');summary.textContent='Backup e ripristino';dataTools4614.before(fold);fold.append(summary,dataTools4614)}
+const compact=document.createElement('div');compact.className='mg-home-switch';compact.innerHTML='<button type="button" class="mg-vehicle-trigger" aria-haspopup="dialog"><span class="mg-vicon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 11 2-6h10l2 6M4 11h16v7H4zM6 18v2m12-2v2M7 14h2m6 0h2"/></svg></span><span class="mg-vcopy"><small>Veicolo attivo</small><b class="mg-vname"></b></span><svg class="mg-vchevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>';
 document.querySelector('#greeting1731').after(compact);
-const welcome=document.createElement('section');welcome.className='mg-welcome';welcome.innerHTML='<h2>Benvenuto in myGarage</h2><p class="muted">Configura il tuo primo veicolo oppure importa un backup esistente.</p><div class="actions"><button type="button" class="primary" id="mgStart">Configura veicolo</button><button type="button" class="secondary" id="mgImport">Importa backup</button></div>';
+const welcome=document.createElement('section');welcome.className='mg-welcome';welcome.innerHTML='<h2>Benvenuto in myGarage</h2><p class="muted">Configura il tuo primo veicolo oppure importa un backup.</p><div class="actions"><button type="button" class="primary" id="mgStart">Configura veicolo</button><button type="button" class="secondary" id="mgImport">Importa backup</button></div>';
 compact.after(welcome);
 compact.querySelector('.mg-vehicle-trigger').onclick=()=>vehiclePicker();
+// Keep the existing selector, photo editor and vehicle data in one card.
+function arrangeHome4521(){
+ const hero=document.querySelector('#home .hero'),row=hero.querySelector('.vehicle-top421');
+ hero.classList.add('homeVehicle4521');row.querySelector('.tag').hidden=true;
+ // Retain legacy refresh targets, but render identity only once in the selector.
+ hero.querySelector('h1').hidden=true;hero.querySelector('.muted').hidden=true;
+ row.prepend(compact);welcome.after(hero);
+ const quick=document.createElement('div');quick.className='home-quick4521';
+ hero.after(quick);quick.append($('topNotice179'),$('parkingHome1610'));
+}
+arrangeHome4521();
 
-welcome.querySelector('#mgStart').onclick=()=>setup();
+welcome.querySelector('#mgStart').onclick=()=>garageConfiguredVehicles().length?vehiclePicker():setup();
 welcome.querySelector('#mgImport').onclick=()=>$('backupFile').click();
 function vehiclePicker(){
  const d=document.createElement('dialog');d.className='mg-vehicle-sheet';d.setAttribute('aria-labelledby','mgPickerTitle');
  d.innerHTML='<div class="mg-sheet-head"><h2 id="mgPickerTitle">Scegli veicolo</h2><button type="button" class="secondary mg-sheet-close" aria-label="Chiudi">×</button></div><div class="mg-vehicle-list"></div><button type="button" class="primary mg-sheet-add">+ Aggiungi veicolo</button>';
  const list=d.querySelector('.mg-vehicle-list'),favorite=garageRead('favorite','');
- for(const v of garageConfiguredVehicles()){const a=garageVehicleRead(v.id,'auto',{})||{},active=v.id===garageActive,b=document.createElement('button');b.type='button';b.className='mg-vehicle-option';b.setAttribute('aria-pressed',String(active));b.innerHTML='<span class="mg-vicon" aria-hidden="true">'+vehicleIcon(a)+'</span><span class="mg-vcopy"><b>'+esc(nameOf(v.id))+'</b><small>'+esc([a.anno,a.alimentazione,v.id===favorite?'Preferito':''].filter(Boolean).join(' · ')||'Da configurare')+'</small></span><span class="mg-vcheck" aria-hidden="true">'+(active?'✓':'›')+'</span>';b.onclick=()=>{d.close();if(!active)switchTo(v.id)};list.append(b)}
+ for(const v of [...garageConfiguredVehicles()].sort((a,b)=>Number(b.id===garageActive)-Number(a.id===garageActive)||Number(b.id===favorite)-Number(a.id===favorite))){const a=garageVehicleRead(v.id,'auto',{})||{},active=v.id===garageActive,b=document.createElement('button');b.type='button';b.className='mg-vehicle-option';b.setAttribute('aria-pressed',String(active));b.innerHTML='<span class="mg-vicon" aria-hidden="true">'+iconSvg45(vehicleIcon45(a))+'</span><span class="mg-vcopy"><b>'+esc(nameOf(v.id))+'</b><small>'+esc([a.anno,a.alimentazione,v.id===favorite?'Preferito':''].filter(Boolean).join(' · ')||'Da configurare')+'</small></span><span class="mg-vcheck" aria-hidden="true">'+(active?'✓':'›')+'</span>';paintVehicleIdentity45(b.querySelector('.mg-vicon'),a);if(v.id===favorite){const star=document.createElement('span');star.className='favorite45';star.textContent='★';star.setAttribute('aria-label','Preferito');b.querySelector('.mg-vcopy b').append(star)}b.onclick=()=>{d.close();if(!active)switchTo(v.id)};list.append(b)}
  if(!list.children.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='Nessun veicolo configurato.';list.append(empty)}d.querySelector('.mg-sheet-close').onclick=()=>d.close();d.querySelector('.mg-sheet-add').onclick=()=>{d.close();setup(garageConfiguredVehicles().length>0)};d.addEventListener('close',()=>d.remove(),{once:true});d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});document.body.append(d);d.showModal();
 }
-function draw(){for(const host of [bar,compact]){const button=host.querySelector('.mg-vehicle-trigger');button.querySelector('.mg-vname').textContent=nameOf(garageActive);button.querySelector('.mg-vicon').innerHTML=vehicleIcon(get('auto',{}));button.setAttribute('aria-label','Veicolo attivo: '+nameOf(garageActive)+'. Cambia veicolo')}const configured=garageConfiguredVehicles().some(v=>v.id===garageActive);bar.querySelector('.mg-vehicle-trigger').hidden=!configured;compact.hidden=!configured;welcome.hidden=configured;document.querySelector('#home .hero').hidden=!configured;bar.querySelector('#mgEdit span').textContent=configured?'Modifica':'Configura';const fav=garageRead('favorite','')===garageActive;bar.querySelector('#mgFavorite').setAttribute('aria-pressed',String(fav));bar.querySelector('#mgFavorite span').textContent='Preferito';bar.querySelector('#mgFavorite').disabled=false;bar.querySelector('#mgAdd').hidden=!configured;bar.querySelector('#mgFavorite').hidden=!configured;const p=garageRead('profile',{});const g=document.querySelector('#greeting1731');if(g){const t=g.querySelector('span:last-child');if(t){const h=new Date().getHours(),label=h>=6&&h<12?'Buongiorno':h>=12&&h<18?'Buon pomeriggio':'Buonasera';t.textContent=label+(p.name?', '+p.name:'')}}renderPlate()}
-bar.querySelector('.mg-vehicle-trigger').onclick=()=>vehiclePicker();bar.querySelector('#mgAdd').onclick=()=>setup(true);bar.querySelector('#mgEdit').onclick=()=>setup();bar.querySelector('#mgFavorite').onclick=()=>{const selected=garageRead('favorite','')===garageActive;garageWrite('favorite',selected?'':garageActive);draw();notify(selected?'Veicolo rimosso dai preferiti':'Veicolo preferito salvato')};
+function draw(){
+ const cars=garageConfiguredVehicles(),count=cars.length;
+ const configured=cars.some(v=>v.id===garageActive);
+ $('home').classList.toggle('no-vehicle4532',!configured);
+ welcome.querySelector('h2').textContent=count?'Seleziona un veicolo':'Benvenuto in myGarage';
+ welcome.querySelector('p').textContent=count?'Scegli un veicolo già registrato nel garage.':'Configura il tuo primo veicolo oppure importa un backup.';
+ welcome.querySelector('#mgStart').textContent=count?'Scegli veicolo':'Configura veicolo';
+ garageCount4614.textContent=count===1?'1 veicolo registrato':count+' veicoli registrati';garageMenuTitle4614.hidden=!configured;for(const host of [bar,compact]){const button=host.querySelector('.mg-vehicle-trigger');const name=button.querySelector('.mg-vname');name.textContent=nameOf(garageActive);const auto=get('auto',{}),fav=garageRead('favorite','')===garageActive;if(fav){const star=document.createElement('span');star.className='favorite45';star.setAttribute('aria-label','Preferito');star.textContent='★';name.append(star)}let meta=button.querySelector('.mg-vmeta4614');if(!meta){meta=document.createElement('small');meta.className='mg-vmeta4614';name.after(meta)}meta.textContent=[auto.anno,auto.alimentazione].filter(Boolean).join(' · ');meta.hidden=!meta.textContent;paintVehicleIdentity45(button.querySelector('.mg-vicon'),get('auto',{}));button.setAttribute('aria-label','Veicolo attivo: '+nameOf(garageActive)+'. Cambia veicolo')}bar.querySelector('.mg-vehicle-trigger').hidden=!configured;compact.hidden=!configured;welcome.hidden=configured;document.querySelector('#home .hero').hidden=!configured;bar.querySelector('#mgEdit span').textContent=configured?'Modifica':count?'Scegli veicolo':'Configura';$('menu').hidden=!configured;const fav=garageRead('favorite','')===garageActive;bar.querySelector('#mgFavorite').setAttribute('aria-pressed',String(fav));bar.querySelector('#mgFavorite span').textContent=fav?'Preferito':'Imposta preferito';bar.querySelector('#mgFavorite').disabled=false;bar.querySelector('#mgAdd').hidden=!configured;bar.querySelector('#mgFavorite').hidden=!configured;updateGreeting1731();renderPlate()}
+bar.querySelector('.mg-vehicle-trigger').onclick=()=>vehiclePicker();bar.querySelector('#mgAdd').onclick=()=>setup(true);bar.querySelector('#mgEdit').onclick=()=>{const cars=garageConfiguredVehicles();if(cars.length&&!cars.some(v=>v.id===garageActive))vehiclePicker();else setup()};bar.querySelector('#mgFavorite').onclick=()=>{const selected=garageRead('favorite','')===garageActive;try{garageWrite('favorite',selected?'':garageActive)}catch{notify('Preferenza non salvata. Verifica lo spazio disponibile.');return}draw();notify(selected?'Veicolo rimosso dai preferiti':'Veicolo preferito salvato')};
 function plateSvg(p){const w=p.style==='USA'||p.style==='Due righe'?300:520,h=w===300?160:110,eu=['Italia','Europa'].includes(p.style),bg=p.style==='Regno Unito'?'#f5ce35':'#fafafa';return '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Targa digitale" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="'+(w-4)+'" height="'+(h-4)+'" rx="8" fill="'+bg+'" stroke="#888" stroke-width="3"/>'+(eu?'<rect x="4" y="4" width="45" height="'+(h-8)+'" rx="3" fill="#1748a0"/><text x="26" y="30" fill="#ffdf46" text-anchor="middle" font-size="18">✦</text><text x="26" y="85" fill="white" text-anchor="middle" font-size="22">'+esc(p.country||'I')+'</text>':'')+(p.style==='Italia'?'<rect x="471" y="4" width="45" height="102" rx="3" fill="#1748a0"/><text x="494" y="30" fill="#ffdf46" text-anchor="middle" font-size="15">'+esc(p.year||'')+'</text><text x="494" y="85" fill="white" text-anchor="middle" font-size="15">'+esc(p.province||'')+'</text>':'')+(p.style==='USA'?'<text x="150" y="32" text-anchor="middle" fill="#24416c" font-size="21">'+esc(p.country||'USA')+'</text>':'')+'<text x="'+(w/2+(p.style==='Europa'?20:0))+'" y="'+(w===300?100:74)+'" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="'+Math.min(w===300?42:56,(w-(eu?100:25))/(Math.max(p.number.length,1)*.65))+'" fill="#111">'+esc(p.number)+'</text></svg>'}
-function renderPlate(){let b=document.getElementById('mgPlate');if(!b){b=document.createElement('div');b.id='mgPlate';const old=document.getElementById('plateBox');if(!old)return;old.after(b)}const raw=get('auto',{})?.digitalPlate;const p=raw&&typeof raw.number==='string'&&raw.number.trim()?raw:null;const old=$('plateBox');if(old)old.hidden=!!p?.number;if(p?.number){b.innerHTML=plateSvg(p)+'<small>Rappresentazione digitale</small>'}else b.innerHTML='';const button=document.createElement('button');button.className='secondary';button.textContent=p?.number?'Modifica targa digitale':'Crea targa digitale';button.onclick=plateEditor;b.append(button)}
+function renderPlate(){
+ const old=$('plateBox');if(!old)return;
+ let b=$('mgPlate');if(!b){b=document.createElement('div');b.id='mgPlate';old.after(b)}
+ const raw=get('auto',{})?.digitalPlate,p=raw&&typeof raw.number==='string'&&raw.number.trim()?raw:null,photo=get('plate',null);
+ old.hidden=true; // The legacy file input remains available, but its duplicate controls are not displayed.
+ b.innerHTML=p?plateSvg(p)+'<small>Rappresentazione digitale</small>':'';b.classList.toggle('has-plate4521',!!(p||photo));
+ if(!p&&photo){const img=document.createElement('img');img.src=photo;img.alt='Foto della targa';img.className='mgPlatePhoto438';b.append(img)}
+ const button=document.createElement('button');button.type='button';button.className='secondary plate-edit4521';button.setAttribute('aria-label',p||photo?'Gestisci targa':'Aggiungi targa');
+ if(p||photo)button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12 4 4L8 20H4zM14 6l4 4"/></svg>';else button.textContent='Aggiungi targa';
+ button.onclick=()=>managePlate438();b.append(button);
+}
+function managePlate438(){
+ const a=get('auto',{}),digital=!!a.digitalPlate?.number,photo=!!get('plate',null),d=document.createElement('dialog');d.className='plateManage438';
+ d.innerHTML='<h2>Gestisci targa</h2><p class="muted">Scegli come rappresentare la targa del tuo veicolo.</p><div class="photo-options"><button type="button" class="primary" data-digital>'+ (digital?'Modifica targa digitale':'Crea targa digitale')+'</button><button type="button" class="secondary" data-photo>'+(photo?'Cambia foto della targa':'Aggiungi foto della targa')+'</button>'+(digital?'<button type="button" class="secondary" data-remove-digital>Rimuovi targa digitale</button>':'')+(photo?'<button type="button" class="secondary danger" data-remove-photo>Rimuovi foto</button>':'')+'<button type="button" class="secondary" data-close>Chiudi</button></div>';
+ document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});
+ d.querySelector('[data-digital]').onclick=()=>{d.close();plateEditor(false)};
+ d.querySelector('[data-photo]').onclick=()=>{d.close();$('plate').click()};
+ const removeDigital=d.querySelector('[data-remove-digital]');if(removeDigital)removeDigital.onclick=()=>{if(confirm('Rimuovere la rappresentazione digitale? La foto eventualmente salvata resterà disponibile.')){const next={...get('auto',{})};delete next.digitalPlate;if(set('auto',next)){d.close();renderPlate();notify('Targa digitale rimossa')}}};
+ const removePhoto=d.querySelector('[data-remove-photo]');if(removePhoto)removePhoto.onclick=()=>{if(confirm('Rimuovere la foto della targa?')&&set('plate',null)){d.close();showPhoto('plate');renderPlate();notify('Foto rimossa')}};
+ d.querySelector('[data-close]').onclick=()=>d.close();d.showModal();
+}
 function plateEditor(first=false){const a=get('auto',{}),p=a.digitalPlate||{};const editor=dialog(first?'Configurazione iniziale · 2 di 2':'Targa digitale','<label>Formato<select name="style">'+select(['Italia','Europa','USA','Regno Unito','Due righe','Personalizzata'],p.style||'Italia')+'</select></label><label>Numero<input name="number" maxlength="14" required value="'+esc(p.number||'')+'"></label><label>Paese / Stato<input name="country" maxlength="20" value="'+esc(p.country||'I')+'"></label><label>Anno (facoltativo)<input name="year" maxlength="2" value="'+esc(p.year||'')+'"></label><label>Provincia (facoltativa)<input name="province" maxlength="3" value="'+esc(p.province||'')+'"></label><div id="mgPreview"></div>',v=>{v.number=v.number.trim().toUpperCase();if(!v.number||!set('auto',{...a,digitalPlate:v}))throw Error('Targa non salvata');renderPlate()});if(first)editor.querySelector('[data-close]').textContent='Salta per ora';const f=editor.querySelector('form');if(f){const preview=()=>{const v=Object.fromEntries(new FormData(f));v.number=v.number.toUpperCase();f.querySelector('#mgPreview').innerHTML=plateSvg(v)};f.addEventListener('input',preview);preview()}}
+const greetingBase4526=updateGreeting1731;
+updateGreeting1731=function(){
+ const g=$('greeting1731');if(!g)return;
+ const p=normalizeProfile4526(garageRead('profile',{})),text=profileGreeting4526(p);
+ // Reset only when changing avatar mode; let the original time icon keep its behavior.
+ if(g.dataset.profileAvatar4526!==String(p.homeAvatar))g.dataset.label='';
+ greetingBase4526();g.dataset.profileAvatar4526=String(p.homeAvatar);
+ let icon=g.querySelector('.greeting-icon1733');const label=g.querySelector('span:last-child');
+ if(label)label.textContent=text;
+ if(p.homeAvatar&&icon){
+  icon.classList.add('mg-profile-avatar','home-profile-avatar4526');paintProfileIdentity45(icon,p);
+ }
+};
 const originalRefresh=refresh;refresh=function(){originalRefresh();draw();const electric=get('auto',{})?.alimentazione==='Elettrico';if(electric)document.querySelector('#dashboard .range1712')?.setAttribute('hidden','')};
-const originalOpen=openSection;openSection=function(i,h=false){const entering=currentSection!==i;originalOpen(i,h);if(i===20&&entering)animateScreen(garageView172,'screen-in');const c=$('content');if(i===11){const rows=garageVehicles.map(v=>{const rs=garageVehicleRead(v.id,'records',[]),cost=rs.filter(r=>r.section===2||r.section===3&&r.tipo==='fuel'||r.section===4&&status(r)==='done');const odo=driveRows(rs);const km=odo.length>1?Number(odo.at(-1).km)-Number(odo[0].km):0;return '<p>'+esc(nameOf(v.id))+' · '+euro14(sum14(cost))+' · '+(km>0?euro14(sum14(cost)/km)+'/km indicativi':'km insufficienti')+'</p>'});c.append(card178('Confronto veicoli',rows.join('')+'<small>Totali registrati; costo/km indicativo sul periodo delle letture.</small>'));const a=get('auto',{}),b=card178('Svalutazione stimata','<label>Prezzo acquisto (€)<input type="number" min="0" step="0.01" value="'+esc(a.purchase||'')+'"></label><label>Valore attuale stimato (€)<input type="number" min="0" step="0.01" value="'+esc(a.currentValue||'')+'"></label><button class="secondary">Salva stima</button><p></p>');const [x,y]=b.querySelectorAll('input');const calc=()=>b.querySelector('p').textContent=x.value!==''&&y.value!==''?'Variazione di valore: '+euro14(+y.value-+x.value):'Inserisci entrambi i valori';b.querySelector('button').onclick=()=>{if(x.validity.valid&&y.validity.valid&&x.value!==''&&y.value!==''){set('auto',{...get('auto',{}),purchase:+x.value,currentValue:+y.value});calc()}};calc();c.append(b)}if(i===3&&get('auto',{})?.alimentazione==='Elettrico'){c.querySelectorAll('label').forEach(l=>{if(l.firstChild?.nodeType===3&&l.firstChild.textContent.trim()==='Litri')l.firstChild.textContent='Energia (kWh)'});c.querySelectorAll('option').forEach(o=>{if(o.value==='fuel')o.textContent='Ricarica'});c.querySelectorAll('.metric b,.recordcard p,.metric small').forEach(n=>{n.textContent=n.textContent.replace(/L\/100 km/g,'kWh/100 km').replace(/ L(?= ·|$)/g,' kWh').replace(/carburante/gi,'energia').replace(/rifornimenti/gi,'ricariche')})}};
+function decorateSettings4519(){const shell=$('content').querySelector('.settings-shell');if(!shell||shell.dataset.layout34)return;const intro=shell.querySelector('.settings-intro');const profile=document.createElement('section');profile.className='setting-group mg-profile21';
+ profile.innerHTML='<h2>Profilo</h2><button type="button" class="mg-profile-row profile-entry4526" aria-label="Apri il tuo profilo"><span class="mg-profile-avatar" aria-hidden="true"></span><span class="mg-profile-copy"><b></b><small></small></span><span class="settings-arrow34" aria-hidden="true">›</span></button>';
+ const paint=()=>paintProfileEntry4526(profile);paint();shell.prepend(profile);const garageGroup=[...shell.children].find(g=>g.querySelector('h2')?.textContent==='Ordine del garage'||g.querySelector('h2')?.textContent==='Garage'||g.querySelector('h2')?.textContent==='Il mio garage');const dataGroup=[...shell.children].find(g=>g.querySelector('h2')?.textContent==='Dati e sicurezza');const add=document.createElement('button');add.type='button';add.className='setting-row setting-action';add.innerHTML='<span>Aggiungi veicolo<small>Configura un nuovo veicolo</small></span><span>›</span>';add.onclick=()=>setup(garageConfiguredVehicles().length>0);if(garageGroup)garageGroup.append(add);else profile.after(add);const backup=document.createElement('button');backup.type='button';backup.className='setting-row setting-action';backup.innerHTML='<span>Backup garage completo<small>Esporta tutti i veicoli e i relativi dati</small></span><span>›</span>';backup.onclick=chooseBackup12;const dataOnly=document.createElement('button');dataOnly.type='button';dataOnly.className='setting-row setting-action';dataOnly.innerHTML='<span>Backup soli dati del veicolo<small>Esclude i file allegati; utile per archivi grandi</small></span><span>›</span>';dataOnly.onclick=()=>{try{saveDataOnly451()}catch(e){alert(e.message)}};if(dataGroup)dataGroup.append(backup,dataOnly);else shell.append(backup,dataOnly);if(intro)intro.remove();settingsLayout34(shell);
+ window.mountAccount15(shell.querySelector('.profile-page4526'));
+ privacyCenter(dataGroup);shell.querySelector('#privacyBackup11')?.remove();
+ window.renderPush14();window.renderTestingFeedback?.();return shell;}
+let openingSettings4519=false;
+const originalOpen=openSection;openSection=function(i,h=false){const entering=currentSection!==i;openingSettings4519=i===6;try{originalOpen(i,h)}finally{openingSettings4519=false}const c=$('content');if(i===6)decorateSettings4519();if(i===11){const rows=garageVehicles.map(v=>{const {total,costKm}=vehicleComparison4531(garageVehicleRead(v.id,'records',[]));return '<p>'+esc(nameOf(v.id))+' · '+euro14(total)+' · '+(costKm!==null?euro14(costKm)+'/km indicativi':'km insufficienti')+'</p>'});c.append(card178('Confronto veicoli',rows.join('')+'<small>Totali registrati; costo/km indicativo sul periodo delle letture.</small>'));const a=get('auto',{}),b=card178('Svalutazione stimata','<label>Prezzo acquisto (€)<input type="number" min="0" step="0.01" value="'+esc(a.purchase??'')+'"></label><label>Valore attuale stimato (€)<input type="number" min="0" step="0.01" value="'+esc(a.currentValue??'')+'"></label><button class="secondary">Salva stima</button><p></p>');const [x,y]=b.querySelectorAll('input');const calc=()=>b.querySelector('p').textContent=x.value!==''&&y.value!==''?'Variazione di valore: '+euro14(+y.value-+x.value):'Inserisci entrambi i valori';b.querySelector('button').onclick=()=>{if(x.validity.valid&&y.validity.valid&&x.value!==''&&y.value!==''){if(set('auto',{...get('auto',{}),purchase:+x.value,currentValue:+y.value})){calc();notify('Stima salvata')}}};calc();c.append(b)}if(i===3&&get('auto',{})?.alimentazione==='Elettrico'){c.querySelectorAll('label').forEach(l=>{if(l.firstChild?.nodeType===3&&l.firstChild.textContent.trim()==='Litri')l.firstChild.textContent='Energia (kWh)'});c.querySelectorAll('option').forEach(o=>{if(o.value==='fuel')o.textContent='Ricarica'});c.querySelectorAll('.metric b,.recordcard p,.metric small').forEach(n=>{n.textContent=n.textContent.replace(/L\/100 km/g,'kWh/100 km').replace(/ L(?= ·|$)/g,' kWh').replace(/carburante/gi,'energia').replace(/rifornimenti/gi,'ricariche')})}};
+const garageOpen451=openSection;openSection=function(i,h=false){if(!Number.isInteger(i)||(i!==20&&!Array.isArray(sections[i])))return;const entering=currentSection!==i;if(entering&&!h&&!returningMenu4531)rememberOrigin4531(i,currentSection,menuOrigins4531);const result=garageOpen451(i,h);
+ if(entering&&!h&&[14,15].includes(i)&&history.state?.mygarage===i){
+  history.replaceState({...history.state,origin4532:backTarget4531(i,menuOrigins4531)},'');
+ }
+ applyScreen451(currentSection);if([14,15].includes(currentSection))$('back').textContent=menuBackLabel4531(currentSection);if(entering){const main=document.querySelector('main');main.scrollTop=0;window.scrollTo(0,0)}if(currentSection===i)animateScreen(i===20?garageView172:entering?$('detail'):$('content'),entering?'screen-in':'content-in');return result};
+const garageHome451=showHome;showHome=function(){const result=garageHome451();applyScreen451(null);animateScreen($('home'),'screen-back');return result};
 async function readDocs(id){return new Promise((resolve,reject)=>{const req=indexedDB.open(GARAGE_DOC_PREFIX+id,1);req.onupgradeneeded=()=>req.result.createObjectStore('docs',{keyPath:'id'});req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result,tx=db.transaction('docs','readonly'),q=tx.objectStore('docs').getAll();q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);tx.oncomplete=()=>db.close()}})}
-async function exportAll(password=null){try{const vehicles=[];for(const v of garageVehicles){const data=Object.fromEntries(keys.map(k=>[k,garageVehicleRead(v.id,k,k==='records'?[]:null)]));const docs=await Promise.all((await readDocs(v.id)).map(encodeDoc16));vehicles.push({data,docs})}const payload=JSON.stringify({format:'myGarage-fleet',version:1,vehicles});if(new Blob([payload]).size>backupMax16)throw Error('Backup troppo grande');const output=password?await MG_BACKUP_CRYPTO.encrypt(payload,password):payload;download14(output,'myGarage-garage-'+localDate()+(password?'.encrypted.json':'.json'),'application/json');set('lastBackup',localDate());notify('Backup garage preparato')}catch(e){alert(e.message||'Backup non riuscito')}}
-async function writeDocs(id,docs){return new Promise((resolve,reject)=>{const req=indexedDB.open(GARAGE_DOC_PREFIX+id,1);req.onupgradeneeded=()=>req.result.createObjectStore('docs',{keyPath:'id'});req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result,tx=db.transaction('docs','readwrite');for(const d of docs)tx.objectStore('docs').put(d);tx.oncomplete=()=>{db.close();resolve()};tx.onabort=tx.onerror=()=>{db.close();reject(tx.error)}}})}
-$('backupFile').onchange=async()=>{const file=$('backupFile').files[0];$('backupFile').value='';if(!file)return;const created=[];try{if(file.size>MG_BACKUP_CRYPTO.maxFile)throw Error('Backup troppo grande');let b=JSON.parse(await file.text());if(b?.format===MG_BACKUP_CRYPTO.FORMAT){MG_BACKUP_CRYPTO.validate(b);const password=await passwordDialog12(false);if(password===null)return;b=JSON.parse(await MG_BACKUP_CRYPTO.decrypt(b,password))}else if(file.size>backupMax16)throw Error('Backup troppo grande');const incoming=b.format==='myGarage-fleet'&&b.version===1?b.vehicles:[b];if(!Array.isArray(incoming)||!incoming.length||incoming.length>50)throw Error('Backup non valido');const parsed=[];for(const v of incoming){const x=b.format==='myGarage-fleet'?{...v,format:'myGarage-backup',version:2}:v;parsed.push({data:validateCopy16(x),docs:x.version===2?await decodeDocs16(x.docs):[]})}if(!confirm('Importare '+parsed.length+' veicolo/i come nuovi, senza sovrascrivere quelli presenti?'))return;for(const v of parsed){const id=garageId();created.push(id);for(const k of keys)localStorage.setItem(garageKey(k,id),JSON.stringify(v.data[k]??(k==='records'?[]:null)));await writeDocs(id,v.docs)}garageWrite('vehicles',[...garageVehicles,...created.map(id=>({id}))]);garageVehicles=[...garageVehicles,...created.map(id=>({id}))];switchTo(created[0])}catch(e){for(const id of created){for(const k of keys)localStorage.removeItem(garageKey(k,id));indexedDB.deleteDatabase(GARAGE_DOC_PREFIX+id)}alert('Importazione non riuscita: '+(e.message||''))}};
-
-
 function passwordDialog12(create){return new Promise(resolve=>{const d=document.createElement('dialog');d.innerHTML='<form method="dialog"><h2>'+(create?'Proteggi il backup':'Sblocca il backup')+'</h2><p class="muted">'+(create?'Almeno 12 caratteri. Non è possibile recuperare una password dimenticata.':'Inserisci la password del file.')+'</p><label>Password<input type="password" id="backupPassword12" required maxlength="1024" autocomplete="'+(create?'new-password':'off')+'"></label>'+(create?'<label>Conferma password<input type="password" id="backupConfirm12" required maxlength="1024" autocomplete="new-password"></label>':'')+'<p role="status" id="backupError12"></p><div class="actions"><button type="button" class="secondary">Annulla</button><button type="submit" class="primary">Continua</button></div></form>';document.body.append(d);let result=null;d.querySelector('button[type=button]').onclick=()=>d.close();d.querySelector('form').onsubmit=e=>{e.preventDefault();const p=d.querySelector('#backupPassword12').value;if(create&&(Array.from(p).length<12||p!==d.querySelector('#backupConfirm12').value)){d.querySelector('#backupError12').textContent='Usa almeno 12 caratteri e conferma la stessa password.';return}result=p;d.close()};d.addEventListener('close',()=>{d.remove();resolve(result)},{once:true});d.showModal()})}
 let backupBusy12=false;
 async function chooseBackup12(){if(backupBusy12)return;backupBusy12=true;try{const d=document.createElement('dialog');d.innerHTML='<h2>Backup garage</h2><p class="muted">Scegli come salvare tutti i veicoli e i documenti.</p><div class="actions"><button class="primary" data-mode="protected">Protetto con password</button><button class="secondary" data-mode="plain">Standard (in chiaro)</button><button class="secondary" data-mode="cancel">Annulla</button></div>';document.body.append(d);const mode=await new Promise(resolve=>{d.querySelectorAll('button').forEach(b=>b.onclick=()=>d.close(b.dataset.mode));d.addEventListener('close',()=>{const v=d.returnValue;d.remove();resolve(v)},{once:true});d.showModal()});if(mode==='protected'){if(!MG_BACKUP_CRYPTO.available())throw Error('Cifratura non disponibile');const p=await passwordDialog12(true);if(p!==null)await exportAll(p)}else if(mode==='plain'&&confirm('Il file sarà leggibile senza password. Continuare?'))await exportAll()}catch(e){alert(e.message)}finally{backupBusy12=false}}
@@ -68,30 +195,203 @@ async function privacyErase(){
  privacyBusy=true;
  try{
   if(typeof window.mygarageDisablePushForPrivacy!=='function')throw Error('Servizio push non pronto. Riapri l’app.');
-  await window.mygarageDisablePushForPrivacy();
+
   const ids=await privacyDbIds();
   if(db16){try{(await db16).close()}catch{}db16=undefined}
   for(const id of ids)await privacyDeleteDb(id);
   for(const k of privacyLocalKeys())localStorage.removeItem(k);
-  alert('Dati Dev locali e iscrizione push rimossi. I file esportati e i dati eventualmente condivisi con servizi esterni non vengono cancellati da questa operazione.');
+  alert('Dati locali di questo account rimossi. Eventuali vecchie iscrizioni push restano invariate. I file esportati e i dati eventualmente condivisi con servizi esterni non vengono cancellati da questa operazione.');
   location.reload();
  }catch(e){alert('Cancellazione non completata: '+(e.message||'errore')+'. Alcune operazioni potrebbero essere già state eseguite. Riprova.')}finally{privacyBusy=false}
 }
-function privacyCenter(){
+function privacyCenter(host){if(!host)return;
  const shell=$('content').querySelector('.settings-shell')||$('content');
  if(shell.querySelector('#privacyCenter11'))return;
  const box=document.createElement('section');box.id='privacyCenter11';box.className='setting-group';
  box.innerHTML='<h2>Privacy e dati personali</h2><p class="muted">I dati del garage restano sul dispositivo. Alcune funzioni facoltative comunicano con servizi esterni.</p><div class="actions"><a class="secondary" href="privacy.html" target="_blank" rel="noopener noreferrer">Informativa privacy (bozza)</a><button type="button" class="secondary" id="privacyPermissions11">Stato autorizzazioni</button><button type="button" class="secondary" id="privacyMaps11">Revoca mappe per tutti i veicoli</button><button type="button" class="secondary" id="privacyPush11">Disattiva notifiche push</button><button type="button" class="secondary" id="privacyExport11">Esporta dati personali</button><button type="button" class="secondary" id="privacyBackup11">Backup ripristinabile del garage</button><button type="button" class="secondary danger" id="privacyErase11">Elimina i dati locali di questo account</button></div><p class="muted" id="privacyStatus11" role="status"></p><p class="muted">Le autorizzazioni del sistema operativo si revocano dalle impostazioni di iOS, Android o del browser. L’esportazione dei dati personali è in chiaro; per il backup puoi scegliere la protezione con password.</p>';
- shell.append(box);const status=box.querySelector('#privacyStatus11');
+ host.append(box);const status=box.querySelector('#privacyStatus11');
  box.querySelector('#privacyPermissions11').onclick=async()=>{let geo='Controlla nelle impostazioni del dispositivo';try{geo=(await navigator.permissions.query({name:'geolocation'})).state}catch{}const labels={granted:'consentita',denied:'negata',prompt:'da richiedere',default:'da richiedere'};status.textContent='Geolocalizzazione: '+(labels[geo]||geo)+' · Notifiche: '+('Notification'in window?(labels[Notification.permission]||Notification.permission):'non disponibili')};
  box.querySelector('#privacyMaps11').onclick=()=>{try{for(const k of privacyLocalKeys())if(k.endsWith(':parkingMapConsent168'))localStorage.setItem(k,'false');for(const v of garageVehicles)localStorage.setItem(garageKey('parkingMapConsent168',v.id),'false');status.textContent='Mappe interattive disattivate per tutti i veicoli. La posizione salvata resta sul dispositivo.'}catch(e){status.textContent='Revoca non completata.'}};
- box.querySelector('#privacyPush11').onclick=async()=>{try{await window.mygarageDisablePushForPrivacy();status.textContent='Le notifiche sono sospese in questa revisione. Eventuali vecchie sottoscrizioni non sono state revocate.';window.renderPush14?.()}catch(e){status.textContent='Disattivazione non confermata: '+e.message}};
+ box.querySelector('#privacyPush11').replaceWith(document.createTextNode('Push sospese in Dev. Eventuali vecchie iscrizioni non sono gestibili da qui.'));
  box.querySelector('#privacyExport11').onclick=privacyExport;
  box.querySelector('#privacyBackup11').onclick=chooseBackup12;
  box.querySelector('#privacyErase11').onclick=privacyErase;
 }
-const openPrivacy11=openSection;openSection=function(i,h=false){openPrivacy11(i,h);if(i===6)privacyCenter()};
-const settingsPrivacy11=renderSettings;renderSettings=function(){settingsPrivacy11();privacyCenter()};
+async function exportAll(password=null){try{
+ // Keep fleet exports within the same limits enforced by the importer.
+ if(garageVehicles.length>50)throw Error('Il backup completo supporta fino a 50 veicoli. Esporta i veicoli singolarmente.');
+ const vehicles=[];let estimate=0;for(const v of garageVehicles){const data=Object.fromEntries(keys.map(k=>[k,garageVehicleRead(v.id,k,k==='records'?[]:null)]));const rows=await readDocs(v.id);
+ if(rows.length>1000)throw Error('Più di 1.000 allegati per veicolo. Esporta i dati e i volumi dei documenti separatamente per ogni veicolo.');
+ estimate+=rows.reduce((n,r)=>n+4*Math.ceil(r.blob.size/3)+1024,0)+new Blob([JSON.stringify(data)]).size;if(estimate>80*1024*1024)throw Error('Garage grande: salva i dati e i volumi documenti separatamente per ogni veicolo.');const docs=[];for(const r of rows)docs.push(await encodeDoc16(r));vehicles.push({data,docs})}const payload=JSON.stringify({format:'myGarage-fleet',version:1,vehicles,profile:garageRead('profile',{})});if(new Blob([payload]).size>backupMax16)throw Error('Backup troppo grande');download14(password?await MG_BACKUP_CRYPTO.encrypt(payload,password):payload,'myGarage-garage-'+localDate()+'.json','application/json');set('lastBackup',localDate());notify('Backup garage preparato')}catch(e){alert(e.message||'Backup non riuscito')}}
+async function writeDocs(id,docs){return new Promise((resolve,reject)=>{const req=indexedDB.open(GARAGE_DOC_PREFIX+id,1);req.onupgradeneeded=()=>req.result.createObjectStore('docs',{keyPath:'id'});req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result,tx=db.transaction('docs','readwrite');for(const d of docs)tx.objectStore('docs').put(d);tx.oncomplete=()=>{db.close();resolve()};tx.onabort=tx.onerror=()=>{db.close();reject(tx.error)}}})}
+$('backupFile').onchange=async()=>{
+ const file=$('backupFile').files[0];$('backupFile').value='';if(!file)return;
+ const created=[];let b;
+ try{
+  if(file.size>backupMax16)throw Error('Backup troppo grande');
+  b=JSON.parse(await file.text());if(b.format===MG_BACKUP_CRYPTO.FORMAT){MG_BACKUP_CRYPTO.validate(b);const pw=await passwordDialog12(false);if(pw===null)return;b=JSON.parse(await MG_BACKUP_CRYPTO.decrypt(b,pw))}
+  const incoming=b.format==='myGarage-fleet'&&b.version===1?b.vehicles:[b];
+  if(!Array.isArray(incoming)||!incoming.length||incoming.length>50)throw Error('Backup non valido');
+  const parsed=[];
+  for(const v of incoming){const x=b.format==='myGarage-fleet'?{...v,format:'myGarage-backup',version:2}:v;parsed.push({data:validateCopy16(x),docs:x.version===2?await decodeDocs16(x.docs):[]})}
+  if(!confirm('Importare '+parsed.length+' veicolo/i come nuovi, senza sovrascrivere quelli presenti?'))return;
+  for(const v of parsed){const id=garageId();created.push(id);for(const k of keys)localStorage.setItem(garageKey(k,id),JSON.stringify(v.data[k]??(k==='records'?[]:null)));await writeDocs(id,v.docs)}
+  registerVehicles4518(created);
+ }catch(e){
+  for(const id of created){for(const k of keys)localStorage.removeItem(garageKey(k,id));indexedDB.deleteDatabase(GARAGE_DOC_PREFIX+id)}
+  alert('Importazione non riuscita: '+(e.message||''));return;
+ }
+ // Optional profile and vehicle selection must never roll back a committed import.
+ if(b.format==='myGarage-fleet'&&b.profile&&typeof b.profile.name==='string'&&b.profile.name.length<=60&&confirm('Recuperare il profilo e le relative personalizzazioni dal backup?')){
+  try{garageWrite('profile',{...garageRead('profile',{}),...normalizeProfile4526(b.profile)})}catch{alert('Veicoli importati. Non è stato possibile recuperare il profilo.')}
+ }
+ const first=garageConfiguredVehicles().find(v=>created.includes(v.id));
+ if(first&&switchTo(first.id))return;
+ draw();refresh();window.mygarageScheduleChanged?.();notify('Backup importato. I dati non configurati restano conservati.');
+};
+function polishSettings36(group,name,back,top){
+ const descriptions={'Aspetto e temi':'Personalizza l’aspetto dell’app e i temi automatici.','Personalizza Home':'Scegli cosa visualizzare e in quale ordine.','Il mio garage':'Gestisci i veicoli e le sezioni del garage.','Interazioni':'Personalizza il feedback dei comandi.','Dati e sicurezza':'Gestisci copie di sicurezza e memoria locale.','Informazioni':'Versione installata e aggiornamenti.','Notifiche':'Organizza i promemoria e il servizio push.'};
+ group.dataset.settingsPage36=name;back.remove();top.remove();
+ const content=document.createElement('div');content.className='settings-page-body36';for(const el of [...group.children])content.append(el);group.append(content);
+ const block=(title,nodes)=>{nodes=nodes.filter(n=>n&&n.parentNode===content);if(!nodes.length)return;const box=document.createElement('section');box.className='settings-block36';const titleEl=document.createElement('h3');titleEl.textContent=title;box.append(titleEl);nodes[0].before(box);nodes.forEach(n=>box.append(n));return box};
+ const children=()=>[...content.children];const findText=t=>children().find(n=>n.textContent.trim()===t);
+ const split=()=>{let bucket=[],title='Preferenze';for(const n of children()){if(n.matches('h3.settings-sub1725')){block(title,bucket);bucket=[];title=n.textContent;n.remove()}else bucket.push(n)}block(title,bucket)};
+ if(name==='Aspetto e temi'){split()}
+ else if(name==='Personalizza Home'){
+ const order=content.querySelector('#order1724'),reset=children().find(n=>n.textContent.trim()==='Ripristina ordine Home');const head=findText('Ordine delle schede');if(head)head.remove();
+ block('Schede visibili',children().filter(n=>n!==order&&n!==reset));block('Ordine delle schede',[order,reset]);
+ }else if(name==='Il mio garage'){
+ const add=children().find(n=>n.textContent.includes('Aggiungi veicolo'));if(add)block('Veicoli',[add]);block('Organizzazione',children().filter(n=>!n.classList.contains('settings-block36')));
+ }else if(name==='Dati e sicurezza'){
+ const head=findText('Archiviazione locale');const nodes=children();const index=nodes.indexOf(head);const backup=nodes.filter(n=>n.textContent.includes('Backup garage completo'));if(head)head.remove();
+ block('Backup e ripristino',[...nodes.slice(0,index<0?nodes.length:index).filter(n=>!backup.includes(n)),...backup]);block('Archiviazione e integrità',children().filter(n=>!n.classList.contains('settings-block36')));
+ }else if(name==='Notifiche'){const duplicate=children().find(n=>n.classList.contains('setting-row')&&n.textContent.includes('Promemoria e calendario'));if(duplicate)duplicate.remove();}
+ else if(name==='Informazioni'){
+ const brand=document.createElement('div');brand.className='settings-brand36';brand.innerHTML='<img src="icon.svg" alt=""><div><b>myGarage</b><small>Versione '+esc(BUILD)+'</small></div>';brand.querySelector('img').src=settingsAppIcon4519(document.documentElement.dataset);content.prepend(brand);block('Applicazione',children().filter(n=>n!==brand));
+ }else block('Feedback',children());
+ content.querySelectorAll('input[type=checkbox]').forEach(n=>n.classList.add('switch'));
+}
+function settingsAppIcon4519(data){
+ return brandAssets4523(data).icon;
+}
+function settingsHeading4519(title,description,icon){
+ $('sectionTitle').textContent=title;$('sectionSubtitle').textContent=description;
+ const box=$('sectionIcon');box.setAttribute('aria-hidden','true');
+ if(icon)box.replaceChildren(icon.cloneNode(true));
+}
+function paintProfileEntry4526(root){
+ const p=normalizeProfile4526(garageRead('profile',{}));
+ root.querySelector('.mg-profile-copy b').textContent=profileFullName4526(p);
+ root.querySelector('.mg-profile-copy small').textContent=p.nickname&&p.nickname!==profileFullName4526(p)?p.nickname+' · Profilo locale':'Profilo locale';
+ paintProfileIdentity45(root.querySelector('.mg-profile-avatar'),p);
+}
+async function resizeProfilePhoto4526(file){
+ if(!file||!/^image\/(jpeg|png|webp|heic|heif|avif)$/i.test(file.type)||file.size>12*1024*1024)throw Error('Scegli una foto supportata fino a 12 MB.');
+ const url=URL.createObjectURL(file);
+ try{
+  const img=await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(Error('Immagine non leggibile. Prova con JPEG o PNG.'));i.src=url});
+  if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>50000000)throw Error('Immagine troppo grande.');
+  const size=Math.min(img.naturalWidth,img.naturalHeight),canvas=document.createElement('canvas');canvas.width=canvas.height=256;
+  const ctx=canvas.getContext('2d');if(!ctx)throw Error('Impossibile elaborare la foto.');
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,256,256);ctx.drawImage(img,(img.naturalWidth-size)/2,(img.naturalHeight-size)/2,size,size,0,0,256,256);
+  const photo=profilePhoto4526(canvas.toDataURL('image/jpeg',.8));if(!photo)throw Error('Impossibile comprimere la foto.');
+  return photo;
+ }finally{URL.revokeObjectURL(url)}
+}
+function buildProfilePage4526(shell,root,openers,rootIcon){
+ const page=document.createElement('section');page.className='setting-group settings-page35 profile-page4526';page.hidden=true;
+ const userIcon=document.createElement('span');userIcon.innerHTML=iconSvg45('person');const navIcon=userIcon.querySelector('svg');
+ page.innerHTML='<div class="settings-page-body36"><form class="profile-form4526"><section class="settings-block36 profile-hero4526"><span class="mg-profile-avatar profile-preview4526" aria-hidden="true"></span><div class="profile-preview-copy4526"><b></b><small>Profilo locale · myGarage</small></div><div class="profile-photo-actions4526"><button type="button" class="secondary" data-photo-select>Carica foto</button><button type="button" class="secondary" data-photo-remove hidden>Rimuovi foto</button></div><input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif" data-profile-file hidden><p class="muted profile-photo-note4526">La foto viene ritagliata al centro e salvata solo sul dispositivo.</p></section>'+
+ '<section class="settings-block36"><h3>Dati personali</h3><div class="profile-name-grid4526"><label>Nome<input name="name" maxlength="60" autocomplete="given-name" placeholder="Nome"></label><label>Cognome<input name="surname" maxlength="60" autocomplete="family-name" placeholder="Cognome"></label></div><label>Soprannome (facoltativo)<input name="nickname" maxlength="40" autocomplete="nickname" placeholder="Come vuoi essere chiamato"></label></section>'+
+ '<section class="settings-block36"><h3>Avatar</h3><p class="muted" data-avatar-note>Seleziona un’icona e un colore.</p><div class="profile-icons4526" role="group" aria-label="Icona profilo"></div><div class="profile-colors4526" role="group" aria-label="Colore profilo"></div></section>'+
+ '<section class="settings-block36"><h3>Personalizza il saluto</h3><label>Nome mostrato nella Home<select name="greeting"><option value="name">Nome</option><option value="nickname">Soprannome</option><option value="full">Nome e cognome</option><option value="none">Solo saluto</option></select></label><label class="setting-row"><span>Mostra avatar nella Home</span><input type="checkbox" class="switch" name="homeAvatar"></label><p class="muted">Il saluto segue la visibilità scelta in Personalizza Home.</p><div class="profile-greet-preview4526"><span class="mg-profile-avatar" aria-hidden="true"></span><b></b></div></section>'+
+ '<button type="submit" class="primary profile-save4526">Salva profilo</button><p class="muted" role="status" data-profile-status></p></form>'+
+ '<section class="settings-block36 profile-garage4526"><h3>Il tuo garage</h3><div class="profile-garage-stats4526"><div><small>Veicoli registrati</small><b data-count></b></div><div><small>Preferito</small><b data-favorite></b></div></div></section>'+
+ '<p class="muted profile-local-note4527">Profilo salvato sul dispositivo e incluso nel backup completo.</p></div>';
+ shell.append(page);
+ const form=page.querySelector('form'),file=form.querySelector('[data-profile-file]'),save=form.querySelector('[type=submit]'),status=form.querySelector('[data-profile-status]');
+ const icons=form.querySelector('.profile-icons4526'),colors=form.querySelector('.profile-colors4526');
+ let photo=null,identity=validIdentity45(null,true),loadId=0,loading=false;
+ const readDraft=()=>normalizeProfile4526({name:form.elements.name.value,surname:form.elements.surname.value,nickname:form.elements.nickname.value,greeting:form.elements.greeting.value,homeAvatar:form.elements.homeAvatar.checked,identity45:identity,photo});
+ const renderPreview=()=>{
+  const p=readDraft();paintProfileIdentity45(form.querySelector('.profile-preview4526'),p);
+  form.querySelector('.profile-preview-copy4526 b').textContent=profileFullName4526(p);
+  const greet=form.querySelector('.profile-greet-preview4526');greet.querySelector('b').textContent=profileGreeting4526(p);const av=greet.querySelector('.mg-profile-avatar');av.hidden=!p.homeAvatar;if(p.homeAvatar)paintProfileIdentity45(av,p);
+  form.querySelector('[data-photo-remove]').hidden=!p.photo;form.querySelector('[data-photo-select]').textContent=p.photo?'Cambia foto':'Carica foto';
+  form.querySelector('[data-avatar-note]').textContent=p.photo?'Selezionare un’icona sostituisce la foto. Il colore resta salvato.':'Seleziona un’icona e un colore.';
+  for(const button of icons.children)button.setAttribute('aria-pressed',String(button.dataset.icon===identity.icon));
+  for(const button of colors.children)button.setAttribute('aria-pressed',String(button.dataset.color===identity.color));
+ };
+ for(const key of profileIcons45){
+  const button=document.createElement('button');button.type='button';button.className='secondary profile-icon4526';button.dataset.icon=key;
+  const label=key==='initials'?'Iniziali':icons45[key][0];button.innerHTML='<span aria-hidden="true">'+(key==='initials'?'Aa':iconSvg45(key))+'</span><small>'+esc(label)+'</small>';
+  button.onclick=()=>{loadId++;loading=false;save.disabled=false;identity={...identity,icon:key};photo=null;status.textContent='';renderPreview()};icons.append(button);
+ }
+ for(const [key,label] of Object.entries(colors45)){
+  const button=document.createElement('button');button.type='button';button.className='secondary profile-color4526';button.dataset.color=key;button.innerHTML='<span data-color45="'+key+'" aria-hidden="true"></span><small>'+esc(label)+'</small>';
+  button.onclick=()=>{identity={...identity,color:key};renderPreview()};colors.append(button);
+ }
+ form.addEventListener('input',renderPreview);
+ form.querySelector('[data-photo-select]').onclick=()=>file.click();
+ form.querySelector('[data-photo-remove]').onclick=()=>{loadId++;loading=false;save.disabled=false;photo=null;status.textContent='Foto rimossa dall’anteprima. Salva per confermare.';renderPreview()};
+ file.onchange=async()=>{const f=file.files[0];file.value='';if(!f)return;const id=++loadId;loading=true;save.disabled=true;status.textContent='Elaborazione foto…';try{const next=await resizeProfilePhoto4526(f);if(id!==loadId)return;photo=next;status.textContent='Foto pronta. Salva per confermare.';renderPreview()}catch(e){if(id===loadId)status.textContent=e.message||'Foto non valida.'}finally{if(id===loadId){loading=false;save.disabled=false}}};
+ form.onsubmit=e=>{e.preventDefault();if(loading)return;try{garageWrite('profile',{...garageRead('profile',{}),...readDraft()})}catch{status.textContent='Profilo non salvato: spazio di archiviazione insufficiente.';return}paintProfileEntry4526(root);updateGreeting1731();status.textContent='Profilo salvato sul dispositivo.';notify('Profilo aggiornato')};
+ const populate=()=>{
+  loadId++;loading=false;save.disabled=false;status.textContent='';
+  const p=normalizeProfile4526(garageRead('profile',{}));for(const key of ['name','surname','nickname','greeting'])form.elements[key].value=p[key];form.elements.homeAvatar.checked=p.homeAvatar;photo=p.photo;identity=p.identity45;renderPreview();
+  const cars=garageConfiguredVehicles(),fav=garageRead('favorite','');page.querySelector('[data-count]').textContent=String(cars.length);page.querySelector('[data-favorite]').textContent=cars.some(v=>v.id===fav)?nameOf(fav):'Non impostato';
+ };
+ const show=(open,focus=true)=>{
+  if(open)populate();else{loadId++;loading=false;save.disabled=false}
+  shell.dataset.detail36=open?'true':'false';shell.dataset.settingsPage4519=open?'Profilo':'';$('back').textContent=open?'← Impostazioni':'';
+  for(const n of shell.children)n.hidden=open?n!==page:n.classList.contains('settings-page35');
+  settingsHeading4519(open?'Profilo':'Impostazioni',open?'Identità e personalizzazioni':'Preferenze e sicurezza',open?navIcon:rootIcon);
+  shell.returnSettings37=open?()=>show(false,true):null;
+  document.querySelector('main').scrollTop=0;window.scrollTo(0,0);
+  if(focus){if(open){$('sectionTitle').tabIndex=-1;$('sectionTitle').focus({preventScroll:true})}else root.querySelector('button').focus({preventScroll:true})}
+ };
+ openers.set('Profilo',show);root.querySelector('button').onclick=()=>show(true);
+}
 
-draw();
+function settingsLayout34(shell){
+ if(!shell||shell.dataset.layout34)return;shell.dataset.layout34='true';const rootIcon=$('settingsTop').querySelector('svg');const openers=new Map();shell.openSettings4519=(name,focus=true)=>openers.get(name)?.(true,focus);settingsHeading4519('Impostazioni','Preferenze e sicurezza',rootIcon);
+ const categories=[['Personalizzazione',['Aspetto e temi','Personalizza Home','Interazioni']],['Garage',['Il mio garage','Notifiche']],['Supporto e sicurezza',['Dati e sicurezza','Informazioni']]];
+ const descriptions={'Notifiche':'Promemoria e notifiche push','Aspetto e temi':'Tema e colori','Personalizza Home':'Schede e riepiloghi','Il mio garage':'Veicoli e sezioni','Interazioni':'Feedback aptico','Dati e sicurezza':'Backup e archiviazione','Informazioni':'Versione e aggiornamenti'};
+ const groups=[...shell.children].filter(x=>x.classList.contains('setting-group')),byName=new Map(groups.map(x=>[x.querySelector(':scope > h2')?.textContent.trim(),x]));
+ const profile=byName.get('Profilo');if(profile){shell.prepend(profile);profile.classList.add('settings-profile36')}
+ for(const [category,names] of categories){
+  const block=document.createElement('section');block.className='settings-cluster35';const caption=document.createElement('h3');caption.className='settings-caption35';caption.textContent=category;const list=document.createElement('div');list.className='settings-list35';block.append(caption,list);shell.append(block);
+  for(const name of names){const group=byName.get(name);if(!group)continue;const heading=group.querySelector(':scope > h2'),icon=heading.querySelector('.settings-icon1725');
+   const button=document.createElement('button');button.type='button';button.className='settings-link35';if(icon)button.append(icon);
+   const copy=document.createElement('span');copy.className='settings-copy34';const title=document.createElement('b');title.textContent=name;const sub=document.createElement('small');sub.textContent=descriptions[name];copy.append(title,sub);button.append(copy);const arrow=document.createElement('span');arrow.textContent='›';arrow.className='settings-arrow34';arrow.setAttribute('aria-hidden','true');button.append(arrow);list.append(button);
+   group.classList.add('settings-page35');group.hidden=true;heading.remove();const back=document.createElement('button');back.type='button';back.className='settings-back35 secondary';back.textContent='‹ Tutte le impostazioni';const top=document.createElement('h2');top.textContent=name;group.prepend(back,top);polishSettings36(group,name,back,top);shell.append(group);
+   const show=(open,focus=true)=>{
+    shell.dataset.detail36=open?'true':'false';shell.dataset.settingsPage4519=open?name:'';
+    $('back').textContent=open?'← Impostazioni':'';
+    for(const n of shell.children)n.hidden=open?n!==group:n.classList.contains('settings-page35');
+    settingsHeading4519(open?name:'Impostazioni',open?descriptions[name]:'Preferenze e sicurezza',open?icon?.querySelector('svg'):rootIcon);
+    if(open){syncSeasonIcon22();shell.returnSettings37=()=>show(false,true)}else shell.returnSettings37=null;
+    document.querySelector('main').scrollTop=0;window.scrollTo(0,0);
+    if(focus){if(open){$('sectionTitle').tabIndex=-1;$('sectionTitle').focus({preventScroll:true})}else button.focus({preventScroll:true})}
+   };
+   openers.set(name,show);button.onclick=()=>show(true);
+  }
+ }
+ for(const group of groups){if(!group.classList.contains('settings-page35')&&group!==profile)shell.append(group)}
+ if(profile)buildProfilePage4526(shell,profile,openers,rootIcon);
+}
+
+const renderSettings4519=renderSettings;
+renderSettings=function(){
+ const page=$('content').querySelector('.settings-shell')?.dataset.settingsPage4519||'';
+ const result=renderSettings4519();
+ if(currentSection===6&&!openingSettings4519){
+  const shell=decorateSettings4519();
+  if(page)shell?.openSettings4519?.(page,false);
+  applyScreen451(6);
+ }
+ return result;
+};
+draw();applyScreen451(currentSection);
 })();
+window.finishSplash7?.();
