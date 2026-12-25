@@ -14,3 +14,35 @@ for(const f of ['licenses.html','vendor/supabase.js','account-shell.txt','accoun
 const page=file('licenses.html');
 for(const s of ['Francesco Pio Giuseppe Caiazza','Lucide','Feather','Liberation Sans','OpenStreetMap','Supabase','Apache License','MIT License'])assert(page.includes(s),s);
 console.log(v,'Licenze, risorse e sintassi verificate');
+
+// Exercise the actual update check without reaching the network.
+const parser=shell.match(/^const versionTuple7=.*$/m)[0];
+const comparator=shell.match(/^function newer7.*$/m)[0];
+const updater=shell.match(/async function update7[\s\S]*?updateBusy7=false}}/)[0];
+const status={append(b){this.action=b}}, banner={querySelector:()=>({})};
+const ctx={AbortController,setTimeout,clearTimeout,URL,navigator:{onLine:true},
+ document:{createElement:()=>({})},location:{href:'https://example.org/dev/',replace(url){this.next=url}},
+ $:key=>({updateStatus:status,updateBanner14:banner,settingsTop:{classList:{toggle(){}}}})[key],
+ BUILD:'1.0.0-dev.21',updateBusy7:false};
+vm.runInNewContext([parser,comparator,updater].join('\n'),ctx);
+assert(ctx.newer7('1.0.0-dev.10','1.0.0-dev.9'));
+assert(ctx.newer7('1.0.0','1.0.0-dev.23'));
+ctx.fetch=async()=>({ok:true,json:async()=>({version:v})});
+await ctx.update7(true);
+assert.equal(status.action.textContent,'Aggiorna');
+status.action.onclick();
+assert.equal(ctx.location.next.searchParams.get('v'),v);
+ctx.BUILD=v;
+await ctx.update7(true);
+assert.equal(status.textContent,'Versione aggiornata.');
+ctx.fetch=async()=>({ok:false,status:503});
+await ctx.update7(true);
+assert.match(status.textContent,/503/);
+ctx.fetch=async()=>({ok:true,json:async()=>({version:'invalid'})});
+await ctx.update7(true);
+assert.match(status.textContent,/non valida/);
+ctx.fetch=async()=>{throw Error()};
+ctx.navigator.onLine=false;
+await ctx.update7(true);
+assert.match(status.textContent,/offline/);
+console.log('Controllo aggiornamenti verificato');
