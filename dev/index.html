@@ -1,9 +1,10 @@
-<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#101214"><title>myDriveBase Dev · 1.0.0-dev.26.3</title><!-- Application shell declares const BUILD='1.0.0-dev.26.3' after account verification. --><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg?v=19"><link rel="apple-touch-icon" sizes="180x180" href="touch-19.png"><style>
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#101214"><title>myDriveBase Dev · 1.0.0-dev.26.4</title><!-- Application shell declares const BUILD='1.0.0-dev.26.4' after account verification. --><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg?v=19"><link rel="apple-touch-icon" sizes="180x180" href="touch-19.png"><style>
 :root{color-scheme:dark;--accent:#60bfff;background:#101214;color:#eef4f8;font:16px system-ui}
 html.festive{--accent:#e6bd68;background:#101b16}
 body{margin:0;text-align:center}
 main{min-height:100dvh;box-sizing:border-box;display:grid;place-content:center;padding:24px}
 #brand{width:min(72vw,270px);position:relative}
+#build{position:fixed;inset-inline:0;bottom:calc(20px + env(safe-area-inset-bottom,0px));color:#abb8be;font-size:13px;font-variant-numeric:tabular-nums;letter-spacing:.04em;pointer-events:none}main{padding-block:calc(54px + env(safe-area-inset-bottom,0px))}body:has(#gateHelp:not([hidden])) #build{display:none}
 #greeting{display:none}.festive #greeting{display:block;position:relative;color:var(--accent);margin:14px 0 0;font:600 clamp(14px,3.8vw,16px)/1.4 system-ui}.festive .track{margin-top:19px}
 .track{margin:26px auto 0;width:124px;height:3px;border-radius:4px;background:#ffffff1a;overflow:hidden}
 .track:after{content:"";display:block;width:45%;height:100%;border-radius:4px;background:var(--accent);animation:load 1.45s ease-in-out infinite alternate}
@@ -17,16 +18,17 @@ button,a{font:inherit;min-height:44px;display:grid;place-items:center;text-decor
 button{border:0;border-radius:14px;background:var(--accent);color:#101214;width:100%;font-weight:650}
 [hidden]{display:none!important}
 </style>
-<script defer src="auth-config.js"></script><script defer src="vendor/supabase.js"></script><script defer src="account-gate.js?v=26.4"></script></head>
+<script defer src="auth-config.js"></script><script defer src="vendor/supabase.js"></script><script defer src="account-gate.js?v=26.5"></script></head>
 <body><main><div id="snow" aria-hidden="true"></div>
 <img id="brand" alt="myDriveBase"><p id="greeting">Buone feste da myDriveBase!</p><div class="track" aria-hidden="true"></div>
 <p id="gateStatus" role="status" hidden></p>
 <div id="gateHelp" hidden><button id="gateRetry" hidden>Riprova</button>
-<a href="auth.html?v=26.4">Accedi al tuo account</a>
+<a href="auth.html?v=26.5">Accedi al tuo account</a>
 <details><summary>Aiuto</summary><a href="licenses.html">Licenze</a><a href="legacy-dev12.html">Recupera backup Dev 12</a></details></div>
-</main><script>
+</main><small id="build"></small><script>
 (()=>{
  if(window.Capacitor?.isNativePlatform?.())document.querySelector('a[href="legacy-dev12.html"]')?.remove();
+ document.getElementById("build").textContent="v"+document.title.split(" · ").pop();
  const d=new Date(),m=d.getMonth(),day=d.getDate();
  let festive=(m===10&&day>=28)||(m===11&&day<31);
  try{if(localStorage.getItem('mdb-season-off')==='1')festive=false}catch{}
