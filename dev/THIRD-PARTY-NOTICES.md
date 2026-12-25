@@ -1,5 +1,17 @@
-# Third-party notices — Dev 10
+# myGarage Dev 16
 
-Lucide 0.468.0: https://github.com/lucide-icons/lucide/tree/0.468.0/icons . SVG geometry vendored locally in icons.js and selected inline markup; ISC license, with Feather portions under MIT. See LICENSES/LUCIDE.txt and LICENSES/FEATHER-MIT.txt. The egg, sparkles and snowflake decorations also use Lucide geometry. The Christmas hat and Halloween pumpkin were redrawn with simple SVG primitives in this update; no external artwork imported. This documents the implementation, not a legal guarantee of exclusivity.
+Testi delle licenze e avvisi inclusi in [licenses.html](licenses.html). La licenza proprietaria in LICENSE.txt si applica esclusivamente alle parti di titolarità dell’autore.
 
-Wordmark: Liberation Sans Bold Italic 2.1.5, SIL OFL 1.1; see GRAPHICS-PROVENANCE.md. OpenStreetMap attribution and external mapping terms remain applicable.
+- Icone inline di account-shell.txt e account-garage.js ricavate da lucide-static@0.468.0/icons (npm). Lucide ISC e Feather MIT. Registro onboarding in icons.js. Grafici e targhe generati dal codice dell’app.
+- Logotipo e decorazioni nei file SVG locali, vedi GRAPHICS-PROVENANCE.md. Liberation Sans Bold Italic 2.1.5, SIL OFL 1.1.
+- Dati cartografici © OpenStreetMap contributors, ODbL 1.0.
+- vendor/ contiene i due file UMD non modificati da @supabase/supabase-js@2.49.4/dist/umd. Avvisi dai pacchetti npm del client e dipendenze associate:
+
+- @supabase/supabase-js 2.49.4 · MIT
+- @supabase/auth-js 2.69.1 · MIT
+- @supabase/functions-js 2.4.4 · MIT
+- @supabase/postgrest-js 1.19.4 · MIT
+- @supabase/realtime-js 2.11.2 · MIT
+- @supabase/storage-js 2.7.1 · Apache 2.0 (file LICENSE) / MIT (metadati)
+- @supabase/node-fetch 2.6.15 · MIT
+- ws 8.23.4 · MIT

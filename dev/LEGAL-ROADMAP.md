@@ -48,3 +48,14 @@ Preliminary compliance checklist; not legal certification.
 - [x] Fix dotted development version comparison.
 - [ ] Run real Web Crypto and mobile end-to-end backup tests; audit CSP, APIs, XSS and deployment access.
 - [ ] Dev 13: mandatory online account, separate local garage data by account, login before onboarding. No cloud garage synchronization. Review auth provider and privacy before implementation.
+
+## Dev 16 — 25 dicembre 2026 · stato attuale
+Questa sezione aggiorna le precedenti, che riportano lo storico delle versioni.
+- [x] Licenza proprietaria limitata ai diritti del titolare indicato. Avvisi consultabili prima e dopo l'accesso. Rimosse le indicazioni di sponsorizzazione dallo splash.
+- [x] Account obbligatorio tramite Supabase, profili e allegati locali separati. Backup completo con password facoltativa. Push sospese. La cancellazione locale non revoca iscrizioni precedenti.
+- [ ] Verificare nome e logo con ricerche di identità e somiglianza in TMview, UIBM e WIPO nei territori scelti. Esistono MyGarage: Car & Bike Community e My Garage: Service Log. Verificare anche la catena dei diritti sul codice e sulla grafica.
+- [ ] Verificare avvisi del pacchetto nativo e dipendenze effettivamente incluse. Chiarire con il fornitore la divergenza tra LICENSE Apache 2.0 e metadati MIT di @supabase/storage-js 2.7.1, oppure usare un client di sola autenticazione. Escludere dai pacchetti finali archivi Dev, strumenti di test e moduli obsoleti. Conservare il recupero dei dati per i tester sulla versione web.
+- [ ] Prima di abilitare la ricerca indirizzi al pubblico, garantire un limite aggregato compatibile con le condizioni di Nominatim, cache e sostituibilità del servizio oppure adottare un fornitore adeguato.
+- [ ] Completare informativa con identità e contatto del titolare del trattamento, basi giuridiche, conservazione, fornitori, trasferimenti e procedure di esercizio dei diritti. Verificare dichiarazioni privacy degli store.
+- [ ] Consentire eliminazione account e dati associati dall’app e via web, con riautenticazione e verifica lato server. Verificare anche la necessità del login obbligatorio per un garage locale.
+- [ ] Test reali iOS e Android, autenticazione, 2FA, backup, autorizzazioni e aggiornamenti. Revisionare condizioni finali e distribuzione prima dell'invio.

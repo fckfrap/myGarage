@@ -1,0 +1,16 @@
+import {readFileSync as read, existsSync} from 'node:fs';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+const file=name=>read(new URL(name,import.meta.url),'utf8');
+const shell=file('account-shell.txt'), worker=file('sw.js'), v=JSON.parse(file('version.json')).version;
+for(const f of ['account-shell.txt','index.html','account-preview.html','account-gate.js','sw.js'])assert(file(f).includes(v),f);
+for(const f of ['auth.html','index.html','onboarding.html','account-garage.js'])assert(file(f).includes('licenses.html'),f);
+assert(!/Powered by OpenAI|splash-partners7|feedback-account.js|mygarage-documents:/.test(shell));
+for(const m of shell.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(m[1]);
+for(const name of ['account-garage.js','account-settings.js','account-gate.js','vendor/supabase.js','sw.js'])new vm.Script(file(name));
+const files=vm.runInNewContext(worker.split('const files=')[1].split(';')[0]);
+for(const f of files)assert(existsSync(new URL(f.split('?')[0],import.meta.url)),f);
+for(const f of ['licenses.html','vendor/supabase.js','account-shell.txt','account-garage.js'])assert(files.some(x=>x.split('?')[0]===f));
+const page=file('licenses.html');
+for(const s of ['Francesco Pio Giuseppe Caiazza','Lucide','Feather','Liberation Sans','OpenStreetMap','Supabase','Apache License','MIT License'])assert(page.includes(s),s);
+console.log(v,'Licenze, risorse e sintassi verificate');

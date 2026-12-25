@@ -2,18 +2,18 @@
 'use strict';
 const select=(items,value)=>items.map(x=>'<option '+(x===value?'selected':'')+'>'+esc(x)+'</option>').join('');
 const types=['Auto','Moto','Furgone','Altro'], fuels=['Benzina','Diesel','GPL','Metano','Benzina / mild hybrid','Full hybrid','Plug-in hybrid','Elettrico','Altro'];
-/* Local visual identities: curated SVG icons, no external assets. */
+/* Lucide 0.468.0, ISC and MIT. See licenses.html. */
 const icons45={
- car:['Auto','<path d="m5 11 2-6h10l2 6M4 11h16v7H4zM6 18v2m12-2v2M7 14h2m6 0h2"/>'],
- sport:['Sportiva','<path d="M3 15v-3l4-1 4-5h6l4 5 1 4v3h-3m-12 0H3v-3m4 3h10"/><circle cx="7" cy="17" r="2"/><circle cx="18" cy="17" r="2"/>'],
- moto:['Moto','<circle cx="5" cy="17" r="3"/><circle cx="19" cy="17" r="3"/><path d="m5 17 5-7 4 7H5m9 0 2-10h-3m3 0 3 10M8 8h4"/>'],
- van:['Furgone','<path d="M3 5h12v13H3zM15 10h4l3 4v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>'],
- bolt:['Elettrico','<path d="m13 2-9 12h7l-1 8 10-13h-8z"/>'],
- wheel:['Volante','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M4 9l6 2m4 0 6-2m-8 5v7"/>'],
- person:['Persona','<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>'],
- star:['Stella','<path d="m12 3 3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z"/>'],
- shield:['Scudo','<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/>'],
- heart:['Cuore','<path d="M20 5c-3-3-7 0-8 2-1-2-5-5-8-2-5 5 3 11 8 15 5-4 13-10 8-15z"/>']
+ car:['Auto','<path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8" /><path d="M7 14h.01" /><path d="M17 14h.01" /><rect width="18" height="8" x="3" y="10" rx="2" /><path d="M5 18v2" /><path d="M19 18v2" />'],
+ sport:['Sportiva','<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" /><circle cx="7" cy="17" r="2" /><path d="M9 17h6" /><circle cx="17" cy="17" r="2" />'],
+ moto:['Moto','<circle cx="18.5" cy="17.5" r="3.5" /><circle cx="5.5" cy="17.5" r="3.5" /><circle cx="15" cy="5" r="1" /><path d="M12 17.5V14l-3-3 4-3 2 3h2" />'],
+ van:['Furgone','<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" /><path d="M15 18H9" /><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" /><circle cx="17" cy="18" r="2" /><circle cx="7" cy="18" r="2" />'],
+ bolt:['Elettrico','<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />'],
+ wheel:['Volante','<circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="1" />'],
+ person:['Persona','<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />'],
+ star:['Stella','<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" />'],
+ shield:['Scudo','<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />'],
+ heart:['Cuore','<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />']
 };
 const colors45={auto:'Automatico',blue:'Blu',teal:'Verde acqua',green:'Verde',amber:'Ambra',rose:'Rosa',purple:'Viola',slate:'Grigio'};
 const profileIcons45=['initials','person','star','shield','heart','wheel','bolt','car','sport','moto'];
@@ -72,11 +72,11 @@ function addVehicle4518(auto){
 }
 function dialog(title,html,action){const d=document.createElement('dialog');d.innerHTML='<h2>'+esc(title)+'</h2><form>'+html+'<div class="actions"><button class="primary" type="submit">Salva</button><button class="secondary" type="button" data-close>Annulla</button></div></form>';document.body.append(d);d.querySelector('[data-close]').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());d.querySelector('form').onsubmit=async e=>{e.preventDefault();try{await action(Object.fromEntries(new FormData(e.target)));d.close()}catch(err){alert(err.message||'Salvataggio non riuscito')}};d.showModal();return d}
 function setup(add=false){const a=add?{}:get('auto',{}),p=garageRead('profile',{}),first=!add&&!a.modello;const editor=dialog(add?'Aggiungi veicolo':a.modello?'Modifica veicolo':'Configurazione iniziale · 1 di 2',(first?'<label>Nome utente (facoltativo)<input name="user" maxlength="60" value="'+esc(p.name||'')+'"></label>':'')+'<label>Marca e modello<input name="modello" required maxlength="100" value="'+esc(a.modello||'')+'"></label><label>Tipologia<select name="kind">'+select(types,a.kind||'Auto')+'</select></label><label>Anno<input name="anno" type="number" min="1886" max="2100" value="'+esc(a.anno||'')+'"></label><label>Alimentazione<select name="alimentazione">'+select(fuels,a.alimentazione||'Benzina')+'</select></label>'+identityFields45(a.identity45),v=>{const {user,identityIcon45,identityColor45,...auto}=v;auto.identity45=validIdentity45({icon:identityIcon45,color:identityColor45});auto.modello=auto.modello.trim();if(!auto.modello)throw Error('Inserisci marca e modello');if(first&&typeof user==='string')garageWrite('profile',{...p,name:user.trim()});if(add){const id=addVehicle4518(auto);if(!switchTo(id)){draw();notify('Veicolo salvato. Selezionalo dal garage.');}}else{if(!set('auto',{...a,...auto}))throw Error('Salvataggio non riuscito');refresh();draw();if(!a.modello)setTimeout(()=>plateEditor(true),0)}});bindIdentity45(editor,false,a)}
-const bar=document.createElement('section');bar.className='mg-switch';bar.innerHTML='<button type="button" class="mg-vehicle-trigger" aria-haspopup="dialog"><span class="mg-vicon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 11 2-6h10l2 6M4 11h16v7H4zM6 18v2m12-2v2M7 14h2m6 0h2"/></svg></span><span class="mg-vcopy"><small>Veicolo attivo</small><b class="mg-vname"></b></span><svg class="mg-vchevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><div class="actions"><button type="button" class="secondary" id="mgAdd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Aggiungi</span></button><button type="button" class="secondary" id="mgEdit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12 4 4L8 20H4zM14 6l4 4"/></svg><span>Configura</span></button><button type="button" class="secondary" id="mgFavorite" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/></svg><span>Preferito</span></button></div>';garageIntro172.after(bar);
+const bar=document.createElement('section');bar.className='mg-switch';bar.innerHTML='<button type="button" class="mg-vehicle-trigger" aria-haspopup="dialog"><span class="mg-vicon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8" /><path d="M7 14h.01" /><path d="M17 14h.01" /><rect width="18" height="8" x="3" y="10" rx="2" /><path d="M5 18v2" /><path d="M19 18v2" /></svg></span><span class="mg-vcopy"><small>Veicolo attivo</small><b class="mg-vname"></b></span><svg class="mg-vchevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button><div class="actions"><button type="button" class="secondary" id="mgAdd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg><span>Aggiungi</span></button><button type="button" class="secondary" id="mgEdit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></svg><span>Configura</span></button><button type="button" class="secondary" id="mgFavorite" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" /></svg><span>Preferito</span></button></div>';garageIntro172.after(bar);
 const garageCount4614=document.createElement('small');garageCount4614.className='garage-count4614';garageIntro172.append(garageCount4614);
 const garageMenuTitle4614=document.createElement('h2');garageMenuTitle4614.className='garage-menu-title4614';garageMenuTitle4614.textContent='Gestione veicolo';$('menu').before(garageMenuTitle4614);
 const dataTools4614=garageView172.querySelector('.data-tools');if(dataTools4614){const fold=document.createElement('details');fold.className='garage-data4614';const summary=document.createElement('summary');summary.textContent='Backup e ripristino';dataTools4614.before(fold);fold.append(summary,dataTools4614)}
-const compact=document.createElement('div');compact.className='mg-home-switch';compact.innerHTML='<button type="button" class="mg-vehicle-trigger" aria-haspopup="dialog"><span class="mg-vicon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 11 2-6h10l2 6M4 11h16v7H4zM6 18v2m12-2v2M7 14h2m6 0h2"/></svg></span><span class="mg-vcopy"><small>Veicolo attivo</small><b class="mg-vname"></b></span><svg class="mg-vchevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>';
+const compact=document.createElement('div');compact.className='mg-home-switch';compact.innerHTML='<button type="button" class="mg-vehicle-trigger" aria-haspopup="dialog"><span class="mg-vicon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8" /><path d="M7 14h.01" /><path d="M17 14h.01" /><rect width="18" height="8" x="3" y="10" rx="2" /><path d="M5 18v2" /><path d="M19 18v2" /></svg></span><span class="mg-vcopy"><small>Veicolo attivo</small><b class="mg-vname"></b></span><svg class="mg-vchevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>';
 document.querySelector('#greeting1731').after(compact);
 const welcome=document.createElement('section');welcome.className='mg-welcome';welcome.innerHTML='<h2>Benvenuto in myGarage</h2><p class="muted">Configura il tuo primo veicolo oppure importa un backup.</p><div class="actions"><button type="button" class="primary" id="mgStart">Configura veicolo</button><button type="button" class="secondary" id="mgImport">Importa backup</button></div>';
 compact.after(welcome);
@@ -120,7 +120,7 @@ function renderPlate(){
  b.innerHTML=p?plateSvg(p)+'<small>Rappresentazione digitale</small>':'';b.classList.toggle('has-plate4521',!!(p||photo));
  if(!p&&photo){const img=document.createElement('img');img.src=photo;img.alt='Foto della targa';img.className='mgPlatePhoto438';b.append(img)}
  const button=document.createElement('button');button.type='button';button.className='secondary plate-edit4521';button.setAttribute('aria-label',p||photo?'Gestisci targa':'Aggiungi targa');
- if(p||photo)button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12 4 4L8 20H4zM14 6l4 4"/></svg>';else button.textContent='Aggiungi targa';
+ if(p||photo)button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></svg>';else button.textContent='Aggiungi targa';
  button.onclick=()=>managePlate438();b.append(button);
 }
 function managePlate438(){
@@ -190,7 +190,7 @@ async function privacyExport(){
 function privacyDeleteDb(id){return new Promise((ok,no)=>{const req=indexedDB.deleteDatabase(privacyDbPrefix+id);req.onsuccess=()=>ok();req.onerror=()=>no(req.error||Error('Archivio non eliminato'));req.onblocked=()=>no(Error('Chiudi le altre schede di myGarage Dev e riprova.'))})}
 async function privacyErase(){
  if(privacyBusy)return;
- if(!confirm('Eliminare tutti i veicoli, il profilo, le registrazioni e i documenti della Dev? Le notifiche saranno disattivate. Questa operazione è irreversibile.'))return;
+ if(!confirm('Eliminare tutti i veicoli, il profilo, le registrazioni e i documenti locali di questo account? L’account online e le eventuali iscrizioni push precedenti resteranno invariati. Questa operazione è irreversibile.'))return;
  if(prompt('Per confermare, digita ELIMINA')!=='ELIMINA')return;
  privacyBusy=true;
  try{
@@ -268,6 +268,9 @@ function polishSettings36(group,name,back,top){
  }else if(name==='Notifiche'){const duplicate=children().find(n=>n.classList.contains('setting-row')&&n.textContent.includes('Promemoria e calendario'));if(duplicate)duplicate.remove();}
  else if(name==='Informazioni'){
  const brand=document.createElement('div');brand.className='settings-brand36';brand.innerHTML='<img src="icon.svg" alt=""><div><b>myGarage</b><small>Versione '+esc(BUILD)+'</small></div>';brand.querySelector('img').src=settingsAppIcon4519(document.documentElement.dataset);content.prepend(brand);block('Applicazione',children().filter(n=>n!==brand));
+ const rights=document.createElement('section');rights.className='settings-block36';
+ rights.innerHTML='<h3>Licenze e attribuzioni</h3><p class="muted">© 2026 Francesco Pio Giuseppe Caiazza</p><a class="secondary" href="licenses.html">Licenza d’uso e componenti di terzi</a>';
+ content.append(rights);
  }else block('Feedback',children());
  content.querySelectorAll('input[type=checkbox]').forEach(n=>n.classList.add('switch'));
 }
@@ -356,7 +359,7 @@ function buildProfilePage4526(shell,root,openers,rootIcon){
 function settingsLayout34(shell){
  if(!shell||shell.dataset.layout34)return;shell.dataset.layout34='true';const rootIcon=$('settingsTop').querySelector('svg');const openers=new Map();shell.openSettings4519=(name,focus=true)=>openers.get(name)?.(true,focus);settingsHeading4519('Impostazioni','Preferenze e sicurezza',rootIcon);
  const categories=[['Personalizzazione',['Aspetto e temi','Personalizza Home','Interazioni']],['Garage',['Il mio garage','Notifiche']],['Supporto e sicurezza',['Dati e sicurezza','Informazioni']]];
- const descriptions={'Notifiche':'Promemoria e notifiche push','Aspetto e temi':'Tema e colori','Personalizza Home':'Schede e riepiloghi','Il mio garage':'Veicoli e sezioni','Interazioni':'Feedback aptico','Dati e sicurezza':'Backup e archiviazione','Informazioni':'Versione e aggiornamenti'};
+ const descriptions={'Notifiche':'Promemoria locali','Aspetto e temi':'Tema e colori','Personalizza Home':'Schede e riepiloghi','Il mio garage':'Veicoli e sezioni','Interazioni':'Feedback aptico','Dati e sicurezza':'Backup e archiviazione','Informazioni':'Versione e aggiornamenti'};
  const groups=[...shell.children].filter(x=>x.classList.contains('setting-group')),byName=new Map(groups.map(x=>[x.querySelector(':scope > h2')?.textContent.trim(),x]));
  const profile=byName.get('Profilo');if(profile){shell.prepend(profile);profile.classList.add('settings-profile36')}
  for(const [category,names] of categories){
