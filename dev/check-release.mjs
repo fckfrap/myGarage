@@ -26,7 +26,7 @@ const ctx={AbortController,setTimeout,clearTimeout,URL,navigator:{onLine:true},
  BUILD:'1.0.0-dev.21',updateBusy7:false};
 vm.runInNewContext([parser,comparator,updater].join('\n'),ctx);
 assert(ctx.newer7('1.0.0-dev.10','1.0.0-dev.9'));
-assert(ctx.newer7('1.0.0','1.0.0-dev.35.0'));
+assert(ctx.newer7('1.0.0','1.0.0-dev.36.0'));
 ctx.fetch=async()=>({ok:true,json:async()=>({version:v})});
 await ctx.update7(true);
 assert.equal(status.action.textContent,'Aggiorna');
@@ -210,7 +210,7 @@ assert.equal(estimate33.unit,0.5);
 plus33.monthShift42=reportEnv.monthShift42;
 assert.equal(plus33.savings33([], '2027-01'),null);
 assert.equal(plus33.savings33(['2026-11','2026-12','2027-01'].map((m,i)=>({category:'Carburante',date:m+'-01',cents:100*(i+1)})),'2027-01')[0].delta,100);
-const env35={...backupEnv,MG_ACCOUNT_ID:'account-test',privacyBusy:false,garageVehicles:[{id:'slot'},{id:'a'}],garageRead:()=> 'a',
+const env35={...backupEnv,remember36:async()=>{},MG_ACCOUNT_ID:'account-test',privacyBusy:false,garageVehicles:[{id:'slot'},{id:'a'}],garageRead:()=> 'a',
  buildFleet34:async docs=>JSON.stringify({format:'myGarage-fleet',version:1,profile:{name:'Demo'},vehicles:[
  {data:{},docs:[]},{data:{auto:{modello:'Panda'},parking165:{lat:123}},docs:docs?[{name:'example'}]:[]}]}),
  window:{MG_AUTH_CLIENT:{rpc:async(name,args)=>{
@@ -218,7 +218,7 @@ const env35={...backupEnv,MG_ACCOUNT_ID:'account-test',privacyBusy:false,garageV
   assert.ok(!args.body.includes('Panda'));return {data:'rev1'};
  }}},document:{hidden:false},navigator:{onLine:true},notify:()=>{}};
 vm.createContext(env35);
-vm.runInContext(garage.slice(garage.indexOf('let session35='),garage.indexOf('setInterval(tick35')),env35);
+vm.runInContext(garage.slice(garage.indexOf('let session35='),garage.indexOf('function device36')),env35);
 const sessionTest35={password:'example-test-only',revision:null,docs:true};
 await env35.upload35(sessionTest35,true);
 assert.equal(sessionTest35.revision,'rev1');

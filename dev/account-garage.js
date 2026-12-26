@@ -224,6 +224,7 @@ async function privacyErase(){
   if(typeof window.mygarageDisablePushForPrivacy!=='function')throw Error('Servizio push non pronto. Riapri l’app.');
 
   await window.stopAlerts24?.();
+  await device36(null);
   await clear34();
   const ids=await privacyDbIds();
   if(db16){try{(await db16).close()}catch{}db16=undefined}
@@ -430,6 +431,7 @@ async function upload35(session,force){
  if(privacyBusy||(!force&&session!==session35))return;
  session.revision=await cloudSave35(session.revision,encrypted);
  session.previous=plain;
+ await remember36(session);
  session35=session;
  message35('Copia aggiornata · '+new Date().toLocaleString('it-IT'));
 }
@@ -440,85 +442,145 @@ async function tick35(){
  catch(e){message35(e.message)}
  finally{busy35=false}
 }
-setInterval(tick35,120000);
-window.addEventListener('online',tick35);
-document.addEventListener('visibilitychange',tick35);
-window.openCloud35=async m=>{
- status35=m.status;
- const note=document.createElement('p');
- note.textContent='Una copia cifrata su Supabase per account, massimo 12 MiB. Include profilo, foto, veicoli, registrazioni e preferenze del veicolo. Esclude il parcheggio salvato. Usa una password dedicata e conservala. Senza di essa la copia non si recupera.';
- const label=document.createElement('label'),docs=document.createElement('input');
- docs.type='checkbox';docs.checked=!!session35?.docs;
- label.append(docs,' Includi anche documenti e ricevute');
- const info=document.createElement('p');
- info.textContent='Dopo il salvataggio o lo sblocco controlliamo le modifiche ogni 2 minuti e al ritorno online finché questa pagina resta aperta. Al riavvio devi sbloccare di nuovo la copia. Il recupero è manuale.';
- m.body.append(note,label,info);
- const action=(title,run)=>{
-  const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=title;
-  b.onclick=async()=>{
-   if(busy35||privacyBusy){message35('Operazione in corso. Riprova tra poco.');return}
-   busy35=true;m.body.inert=true;m.close.disabled=true;
-   m.d.oncancel=e=>e.preventDefault();
-   try{await run()}
-   catch(e){message35(e.message||'Operazione non riuscita.')}
-   finally{m.body.inert=false;m.close.disabled=false;m.d.oncancel=null;busy35=false}
-  };m.body.append(b);
- };
- const cloudFile=async()=>{
+function device36(value){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open(GARAGE_PREFIX+'trusted36',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('local');
+  req.onerror=()=>reject(req.error);
+  req.onsuccess=()=>{
+   const db=req.result;
+   try{
+    const tx=db.transaction('local',value===undefined?'readonly':'readwrite'),store=tx.objectStore('local');
+    const q=value===undefined?store.get('unlock'):value===null?store.clear():store.put(value,'unlock');
+    tx.oncomplete=()=>resolve(q.result);
+    tx.onabort=()=>reject(tx.error||Error('Sblocco automatico non disponibile.'));
+   }catch(e){reject(e)}finally{db.close()}
+  };
+ });
+}
+async function remember36(s){
+ const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const wrapped=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(s.password));
+ await device36({key,iv,wrapped,revision:s.revision});
+}
+async function unlock36(saved){
+ return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:saved.iv},saved.key,saved.wrapped));
+}
+async function connect36(){
+ if(busy35||privacyBusy||session35||!navigator.onLine)return;
+ busy35=true;
+ try{
+  const saved=await device36();
+  if(!saved)return;
   const row=await cloudRead35(true);
-  if(!row)throw Error('Nessuna copia cloud per questo account.');
-  return row;
- };
- const unlock=async row=>{
-  const password=await passwordDialog12(false);
-  if(!password)return;
+  if(!row||row.revision!==saved.revision){
+   await device36(null);
+   message35('Cloud cambiato su un altro dispositivo. Controlla il profilo.');return;
+  }
+  const password=await unlock36(saved);
   const previous=await MG_BACKUP_CRYPTO.decrypt(JSON.parse(row.payload),password);
   const fleet=JSON.parse(previous);
-  if(fleet.format!=='myGarage-fleet'||fleet.version!==1||!Array.isArray(fleet.vehicles))throw Error('Copia non riconosciuta.');
-  return {password,previous,revision:row.revision,docs:!!fleet.includeDocs};
+  if(!garageConfiguredVehicles().length&&fleet.vehicles.some(v=>v.data.auto?.modello)){
+   message35('Garage locale vuoto. Recupera la copia dal profilo.');return;
+  }
+  session35={password,previous,revision:row.revision,docs:!!fleet.includeDocs};
+  await upload35(session35,false);
+ }catch(e){message35(e.message||'Cloud non disponibile. Riprova dal profilo.')}
+ finally{busy35=false}
+}
+setInterval(tick35,60000);
+const resume36=()=>session35?tick35():connect36();
+window.addEventListener('online',resume36);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)resume36()});
+setTimeout(resume36,1200);
+window.openCloud35=async m=>{
+ status35=m.status;
+ const node=(tag,text,host=m.body)=>{
+  const el=document.createElement(tag);el.textContent=text;host.append(el);return el;
  };
- action('Salva e attiva per questa sessione',async()=>{
-  const row=await cloudRead35();
-  if(row&&session35&&row.revision!==session35.revision){session35=null;throw Error('La copia è cambiata. Verifica prima la versione cloud.')}
-  if(row&&!confirm('Sostituire la copia del '+new Date(row.modified).toLocaleString('it-IT')+' con i dati di questo dispositivo? Non verranno uniti.'+(docs.checked?'':' Gli allegati saranno esclusi anche se presenti nella copia precedente.')))return;
-  const session=row?await unlock(row):{password:await passwordDialog12(true),revision:null};
-  if(!session?.password)return;
-  session.docs=docs.checked;
-  await upload35(session,true);
- });
- action('Sblocca copia e riprendi',async()=>{
-  const session=await unlock(await cloudFile());if(!session)return;
-  if(await cloudPayload35(session.docs)!==session.previous)throw Error('I dati locali differiscono dalla copia. Esporta prima una copia di sicurezza, poi scegli se salvare o recuperare.');
-  session35=session;docs.checked=session.docs;
-  message35('Copia sbloccata. Salvataggio periodico attivo.');
- });
- action('Recupera dal cloud',async()=>{
-  const session=await unlock(await cloudFile());if(!session)return;
-  if(await cloudPayload35(session.docs)===session.previous){message35('Questa copia è già presente sul dispositivo.');return}
-  if(!confirm('Aggiungere i veicoli salvati nel cloud? Non viene eseguita una fusione. Veicoli già presenti potrebbero essere duplicati.'))return;
-  session35=null;
-  await importFleet35(new Blob([session.previous]),true);
- });
- action('Scarica copia cifrata',async()=>{
-  const row=await cloudFile();
-  await download14(row.payload,'myDriveBase-cloud-'+row.modified.slice(0,10)+'.json','application/json');
- });
- action('Blocca e sospendi',()=>{session35=null;message35('Salvataggio periodico sospeso. La copia rimane nel cloud.')});
- action('Elimina copia cloud',async()=>{
-  const row=await cloudFile();
-  if(!confirm('Eliminare definitivamente la copia cloud del '+new Date(row.modified).toLocaleString('it-IT')+'? I dati locali restano sul dispositivo.'))return;
-  await cloudSave35(row.revision,null,true);session35=null;message35('Copia cloud eliminata.');
- });
- try{
-  const row=await cloudRead35();
-  if(!busy35)m.status.textContent=(row?'Ultima copia · '+new Date(row.modified).toLocaleString('it-IT'):'Nessuna copia cloud.')+(session35?' · Attivo'+(session35.docs?' con allegati':' senza allegati'):' · Sospeso');
- }catch(e){m.status.textContent=e.message}
+ m.body.style.cssText='display:grid;gap:12px';
+ m.status.setAttribute('aria-live','polite');
+ m.body.before(m.status);
+ const draw=async()=>{
+  m.body.replaceChildren();
+  m.status.textContent='Collegamento…';
+  let row;
+  try{row=await cloudRead35()}
+  catch{m.status.textContent='Offline · dati salvati sul dispositivo';node('button','Riprova').onclick=draw;return}
+  if(!m.d.isConnected)return;
+  const active=session35&&row&&session35.revision===row.revision;
+  const when=row?new Date(row.modified).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'}):'';
+  m.status.textContent=active?'Attivo · ultima copia '+when:row?'Copia disponibile · '+when:'Il tuo account è collegato';
+  const action=(title,fn,host=m.body,primary=false)=>{
+   const b=node('button',title,host);b.type='button';b.className=primary?'primary':'secondary';
+   b.onclick=async()=>{
+    if(busy35||privacyBusy){message35('Attendi il completamento del salvataggio.');return}
+    busy35=true;m.body.inert=true;m.close.disabled=true;m.d.oncancel=e=>e.preventDefault();
+    try{await fn()}
+    catch(e){message35(e.message||'Operazione non riuscita.')}
+    finally{busy35=false;m.body.inert=false;m.close.disabled=false;m.d.oncancel=null}
+   };
+  };
+  if(!active)node('p',row?'Inserisci la password della copia una volta su questo dispositivo personale.':'Crea una password per recuperare il garage su altri dispositivi. Conservala. Su questo dispositivo personale lo sblocco sarà automatico.');
+  else node('p','Profilo e garage si salvano automaticamente mentre usi l’app.'+(session35.docs?' Allegati inclusi.':' Allegati esclusi.'));
+  const options=node('details','');
+  node('summary','Altre opzioni',options).style.cssText='padding:12px 0;cursor:pointer';
+  const controls=node('div','',options);controls.style.cssText='display:grid;gap:10px';
+  const label=node('label','Documenti e ricevute',row?controls:m.body);
+  label.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px';
+  const docs=node('input','',label);docs.type='checkbox';docs.checked=!!active&&session35.docs;
+  docs.style.cssText='width:24px;height:24px;margin:0;accent-color:var(--accent)';
+  const fetchCopy=async()=>{
+   const full=await cloudRead35(true);
+   if(!full||full.revision!==row.revision)throw Error('Copia cambiata. Riapri Cloud.');
+   return full;
+  };
+  const open=async()=>{
+   if(active)return {...session35};
+   const full=await fetchCopy(),password=await passwordDialog12(false);
+   if(!password)return;
+   const previous=await MG_BACKUP_CRYPTO.decrypt(JSON.parse(full.payload),password);
+   return {password,previous,revision:full.revision,docs:!!JSON.parse(previous).includeDocs};
+  };
+  async function recover(s){
+   if(!s)return;
+   if(await cloudPayload35(s.docs)===s.previous){
+    await remember36(s);session35=s;await draw();return;
+   }
+   if(garageConfiguredVehicles().length&&!confirm('I dati sono diversi. Continuare con il recupero può duplicare i veicoli.'))return;
+   session35=null;await device36(null);
+   await importFleet35(new Blob([s.previous]),true,s);
+  }
+  if(!active)action(row?'Collega questo dispositivo':'Attiva salvataggio automatico',async()=>{
+   if(row)return recover(await open());
+   const password=await passwordDialog12(true);
+   if(!password)return;
+   await upload35({password,revision:null,docs:docs.checked},true);await draw();
+  },m.body,true);
+  node('small','Copia cifrata fino a 12 MiB. Il parcheggio resta sul dispositivo.',controls);
+  if(row){
+   action('Aggiorna con i dati locali',async()=>{
+    if(!confirm('Sostituire la copia cloud con i dati locali? '+(docs.checked?'Allegati inclusi.':'Gli allegati saranno esclusi.')))return;
+    const s=await open();if(!s)return;
+    await upload35({...s,docs:docs.checked},true);await draw();
+   },controls);
+   action('Scarica copia cifrata',async()=>{const full=await fetchCopy();await download14(full.payload,'myDriveBase-cloud-'+row.modified.slice(0,10)+'.json','application/json')},controls);
+   action('Scollega dispositivo',async()=>{session35=null;await device36(null);await draw()},controls);
+   action('Elimina copia cloud',async()=>{
+    if(!confirm('Eliminare la copia cloud? I dati locali restano sul dispositivo.'))return;
+    await cloudSave35(row.revision,null,true);session35=null;await device36(null);await draw();
+   },controls);
+  }
+  m.body.append(options);
+ };
+ await draw();
 };
 $('backupFile').onchange=async()=>{
  const file=$('backupFile').files[0];$('backupFile').value='';if(!file)return;
  return importFleet35(file,false);
 };
-async function importFleet35(file,cloud){
+async function importFleet35(file,cloud,trusted=null){
  const created=[];let b,profilePatch=null;
  try{
   b=await loadBackup25(file);if(b===null)return;
@@ -529,10 +591,11 @@ async function importFleet35(file,cloud){
   for(const v of incoming){const x=b.format==='myGarage-fleet'?{...v,format:'myGarage-backup',version:2}:v;parsed.push({data:validateCopy16(x),docs:x.version===2?await decodeDocs16(x.docs):[]})}
   const attachments=parsed.flatMap(v=>v.docs);
   const entries=parsed.reduce((n,v)=>n+(v.data.records?.length||0),0);
-  if(!confirm(['Riepilogo del backup','Veicoli: '+parsed.length,'Registrazioni: '+entries,inventory25(attachments),'','Aggiungere come nuovi veicoli? Quelli presenti rimarranno invariati.'].join('\n')))return;
+  const fresh=trusted&&!garageConfiguredVehicles().length&&!profilePatch27(garageRead('profile',{}))&&!records().length;
+  if(!fresh&&!(trusted&&garageConfiguredVehicles().length)&&!confirm(['Riepilogo del backup','Veicoli: '+parsed.length,'Registrazioni: '+entries,inventory25(attachments),'','Aggiungere come nuovi veicoli? Quelli presenti rimarranno invariati.'].join('\n')))return;
   const candidate=profileFromBackup27(b);
-  if(candidate&&confirmProfile27(candidate))profilePatch=candidate;
-  if(!candidate&&b.format==='myGarage-fleet')alert('Nessun profilo recuperabile nel file. Il profilo attuale resterà invariato.');
+  if(candidate&&(fresh||confirmProfile27(candidate)))profilePatch=candidate;
+  if(!trusted&&!candidate&&b.format==='myGarage-fleet')alert('Nessun profilo recuperabile nel file. Il profilo attuale resterà invariato.');
   for(const v of parsed){const id=garageId();created.push(id);for(const k of keys)localStorage.setItem(garageKey(k,id),JSON.stringify(v.data[k]??(k==='records'?[]:null)));await writeDocs(id,v.docs)}
   registerVehicles4518(created);
  }catch(e){
@@ -544,6 +607,9 @@ async function importFleet35(file,cloud){
   try{saveProfile27(profilePatch)}catch{alert('Veicoli importati. Per riprovare vai in Profilo → Recupera solo il profilo.')}
  }
  if(cloud&&Number.isInteger(b.favoriteIndex)&&created[b.favoriteIndex]&&!garageRead('favorite',''))garageWrite('favorite',created[b.favoriteIndex]);
+ try{if(trusted&&await cloudPayload35(trusted.docs)===trusted.previous){
+  await remember36(trusted);session35=trusted;
+ }}catch{alert("Dati recuperati. Sblocco automatico non disponibile.")}
  const first=garageConfiguredVehicles().find(v=>created.includes(v.id));
  if(first&&switchTo(first.id))return;
  draw();refresh();window.mygarageScheduleChanged?.();notify('Backup importato. I dati non configurati restano conservati.');
