@@ -402,9 +402,11 @@ function message35(text){
  if(status35?.isConnected)status35.textContent=text;
  else notify(text);
 }
+let usage372=null;
 async function cloudRead35(full=false){
  const result=await window.MG_AUTH_CLIENT.from('mdb_cloud35').select(full?'revision,modified,payload':'revision,modified').eq('user_id',MG_ACCOUNT_ID).maybeSingle();
  if(result.error)throw Error('Cloud non raggiungibile. Verifica la connessione e riprova.');
+ if(full&&result.data)usage372={revision:result.data.revision,bytes:new Blob([result.data.payload]).size};
  return result.data;
 }
 async function cloudSave35(expected,body,erase=false){
@@ -415,6 +417,7 @@ async function cloudSave35(expected,body,erase=false){
   throw Error('Copia modificata da un altro dispositivo. Salvataggio sospeso. Riapri Cloud e verifica le copie.');
  }
  if(error||!data)throw Error('Operazione cloud non confermata. Riapri Cloud e controlla la data.');
+ usage372=erase?null:{revision:data,bytes:new Blob([body]).size};
  return data;
 }
 async function cloudPayload35(docs){
@@ -547,7 +550,7 @@ window.openCloud35=async m=>{
   m.body.replaceChildren();
   m.status.textContent='Collegamento…';
   let row;
-  try{row=await cloudRead35()}
+  try{row=await cloudRead35();if(row&&usage372?.revision!==row.revision)row=await cloudRead35(true)}
   catch{m.status.textContent='Offline · dati salvati sul dispositivo';node('button','Riprova').onclick=draw;return}
   if(!m.d.isConnected)return;
   const active=row&&session35?.revision===row.revision?session35:null;
@@ -556,6 +559,9 @@ window.openCloud35=async m=>{
   const paused=state37().paused;
   m.status.textContent=paused?'Sospeso su questo dispositivo':plus===null?'Verifica del piano non disponibile':plus?'Cloud automatico · Plus':'Cloud manuale · Free';
   node('p',row?'Ultima copia · '+when:plus&&!paused?'La prima copia verrà creata quando aggiungi i dati.':'Nessuna copia cloud.');
+  const bytes=row?usage372.bytes:0;
+  node('strong','Spazio cloud · '+size25(bytes)+' di 12 MiB');
+  const bar=node('progress','');bar.max=12582912;bar.value=bytes;bar.style.cssText='width:100%;accent-color:var(--accent)';bar.setAttribute('aria-label','Spazio cloud utilizzato');
   if(notice37)node('p',notice37);
   const action=(title,fn,host=m.body,primary=false)=>{
    const b=node('button',title,host);b.type='button';b.className=primary?'primary':'secondary';
@@ -567,10 +573,6 @@ window.openCloud35=async m=>{
     finally{busy35=false;m.body.inert=false;m.close.disabled=false;m.d.oncancel=null}
    };
   };
-  const options=node('details','');
-  node('summary','Altre opzioni',options).style.cssText='padding:12px 0;cursor:pointer';
-  const controls=node('div','',options);controls.style.cssText='display:grid;gap:10px';
-  node('small','Chiave gestita con l’account. Massimo 12 MiB. Il parcheggio resta sul dispositivo.',controls);
   const open=async()=>{
    if(!row)return {managed:true,password:await key37(),revision:null,docs:false};
    if(active)return {...session35};
@@ -591,7 +593,8 @@ window.openCloud35=async m=>{
    if(changeDocs)s.docs=!active?.docs;
    await upload35(s,true);notice37='';await draw();
   };
-  action('Salva ora',()=>save(),plus?controls:m.body,!plus);
+  if(plus===false)action('Salva ora',()=>save(),m.body,true);
+  else if(row&&!active&&!paused)action('Usa i dati locali',()=>save(),m.body);
   if(active||!row){
    const included=!!active?.docs;
    node('strong',included?'Allegati inclusi nel cloud':'Allegati solo su questo dispositivo');
@@ -603,19 +606,7 @@ window.openCloud35=async m=>{
   if(plus)action(paused?'Riattiva automatico':'Sospendi su questo dispositivo',async()=>{
    if(paused){garageWrite('cloud37',{});setTimeout(sync37,100)}else pause37();
    notice37='';await draw();
-  },controls);
-  if(row){
-   action('Scarica file protetto da password',async()=>{
-    const s=await open();if(!s)return;
-    const pass=await passwordDialog12(true);if(!pass)return;
-    await download14(await MG_BACKUP_CRYPTO.encrypt(s.previous,pass),'myDriveBase-cloud-'+row.modified.slice(0,10)+'.json','application/json');
-   },controls);
-   action('Elimina copia cloud',async()=>{
-    if(!confirm('Eliminare la copia cloud? I dati locali restano sul dispositivo.'))return;
-    await cloudSave35(row.revision,null,true);pause37();await device36(null);notice37='';await draw();
-   },controls);
-  }
-  m.body.append(options);
+  },m.body);
  };
  await draw();
 };
@@ -658,6 +649,44 @@ async function importFleet35(file,cloud,trusted=null){
  if(first&&switchTo(first.id))return;
  draw();refresh();window.mygarageScheduleChanged?.();notify('Backup importato. I dati non configurati restano conservati.');
 };
+async function exportCloud372(){
+ if(busy35||privacyBusy)return alert('Salvataggio in corso. Riprova tra poco.');
+ busy35=true;
+ try{
+  const row=await cloudRead35(true);
+  if(!row)throw Error('Nessuna copia cloud disponibile.');
+  let file=row.payload;
+  if(JSON.parse(file).account37){
+   const s=await readSession37(row,false);
+   const pass=await passwordDialog12(true);
+   if(!pass)return;
+   file=await MG_BACKUP_CRYPTO.encrypt(s.previous,pass);
+  }else if(!confirm('Questo file mantiene la password della copia originale. Scaricarlo?'))return;
+  await download14(file,'myDriveBase-cloud-'+row.modified.slice(0,10)+'.json','application/json');
+ }catch(e){alert(e.message||'Esportazione non riuscita.')}
+ finally{busy35=false}
+}
+function advanced372(content,backup){
+ const section=document.createElement('details');
+ section.className='settings-block36';
+ section.innerHTML='<summary style="cursor:pointer;padding:12px 0;font-weight:700">Backup avanzato</summary><div style="display:grid;gap:12px"><p class="muted">Salva un file personale. La password del file è separata dall’accesso all’app.</p><button type="button" class="secondary" data-local372>Backup garage completo</button><button type="button" class="secondary" data-cloud372>Esporta copia cloud con password</button><button type="button" class="secondary" data-delete372>Elimina copia cloud</button></div>';
+ const local=section.querySelector('[data-local372]');
+ if(backup)local.replaceWith(backup);
+ else local.onclick=chooseBackup12;
+ section.querySelector('[data-cloud372]').onclick=exportCloud372;
+ section.querySelector('[data-delete372]').onclick=async()=>{
+  if(busy35||privacyBusy)return alert('Salvataggio in corso. Riprova tra poco.');
+  busy35=true;
+  try{
+   const row=await cloudRead35();
+   if(!row)throw Error('Nessuna copia cloud disponibile.');
+   if(!confirm('Eliminare la copia cloud e sospendere i salvataggi su questo dispositivo? I dati locali restano disponibili.'))return;
+   await cloudSave35(row.revision,null,true);pause37();await device36(null);notice37='';notify('Copia cloud eliminata');
+  }catch(e){alert(e.message||'Cancellazione non riuscita.')}
+  finally{busy35=false}
+ };
+ content.append(section);
+}
 function polishSettings36(group,name,back,top){
  const descriptions={'Aspetto e temi':'Personalizza l’aspetto dell’app e i temi automatici.','Personalizza Home':'Scegli cosa visualizzare e in quale ordine.','Il mio garage':'Gestisci i veicoli e le sezioni del garage.','Interazioni':'Personalizza il feedback dei comandi.','Dati e sicurezza':'Gestisci copie di sicurezza e memoria locale.','Informazioni':'Versione installata e aggiornamenti.','Notifiche':'Organizza i promemoria e il servizio push.'};
  group.dataset.settingsPage36=name;back.remove();top.remove();
@@ -672,9 +701,10 @@ function polishSettings36(group,name,back,top){
  }else if(name==='Il mio garage'){
  const add=children().find(n=>n.textContent.includes('Aggiungi veicolo'));if(add)block('Veicoli',[add]);block('Organizzazione',children().filter(n=>!n.classList.contains('settings-block36')));
  }else if(name==='Dati e sicurezza'){
- const head=findText('Archiviazione locale');const nodes=children();const index=nodes.indexOf(head);const backup=nodes.filter(n=>n.textContent.includes('Backup garage completo'));if(head)head.remove();
+ const head=findText('Archiviazione locale');const nodes=children();const index=nodes.indexOf(head);const backup=nodes.filter(n=>n.matches('button')&&n.textContent.includes('Backup garage completo'));if(head)head.remove();
  block('Backup e ripristino',[...nodes.slice(0,index<0?nodes.length:index).filter(n=>!backup.includes(n)),...backup]);block('Archiviazione e integrità',children().filter(n=>!n.classList.contains('settings-block36')));
   capacity25(content);
+  advanced372(content,backup[0]);
  }else if(name==='Notifiche'){const duplicate=children().find(n=>n.classList.contains('setting-row')&&n.textContent.includes('Promemoria e calendario'));if(duplicate)duplicate.remove();}
  else if(name==='Informazioni'){
  const brand=document.createElement('div');brand.className='settings-brand36';brand.innerHTML='<img src="icon.svg" alt=""><div><b>myDriveBase</b><small>Versione '+esc(BUILD)+'</small></div>';brand.querySelector('img').src=settingsAppIcon4519(document.documentElement.dataset);content.prepend(brand);block('Applicazione',children().filter(n=>n!==brand));
