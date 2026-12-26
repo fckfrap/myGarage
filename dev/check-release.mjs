@@ -26,7 +26,7 @@ const ctx={AbortController,setTimeout,clearTimeout,URL,navigator:{onLine:true},
  BUILD:'1.0.0-dev.21',updateBusy7:false};
 vm.runInNewContext([parser,comparator,updater].join('\n'),ctx);
 assert(ctx.newer7('1.0.0-dev.10','1.0.0-dev.9'));
-assert(ctx.newer7('1.0.0','1.0.0-dev.28.0'));
+assert(ctx.newer7('1.0.0','1.0.0-dev.29.0'));
 ctx.fetch=async()=>({ok:true,json:async()=>({version:v})});
 await ctx.update7(true);
 assert.equal(status.action.textContent,'Aggiorna');
@@ -144,3 +144,18 @@ const reportRows=reportEnv.fleetRows28([{id:'a'},{id:'b'}],(id,k)=>k==='auto'?{m
 assert.equal(reportRows.length,4);
 assert.equal(reportRows.reduce((n,r)=>n+r.cents,0),4468);
 assert.ok(reportEnv.fleetCsv28(reportRows).includes('"\'=Demo";"Carburante";12,34'));
+reportEnv.day=date=>Date.parse(date);
+vm.runInNewContext(['recurringAmount29','recurringDates31','recurringNext29','monthShift42','forecast42'].map(name=>{
+ const start=shell.indexOf('function '+name+'(');
+ const end=shell.indexOf('\n',start);
+ return shell.slice(start,shell[end-1]==='}'?end:shell.indexOf('\n}',start)+2);
+}).join('\n'),reportEnv);
+const plan29={id:'p',section:22,stato:'planned',data:'2027-01-31',anchor:31,ricorrenza:1,left:2,firstAmount:120,importo:80};
+const forecast29=reportEnv.fleetForecast29([{id:'a'},{id:'b'}],id=>id==='a'?[plan29,
+ {section:2,recurringId:'p',dataProgrammata:'2027-01-31',data:'2026-11-20',importo:120},
+ {section:2,data:'2026-11-01',importo:10.25}]:[plan29],'2026-12');
+assert.equal(forecast29.covered,1);
+assert.equal(forecast29.totals.length,12);
+assert.deepEqual({...forecast29.totals[0]},{month:'2027-01',fixed:12000,variable:1025});
+assert.equal(forecast29.totals[1].fixed,16000);
+assert.equal(forecast29.totals[2].fixed,0);

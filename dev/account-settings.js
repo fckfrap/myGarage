@@ -25,6 +25,37 @@ function fleetCsv28(rows){
  const quote=x=>'"'+String(x).replace(/^[\s]*[=+@-]/,"'$&").replaceAll('"','""')+'"';
  return '\ufeffData;Veicolo;Categoria;Euro\r\n'+rows.map(r=>[quote(r.date),quote(r.vehicle),quote(r.category),(r.cents/100).toFixed(2).replace('.',',')].join(';')).join('\r\n');
 }
+function fleetForecast29(cars,read,month){
+ const totals=Array.from({length:12},(_,i)=>({month:monthShift42(month,i+1),fixed:0,variable:0}));
+ let covered=0;
+ for(const {id} of cars){
+  const records=read(id,'records',[]);
+  if(!Array.isArray(records))continue;
+  const forecast=forecast42(records,month);
+  if(forecast.months)covered++;
+  forecast.rows.forEach((row,i)=>{
+   totals[i].fixed+=Math.round(row.recurring*100);
+   totals[i].variable+=Math.round(row.variable*100);
+  });
+ }
+ return {totals,covered};
+}
+function showForecast29(host,month){
+ const cars=garageConfiguredVehicles();
+ if(!cars.length)return;
+ const {totals,covered}=fleetForecast29(cars,garageVehicleRead,month);
+ const annual=totals.reduce((sum,r)=>sum+r.fixed+r.variable,0);
+ const details=make('details');
+ details.append(make('summary','','Prossimi 12 mesi · '+euro14(annual/100)),
+  make('p','muted','Dal mese prossimo. Stima basata sulle scadenze ricorrenti ancora da pagare e sulla media mensile delle altre spese dalla prima registrazione negli ultimi 6 mesi conclusi.'),
+  make('p','muted','Veicoli con storico utile per la media · '+covered+' su '+cars.length+'. Per gli altri sono incluse solo le ricorrenze note.'));
+ for(const row of totals){
+  const title=new Date(row.month+'-01T12:00:00').toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+  details.append(make('strong','',title+' · '+euro14((row.fixed+row.variable)/100)),
+   make('p','muted','Ricorrenti '+euro14(row.fixed/100)+' · Variabili '+euro14(row.variable/100)));
+ }
+ host.append(details);
+}
 function report28(plus){
  const m=modal('Spese del garage'),month=localDate().slice(0,7);
  const rows=fleetRows28(garageConfiguredVehicles(),garageVehicleRead);
@@ -42,10 +73,17 @@ function report28(plus){
   for(const r of visible){total+=r.cents;totals.set(r.vehicle,(totals.get(r.vehicle)||0)+r.cents)}
   list.replaceChildren(make('h3','',euro14(total/100)),make('p','muted',visible.length?'Spese registrate per veicolo':'Nessuna spesa registrata nel periodo.'));
   for(const [name,value] of totals)list.append(make('p','',name+' · '+euro14(value/100)));
+  if(plus&&visible.length){
+   const categories=new Map();
+   for(const r of visible)categories.set(r.category,(categories.get(r.category)||0)+r.cents);
+   list.append(make('h3','','Ripartizione delle spese'));
+   for(const [category,value] of categories)list.append(make('p','',category+' · '+euro14(value/100)));
+  }
   csv.disabled=!visible.length;
   csv.onclick=()=>download14(fleetCsv28(visible),'garage-'+(select.value||'storico')+'.csv','text/csv;charset=utf-8');
  };
  select.onchange=draw;draw();
+ if(plus)showForecast29(m.body,month);
 }
 async function readGrant(table,columns){
  const result=await client.from(table).select(columns).eq('user_id',window.MG_VERIFIED_ACCOUNT).maybeSingle();
@@ -67,7 +105,7 @@ window.showPlan27=async page=>{
   box.append(make('strong','founder-badge27','Founder'),make('h3','','myDriveBase+'),make('p','muted','A vita · 0 € · Nessun rinnovo'),make('p','','Veicoli illimitati, accesso anticipato e nessuna pubblicità.'));
  }
  if(plan.status==='fulfilled'&&!plan.value.plus){
-  box.append(make('h3','','Free'),make('p','muted','Riepilogo del mese corrente. Con myDriveBase+ puoi consultare lo storico del garage ed esportarlo in CSV. Abbonamenti non ancora disponibili.'));
+  box.append(make('h3','','Free'),make('p','muted','Riepilogo del mese corrente. Con myDriveBase+ puoi vedere storico, categorie e previsioni annuali del garage ed esportare le spese in CSV. Abbonamenti non ancora disponibili.'));
  }
  const report=make('button','secondary','Spese del garage');
  report.type='button';
@@ -91,4 +129,4 @@ window.showPlan27=async page=>{
  if(plan.status==='rejected')box.append(make('p','muted','Verifica del piano non disponibile. Riapri il profilo per riprovare.'));
  box.hidden=!box.childElementCount;
 };
-window.mountAccount15=function(p){if(!p)return;if(!p.querySelector('.mg-account-fields')){const fields=make('div','mg-account-fields');function datum(label){const r=make('div','setting-row');const b=make('b','','Caricamento…');r.append(make('span','',label),b);fields.append(r);return b}const email=datum('Email account'),verified=datum('Verifica email'),created=datum('Account creato'),two=datum('2FA');const panel=make('section','mg-profile-account');panel.setAttribute('aria-label','Account e sicurezza');panel.append(make('h2','','Account e sicurezza'),fields);p.append(panel);row(panel,'Modifica password','Sicurezza account',password);row(panel,'Rivedi introduzione','Scopri le funzioni di myDriveBase',()=>location.replace('onboarding.html?replay=1&v=28.0'));row(panel,'Autenticazione a due fattori','App autenticatore',mfa);row(panel,'Esci dall’account','I dati restano su questo dispositivo',()=>window.MG_LOGOUT13(),true);client.auth.getUser().then(r=>{const u=check(r).user;email.textContent=u.email||'—';verified.textContent=u.email_confirmed_at?'Verificata':'Non verificata';created.textContent=u.created_at?new Date(u.created_at).toLocaleDateString('it-IT'):'—'}).catch(()=>{email.textContent=verified.textContent=created.textContent='Non disponibile'});factors().then(f=>two.textContent=f.length?'Attiva':'Disattivata').catch(()=>two.textContent='Non disponibile')}};})();
+window.mountAccount15=function(p){if(!p)return;if(!p.querySelector('.mg-account-fields')){const fields=make('div','mg-account-fields');function datum(label){const r=make('div','setting-row');const b=make('b','','Caricamento…');r.append(make('span','',label),b);fields.append(r);return b}const email=datum('Email account'),verified=datum('Verifica email'),created=datum('Account creato'),two=datum('2FA');const panel=make('section','mg-profile-account');panel.setAttribute('aria-label','Account e sicurezza');panel.append(make('h2','','Account e sicurezza'),fields);p.append(panel);row(panel,'Modifica password','Sicurezza account',password);row(panel,'Rivedi introduzione','Scopri le funzioni di myDriveBase',()=>location.replace('onboarding.html?replay=1&v=29.0'));row(panel,'Autenticazione a due fattori','App autenticatore',mfa);row(panel,'Esci dall’account','I dati restano su questo dispositivo',()=>window.MG_LOGOUT13(),true);client.auth.getUser().then(r=>{const u=check(r).user;email.textContent=u.email||'—';verified.textContent=u.email_confirmed_at?'Verificata':'Non verificata';created.textContent=u.created_at?new Date(u.created_at).toLocaleDateString('it-IT'):'—'}).catch(()=>{email.textContent=verified.textContent=created.textContent='Non disponibile'});factors().then(f=>two.textContent=f.length?'Attiva':'Disattivata').catch(()=>two.textContent='Non disponibile')}};})();
