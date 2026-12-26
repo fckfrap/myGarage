@@ -26,7 +26,7 @@ const ctx={AbortController,setTimeout,clearTimeout,URL,navigator:{onLine:true},
  BUILD:'1.0.0-dev.21',updateBusy7:false};
 vm.runInNewContext([parser,comparator,updater].join('\n'),ctx);
 assert(ctx.newer7('1.0.0-dev.10','1.0.0-dev.9'));
-assert(ctx.newer7('1.0.0','1.0.0-dev.27.2'));
+assert(ctx.newer7('1.0.0','1.0.0-dev.27.3'));
 ctx.fetch=async()=>({ok:true,json:async()=>({version:v})});
 await ctx.update7(true);
 assert.equal(status.action.textContent,'Aggiorna');
@@ -133,3 +133,5 @@ const patch27=profileEnv.profileFromBackup27({...fleet27,profile:{nickname:'Demo
 profileEnv.saveProfile27(patch27);
 assert.deepEqual({...savedProfile},{name:'Test',surname:'Backup',photo:'existing',nickname:'Demo'});
 console.log('Ripristino parziale profilo verificato');
+assert.equal(profileEnv.profileFromBackup27({format:'myGarage-backup',version:1,profile:{name:'Ignored'}}),null);
+assert.deepEqual({...profileEnv.profileFromBackup27({format:'myGarage-privacy-export',version:1,local:{profile:{name:'Demo',founder:true}}})},{name:'Demo'});

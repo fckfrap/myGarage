@@ -34,8 +34,12 @@ function normalizeProfile4526(value){
  return {name:profileText4526(p.name),surname:profileText4526(p.surname),nickname:profileText4526(p.nickname,40),identity45:validIdentity45(p.identity45,true),photo:profilePhoto4526(p.photo),greeting:['name','nickname','full','none'].includes(p.greeting)?p.greeting:'name',homeAvatar:p.homeAvatar===true};
 }
 function profileFromBackup27(b){
- if(b?.format!=='myGarage-fleet'||b.version!==1||!Array.isArray(b.vehicles))return null;
- const raw=b.profile;
+ if(b?.version!==1)return null;
+ if(b.format==='myGarage-privacy-export')return profilePatch27(b.local?.profile);
+ if(b.format==='myGarage-fleet'&&Array.isArray(b.vehicles))return profilePatch27(b.profile);
+ return null;
+}
+function profilePatch27(raw){
  if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;
  const normalized=normalizeProfile4526(raw),patch={};
  for(const k of ['name','surname','nickname','photo'])if(normalized[k])patch[k]=normalized[k];
@@ -47,7 +51,7 @@ function profileFromBackup27(b){
 }
 function confirmProfile27(patch){
  const preview=[patch.name,patch.surname,patch.nickname].filter(Boolean).join(' · ');
- return confirm(['Recuperare il profilo dal backup?',preview||'Personalizzazioni del profilo','I dati presenti nel file sostituiranno i campi corrispondenti del profilo locale. I campi mancanti resteranno invariati.'].join('\n\n'));
+ return confirm(['Importare il profilo in questo account?',preview||'Personalizzazioni del profilo','I dati recuperati sostituiranno i campi corrispondenti del profilo locale. I campi mancanti resteranno invariati.'].join('\n\n'));
 }
 function saveProfile27(patch){
  const next={...garageRead('profile',{}),...patch};
@@ -385,7 +389,7 @@ function buildProfilePage4526(shell,root,openers,rootIcon){
  '<section class="settings-block36"><h3>Personalizza il saluto</h3><label>Nome mostrato nella Home<select name="greeting"><option value="name">Nome</option><option value="nickname">Soprannome</option><option value="full">Nome e cognome</option><option value="none">Solo saluto</option></select></label><label class="setting-row"><span>Mostra avatar nella Home</span><input type="checkbox" class="switch" name="homeAvatar"></label><p class="muted">Il saluto segue la visibilità scelta in Personalizza Home.</p><div class="profile-greet-preview4526"><span class="mg-profile-avatar" aria-hidden="true"></span><b></b></div></section>'+
  '<button type="submit" class="primary profile-save4526">Salva profilo</button><p class="muted" role="status" data-profile-status></p></form>'+
  '<section class="settings-block36 profile-garage4526"><h3>Il tuo garage</h3><div class="profile-garage-stats4526"><div><small>Veicoli registrati</small><b data-count></b></div><div><small>Preferito</small><b data-favorite></b></div></div></section>'+
- '<button type="button" class="secondary" data-restore-profile>Recupera solo il profilo</button><input type="file" accept=".json,application/json" hidden data-profile-backup><p class="muted">Usa il backup completo senza aggiungere altri veicoli.</p><p class="muted profile-local-note4527">Profilo salvato sul dispositivo e incluso nel backup completo.</p></div>';
+ '<button type="button" class="secondary" data-restore-profile>Recupera solo il profilo</button><input type="file" accept=".json,application/json" hidden data-profile-backup><p class="muted">Scegli myGarage-garage-…json oppure una copia dei dati personali. I veicoli restano invariati.</p><button type="button" class="secondary" data-local-profile>Cerca il profilo di myGarage</button><p class="muted">Funziona solo se le due app condividono lo stesso archivio locale.</p><p class="muted profile-local-note4527">Profilo salvato sul dispositivo e incluso nel backup completo.</p></div>';
  shell.append(page);
  const form=page.querySelector('form'),file=form.querySelector('[data-profile-file]'),save=form.querySelector('[type=submit]'),status=form.querySelector('[data-profile-status]');
  const icons=form.querySelector('.profile-icons4526'),colors=form.querySelector('.profile-colors4526');
@@ -420,6 +424,21 @@ function buildProfilePage4526(shell,root,openers,rootIcon){
   const cars=garageConfiguredVehicles(),fav=garageRead('favorite','');page.querySelector('[data-count]').textContent=String(cars.length);page.querySelector('[data-favorite]').textContent=cars.some(v=>v.id===fav)?nameOf(fav):'Non impostato';
  };
  const restore=page.querySelector('[data-restore-profile]'),picker=page.querySelector('[data-profile-backup]');
+ const applyProfile=patch=>{
+   if(!confirmProfile27(patch))return;
+   saveProfile27(patch);
+   populate();paintProfileEntry4526(root);updateGreeting1731();
+   status.textContent='Profilo recuperato e salvato su questo dispositivo.';
+   notify('Profilo recuperato');
+ };
+ page.querySelector('[data-local-profile]').onclick=()=>{
+  if(loading||restore.disabled||!confirm('Cercare il profilo personale di myGarage in questo browser? Continua solo se è il tuo dispositivo. Potrai confermare prima di salvare.'))return;
+  try{
+   const patch=profilePatch27(JSON.parse(localStorage.getItem('mygarage:profile')));
+   if(!patch){alert('Profilo non trovato in questo browser. Apri la versione originale di myGarage e crea un “Backup garage completo” (myGarage-garage-…json).');return}
+   applyProfile(patch);
+  }catch{alert('Impossibile leggere o salvare il profilo locale. Controlla lo spazio disponibile o prova con il file JSON.')}
+ };
  restore.onclick=()=>picker.click();
  picker.onchange=async()=>{
   const backup=picker.files[0];picker.value='';if(!backup||loading)return;
@@ -429,12 +448,12 @@ function buildProfilePage4526(shell,root,openers,rootIcon){
    const source=await loadBackup25(backup);
    if(!source||token!==loadId||!page.isConnected)return;
    const patch=profileFromBackup27(source);
-   if(!patch){alert('Nessun profilo recuperabile. Scegli il file JSON creato con “Backup garage completo” nella versione originale.');return}
-   if(!confirmProfile27(patch))return;
-   saveProfile27(patch);
-   populate();paintProfileEntry4526(root);updateGreeting1731();
-   status.textContent='Profilo recuperato e salvato su questo dispositivo.';
-   notify('Profilo recuperato');
+   if(!patch){
+    const reason=source.format==='myGarage-backup'?'Il backup del singolo veicolo non contiene il profilo.':
+     source.version===1&&['myGarage-fleet','myGarage-privacy-export'].includes(source.format)?'In questa copia il profilo è vuoto o non leggibile.':'Formato del file non riconosciuto.';
+    alert(reason+' In myGarage controlla il profilo, salvalo e scegli “Backup garage completo” (myGarage-garage-…json).');return
+   }
+   applyProfile(patch);
   }catch(e){alert('Recupero profilo: '+(e.message||'verifica il file e lo spazio disponibile.'))}
   finally{restore.disabled=false}
  };
