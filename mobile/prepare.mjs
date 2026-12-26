@@ -46,6 +46,7 @@ patch(android+'AndroidManifest.xml','<application','<uses-permission android:nam
 patch(android+'AndroidManifest.xml','android:launchMode="singleTask"','android:windowSoftInputMode="adjustResize" android:launchMode="singleTask"');
 patch(res+'values/ic_launcher_background.xml','#FFFFFF','#060C1B');
 patch(ios+'Info.plist','<dict>','<dict>\n<key>NSLocationWhenInUseUsageDescription</key><string>Usa la posizione per salvare il parcheggio o ritrovare il veicolo quando lo richiedi.</string>');
+patch(ios+'Info.plist','<key>NSLocationWhenInUseUsageDescription</key>','<key>NSCameraUsageDescription</key><string>Scatta una foto della ricevuta per compilare una spesa.</string>\n<key>NSPhotoLibraryUsageDescription</key><string>Scegli una foto della ricevuta da leggere sul dispositivo.</string>\n<key>NSLocationWhenInUseUsageDescription</key>');
 const icon=size=>sharp('www/icon.svg',{density:288}).resize(size,size).removeAlpha();
 await icon(1024).toFile(assets+'AppIcon.appiconset/AppIcon-512@2x.png');
 for(const f of globSync(res+'mipmap-*/*.png')){

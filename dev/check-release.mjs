@@ -26,7 +26,7 @@ const ctx={AbortController,setTimeout,clearTimeout,URL,navigator:{onLine:true},
  BUILD:'1.0.0-dev.21',updateBusy7:false};
 vm.runInNewContext([parser,comparator,updater].join('\n'),ctx);
 assert(ctx.newer7('1.0.0-dev.10','1.0.0-dev.9'));
-assert(ctx.newer7('1.0.0','1.0.0-dev.38.0'));
+assert(ctx.newer7('1.0.0','1.0.0-dev.39.0'));
 ctx.fetch=async()=>({ok:true,json:async()=>({version:v})});
 await ctx.update7(true);
 assert.equal(status.action.textContent,'Aggiorna');
@@ -267,3 +267,9 @@ assert.ok(Math.abs(insight38.reference.delta-3.2)<1e-8);
 assert.equal(env38.intervals38(fuel38.slice(0,2)).current,undefined);
 assert.equal(env38.intervals38(fuel38.toReversed()).error,true);
 assert.equal(env38.intervals38([...fuel38,fill38(1300,5,11),fill38(1600,12,24),fill38(2000,22,44)]).reference.count,3);
+const ocr39={window:{},document:{baseURI:'https://example.org/dev/'},URL,localDate:()=>'2026-12-26'};
+vm.runInNewContext(file('receipt39.js'),ocr39);
+const parse39=ocr39.parseReceipt39;
+assert.deepEqual({...parse39('OFFICINA ROMA\n26/12/26\nSUBTOTALE 90,00\nTOTALE IVA 20,00\nTOTALE EURO 1.234,56\nRESTO 0,00')},{descrizione:'OFFICINA ROMA',data:'2026-12-26',importo:'1234.56'});
+assert.equal(parse39('TOTALE 14,00\nTOTALE 15,00').importo,undefined);
+assert.equal(parse39('31/02/2026').data,undefined);

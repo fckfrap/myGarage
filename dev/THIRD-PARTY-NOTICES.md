@@ -15,3 +15,6 @@ Testi delle licenze e avvisi inclusi in [licenses.html](licenses.html). La licen
 - @supabase/storage-js 2.7.1 · Apache 2.0 (file LICENSE) / MIT (metadati)
 - @supabase/node-fetch 2.6.15 · MIT
 - ws 8.23.4 · MIT
+
+## OCR per ricevute
+Tesseract.js 7.0.0, tesseract.js-core 7.0.0 (build LSTM) e tessdata_fast eng sono distribuiti localmente. Licenza Apache 2.0 e avvisi delle dipendenze in LICENSES/OCR.txt e nei file LICENSE.txt in vendor/ocr39.
