@@ -92,7 +92,9 @@ async function readGrant(table,columns){
 }
 window.myDriveBasePlan=async()=>{
  const founder=!!await readGrant('mdb_founder','granted_at');
- return {founder,plus:founder,earlyAccess:founder,adFree:founder,unlimitedVehicles:founder};
+ const subscriptions=founder?[]:check(await client.rpc('mdb_plan32'));
+ const plus=founder||subscriptions.some(s=>s.state==='active');
+ return {founder,plus,subscriptions,earlyAccess:founder,adFree:plus,unlimitedVehicles:plus};
 };
 window.showPlan27=async page=>{
  page.querySelector('.founder27')?.remove();
@@ -107,9 +109,44 @@ window.showPlan27=async page=>{
  if(plan.status==='fulfilled'&&!plan.value.plus){
   box.append(make('h3','','Free'),make('p','muted','Riepilogo del mese corrente. Con myDriveBase+ puoi vedere storico, categorie e previsioni annuali del garage ed esportare le spese in CSV. Abbonamenti non ancora disponibili.'));
  }
+ if(plan.value?.plus&&!plan.value.founder)box.append(make('h3','','myDriveBase+'));
+ const manage=make('button','secondary','Piano e abbonamenti');
+ manage.type='button';
+ manage.onclick=()=>{
+  const m=modal('Piano e abbonamenti'),p=plan.value;
+  m.body.append(make('h3','',!p?'Verifica non disponibile':p.founder?'Founder · Plus a vita':p.plus?'myDriveBase+':'Free'));
+  if(p?.founder)m.body.append(make('p','','Accesso gratuito a vita. Nessun rinnovo.'));
+  for(const s of p?.subscriptions||[]){
+   const apple=s.store==='apple',store=apple?'App Store':'Google Play';
+   const label=s.state==='revoked'?'Revocato':s.state==='expired'?'Scaduto il ':s.auto_renew?'Rinnovo previsto il ':'Attivo fino al ';
+   m.body.append(make('strong','',store+' · '+(s.period==='annual'?'Annuale':'Mensile')),
+    make('p','',label+(s.state==='revoked'?'':new Date(s.expires_at).toLocaleString('it-IT'))));
+   const link=make('a','secondary','Gestisci su '+store);
+   link.target='_blank';link.rel='noopener noreferrer';
+   link.href=apple?'https://apps.apple.com/account/subscriptions':'https://play.google.com/store/account/subscriptions';
+   m.body.append(link);
+  }
+  m.body.append(make('h3','','Free'),make('p','','Riepilogo del mese corrente, manutenzione intelligente e report PDF del veicolo.'),
+   make('h3','','myDriveBase+'),make('p','','Anche storico del garage, spese per categoria, previsioni a 12 mesi ed esportazione CSV del garage.'),
+   make('p','muted','Mensile e annuale · Acquisti non disponibili in questa versione.'));
+  const refresh=make('button','secondary','Aggiorna stato');
+  refresh.type='button';
+  refresh.onclick=()=>{m.d.close();window.showPlan27(page)};
+  m.actions.prepend(refresh);
+ };
+ box.append(manage);
  const report=make('button','secondary','Spese del garage');
  report.type='button';
- report.onclick=()=>report28(!!plan.value?.plus);
+ report.onclick=async()=>{
+  if(!plan.value?.plus||plan.value.founder)return report28(!!plan.value?.plus);
+  report.disabled=true;
+  try{
+   const current=await window.myDriveBasePlan();
+   if(box.isConnected&&current.plus)report28(true);
+   else if(box.isConnected)window.showPlan27(page);
+  }catch{if(box.isConnected)report28(false)}
+  finally{report.disabled=false}
+ };
  box.append(report);
  if(panel.value){
   const button=make('button','secondary','Pannello privato');
@@ -129,4 +166,4 @@ window.showPlan27=async page=>{
  if(plan.status==='rejected')box.append(make('p','muted','Verifica del piano non disponibile. Riapri il profilo per riprovare.'));
  box.hidden=!box.childElementCount;
 };
-window.mountAccount15=function(p){if(!p)return;if(!p.querySelector('.mg-account-fields')){const fields=make('div','mg-account-fields');function datum(label){const r=make('div','setting-row');const b=make('b','','Caricamento…');r.append(make('span','',label),b);fields.append(r);return b}const email=datum('Email account'),verified=datum('Verifica email'),created=datum('Account creato'),two=datum('2FA');const panel=make('section','mg-profile-account');panel.setAttribute('aria-label','Account e sicurezza');panel.append(make('h2','','Account e sicurezza'),fields);p.append(panel);row(panel,'Modifica password','Sicurezza account',password);row(panel,'Rivedi introduzione','Scopri le funzioni di myDriveBase',()=>location.replace('onboarding.html?replay=1&v=31.0'));row(panel,'Autenticazione a due fattori','App autenticatore',mfa);row(panel,'Esci dall’account','I dati restano su questo dispositivo',()=>window.MG_LOGOUT13(),true);client.auth.getUser().then(r=>{const u=check(r).user;email.textContent=u.email||'—';verified.textContent=u.email_confirmed_at?'Verificata':'Non verificata';created.textContent=u.created_at?new Date(u.created_at).toLocaleDateString('it-IT'):'—'}).catch(()=>{email.textContent=verified.textContent=created.textContent='Non disponibile'});factors().then(f=>two.textContent=f.length?'Attiva':'Disattivata').catch(()=>two.textContent='Non disponibile')}};})();
+window.mountAccount15=function(p){if(!p)return;if(!p.querySelector('.mg-account-fields')){const fields=make('div','mg-account-fields');function datum(label){const r=make('div','setting-row');const b=make('b','','Caricamento…');r.append(make('span','',label),b);fields.append(r);return b}const email=datum('Email account'),verified=datum('Verifica email'),created=datum('Account creato'),two=datum('2FA');const panel=make('section','mg-profile-account');panel.setAttribute('aria-label','Account e sicurezza');panel.append(make('h2','','Account e sicurezza'),fields);p.append(panel);row(panel,'Modifica password','Sicurezza account',password);row(panel,'Rivedi introduzione','Scopri le funzioni di myDriveBase',()=>location.replace('onboarding.html?replay=1&v=32.0'));row(panel,'Autenticazione a due fattori','App autenticatore',mfa);row(panel,'Esci dall’account','I dati restano su questo dispositivo',()=>window.MG_LOGOUT13(),true);client.auth.getUser().then(r=>{const u=check(r).user;email.textContent=u.email||'—';verified.textContent=u.email_confirmed_at?'Verificata':'Non verificata';created.textContent=u.created_at?new Date(u.created_at).toLocaleDateString('it-IT'):'—'}).catch(()=>{email.textContent=verified.textContent=created.textContent='Non disponibile'});factors().then(f=>two.textContent=f.length?'Attiva':'Disattivata').catch(()=>two.textContent='Non disponibile')}};})();

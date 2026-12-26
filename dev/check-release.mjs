@@ -26,7 +26,7 @@ const ctx={AbortController,setTimeout,clearTimeout,URL,navigator:{onLine:true},
  BUILD:'1.0.0-dev.21',updateBusy7:false};
 vm.runInNewContext([parser,comparator,updater].join('\n'),ctx);
 assert(ctx.newer7('1.0.0-dev.10','1.0.0-dev.9'));
-assert(ctx.newer7('1.0.0','1.0.0-dev.31.0'));
+assert(ctx.newer7('1.0.0','1.0.0-dev.32.0'));
 ctx.fetch=async()=>({ok:true,json:async()=>({version:v})});
 await ctx.update7(true);
 assert.equal(status.action.textContent,'Aggiorna');
@@ -110,16 +110,26 @@ console.log('Pagine informative e collegamenti locali verificati');
 const planSource=file('account-settings.js').split('async function readGrant')[1].split('window.showPlan27=')[0];
 for(const granted of [true,false]){
  const window={MG_VERIFIED_ACCOUNT:'test'};
- const client={from(table){
+ const client={rpc:async name=>{assert.equal(name,'mdb_plan32');assert.ok(!granted);return {data:[]}},from(table){
   assert.equal(table,'mdb_founder');
   return {select:()=>({eq:(key,id)=>{
    assert.equal(key,'user_id');assert.equal(id,'test');
    return {maybeSingle:async()=>({data:granted?{granted_at:'test'}:null})};
   }})};
  }};
- vm.runInNewContext('async function readGrant'+planSource,{window,client});
+ vm.runInNewContext('async function readGrant'+planSource,{window,client,check:r=>{if(r.error)throw r.error;return r.data}});
  const result=await window.myDriveBasePlan();
  for(const key of ['founder','plus','adFree','earlyAccess','unlimitedVehicles'])assert.equal(result[key],granted);
+ if(!granted){
+  for(const state of ['active','expired','revoked']){
+   client.rpc=async()=>({data:[{state,auto_renew:false}]});
+   const plan=await window.myDriveBasePlan();
+   assert.equal(plan.plus,state==='active');
+   assert.equal(plan.founder,false);
+  }
+  client.rpc=async()=>({error:Error('offline')});
+  await assert.rejects(window.myDriveBasePlan(),/offline/);
+ }
 }
 
 let savedProfile={name:'Test',photo:'existing'};
