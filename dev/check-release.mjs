@@ -26,7 +26,7 @@ const ctx={AbortController,setTimeout,clearTimeout,URL,navigator:{onLine:true},
  BUILD:'1.0.0-dev.21',updateBusy7:false};
 vm.runInNewContext([parser,comparator,updater].join('\n'),ctx);
 assert(ctx.newer7('1.0.0-dev.10','1.0.0-dev.9'));
-assert(ctx.newer7('1.0.0','1.0.0-dev.32.0'));
+assert(ctx.newer7('1.0.0','1.0.0-dev.33.0'));
 ctx.fetch=async()=>({ok:true,json:async()=>({version:v})});
 await ctx.update7(true);
 assert.equal(status.action.textContent,'Aggiorna');
@@ -193,3 +193,20 @@ for(const count of [0,10]){
  assert.equal(pdf.includes('534543524554'),false);
  assert.ok(pdf.includes(count?'3132352e30302080':'302e30302080'));
 }
+const plus33={window:{},isRecordedCost4518:reportEnv.isRecordedCost4518};
+const settings33=file('account-settings.js');
+vm.runInNewContext(settings33.slice(settings33.indexOf('async function checkCapacity33'),settings33.indexOf('function insights33')),plus33);
+await plus33.checkCapacity33(1,1);
+await assert.rejects(plus33.checkCapacity33(1,2,async()=>({unlimitedVehicles:false})),/2 veicoli/);
+await plus33.checkCapacity33(3,5,async()=>({unlimitedVehicles:true}));
+await assert.rejects(plus33.checkCapacity33(2,1,async()=>{throw Error()}),/online/);
+const period33=[{data:'2026-01-01',km:2000},{data:'2026-03-01',km:3000}];
+const stats33=plus33.ownership33([{section:2,data:'2026-01-15',importo:100},{section:2,data:'2026-01-15',categoria:'Finanziamento',importo:300},{section:2,data:'2025-11-11',importo:800}],period33);
+assert.equal(stats33.cents,10000);
+assert.equal(plus33.ownership33([],period33.slice(1)),null);
+const estimate33=plus33.scenario33(stats33,10000,9600,0.25,20000);
+assert.equal(estimate33.delta,5000);
+assert.equal(estimate33.unit,0.5);
+plus33.monthShift42=reportEnv.monthShift42;
+assert.equal(plus33.savings33([], '2027-01'),null);
+assert.equal(plus33.savings33(['2026-11','2026-12','2027-01'].map((m,i)=>({category:'Carburante',date:m+'-01',cents:100*(i+1)})),'2027-01')[0].delta,100);
