@@ -26,7 +26,7 @@ const ctx={AbortController,setTimeout,clearTimeout,URL,navigator:{onLine:true},
  BUILD:'1.0.0-dev.21',updateBusy7:false};
 vm.runInNewContext([parser,comparator,updater].join('\n'),ctx);
 assert(ctx.newer7('1.0.0-dev.10','1.0.0-dev.9'));
-assert(ctx.newer7('1.0.0','1.0.0-dev.34.0'));
+assert(ctx.newer7('1.0.0','1.0.0-dev.35.0'));
 ctx.fetch=async()=>({ok:true,json:async()=>({version:v})});
 await ctx.update7(true);
 assert.equal(status.action.textContent,'Aggiorna');
@@ -210,3 +210,24 @@ assert.equal(estimate33.unit,0.5);
 plus33.monthShift42=reportEnv.monthShift42;
 assert.equal(plus33.savings33([], '2027-01'),null);
 assert.equal(plus33.savings33(['2026-11','2026-12','2027-01'].map((m,i)=>({category:'Carburante',date:m+'-01',cents:100*(i+1)})),'2027-01')[0].delta,100);
+const env35={...backupEnv,MG_ACCOUNT_ID:'account-test',privacyBusy:false,garageVehicles:[{id:'slot'},{id:'a'}],garageRead:()=> 'a',
+ buildFleet34:async docs=>JSON.stringify({format:'myGarage-fleet',version:1,profile:{name:'Demo'},vehicles:[
+ {data:{},docs:[]},{data:{auto:{modello:'Panda'},parking165:{lat:123}},docs:docs?[{name:'example'}]:[]}]}),
+ window:{MG_AUTH_CLIENT:{rpc:async(name,args)=>{
+  assert.equal(name,'mdb_save35');assert.equal(args.owner_id,'account-test');
+  assert.ok(!args.body.includes('Panda'));return {data:'rev1'};
+ }}},document:{hidden:false},navigator:{onLine:true},notify:()=>{}};
+vm.createContext(env35);
+vm.runInContext(garage.slice(garage.indexOf('let session35='),garage.indexOf('setInterval(tick35')),env35);
+const sessionTest35={password:'example-test-only',revision:null,docs:true};
+await env35.upload35(sessionTest35,true);
+assert.equal(sessionTest35.revision,'rev1');
+const fleet35=JSON.parse(sessionTest35.previous);
+assert.equal(fleet35.vehicles.length,1);
+assert.equal(fleet35.favoriteIndex,0);
+assert.equal(fleet35.vehicles[0].data.parking165,null);
+assert.equal(fleet35.vehicles[0].docs.length,1);
+assert.equal(JSON.parse(await env35.cloudPayload35(false)).vehicles[0].docs.length,0);
+env35.window.MG_AUTH_CLIENT.rpc=async()=>({error:{message:'cloud_conflict'}});
+await assert.rejects(env35.cloudSave35('old','example'),/sospeso/);
+assert.equal(vm.runInContext('session35',env35),null);

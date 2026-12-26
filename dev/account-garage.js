@@ -217,6 +217,8 @@ async function privacyErase(){
  if(privacyBusy)return;
  if(!confirm('Eliminare tutti i veicoli, il profilo, le registrazioni e i documenti locali di questo account? L’account online e le eventuali iscrizioni push precedenti resteranno invariati. Questa operazione è irreversibile.'))return;
  if(prompt('Per confermare, digita ELIMINA')!=='ELIMINA')return;
+ if(busy35){alert("Attendi la fine del salvataggio cloud.");return}
+ session35=null;
  privacyBusy=true;
  try{
   if(typeof window.mygarageDisablePushForPrivacy!=='function')throw Error('Servizio push non pronto. Riapri l’app.');
@@ -235,7 +237,7 @@ function privacyCenter(host){if(!host)return;
  const shell=$('content').querySelector('.settings-shell')||$('content');
  if(shell.querySelector('#privacyCenter11'))return;
  const box=document.createElement('section');box.id='privacyCenter11';box.className='setting-group';
- box.innerHTML='<h2>Privacy e dati personali</h2><p class="muted">I dati del garage restano sul dispositivo. Alcune funzioni facoltative comunicano con servizi esterni.</p><div class="actions"><a class="secondary" href="privacy.html" target="_blank" rel="noopener noreferrer">Informativa privacy (bozza)</a><button type="button" class="secondary" id="privacyPermissions11">Stato autorizzazioni</button><button type="button" class="secondary" id="privacyMaps11">Revoca mappe per tutti i veicoli</button><button type="button" class="secondary" id="privacyPush11">Disattiva notifiche push</button><button type="button" class="secondary" id="privacyExport11">Esporta dati personali</button><button type="button" class="secondary" id="privacyBackup11">Backup ripristinabile del garage</button><button type="button" class="secondary danger" id="privacyErase11">Elimina il garage da questo dispositivo</button><a class="secondary" href="privacy.html#cancellazione">Dati locali e account online</a></div><p class="muted" id="privacyStatus11" role="status"></p><p class="muted">Le autorizzazioni del sistema operativo si revocano dalle impostazioni di iOS, Android o del browser. L’esportazione dei dati personali è in chiaro; per il backup puoi scegliere la protezione con password.</p>';
+ box.innerHTML='<h2>Privacy e dati personali</h2><p class="muted">Il garage è locale. Puoi attivare una copia cloud cifrata dal profilo. Alcune funzioni facoltative comunicano con servizi esterni.</p><div class="actions"><a class="secondary" href="privacy.html" target="_blank" rel="noopener noreferrer">Informativa privacy (bozza)</a><button type="button" class="secondary" id="privacyPermissions11">Stato autorizzazioni</button><button type="button" class="secondary" id="privacyMaps11">Revoca mappe per tutti i veicoli</button><button type="button" class="secondary" id="privacyPush11">Disattiva notifiche push</button><button type="button" class="secondary" id="privacyExport11">Esporta dati personali</button><button type="button" class="secondary" id="privacyBackup11">Backup ripristinabile del garage</button><button type="button" class="secondary danger" id="privacyErase11">Elimina il garage da questo dispositivo</button><a class="secondary" href="privacy.html#cancellazione">Dati locali e account online</a></div><p class="muted" id="privacyStatus11" role="status"></p><p class="muted">Le autorizzazioni del sistema operativo si revocano dalle impostazioni di iOS, Android o del browser. L’esportazione dei dati personali è in chiaro; per il backup puoi scegliere la protezione con password.</p>';
  host.append(box);const status=box.querySelector('#privacyStatus11');
  box.querySelector('#privacyPermissions11').onclick=async()=>{let geo='Controlla nelle impostazioni del dispositivo';try{geo=(await navigator.permissions.query({name:'geolocation'})).state}catch{}const labels={granted:'consentita',denied:'negata',prompt:'da richiedere',default:'da richiedere'};status.textContent='Geolocalizzazione: '+(labels[geo]||geo)+' · Notifiche: '+('Notification'in window?(labels[Notification.permission]||Notification.permission):'non disponibili')};
  box.querySelector('#privacyMaps11').onclick=()=>{try{for(const k of privacyLocalKeys())if(k.endsWith(':parkingMapConsent168'))localStorage.setItem(k,'false');for(const v of garageVehicles)localStorage.setItem(garageKey('parkingMapConsent168',v.id),'false');status.textContent='Mappe interattive disattivate per tutti i veicoli. La posizione salvata resta sul dispositivo.'}catch(e){status.textContent='Revoca non completata.'}};
@@ -385,16 +387,138 @@ window.openBackups34=async function(m,plus){
  };
  try{await draw()}catch{m.status.textContent='Archivio locale non disponibile.'}
 };
-async function buildFleet34(){
+async function buildFleet34(includeDocs=true){
  // Keep fleet exports within the same limits enforced by the importer.
  if(garageVehicles.length>50)throw Error('Il backup completo supporta fino a 50 veicoli. Esporta i veicoli singolarmente.');
- const vehicles=[];let estimate=0;for(const v of garageVehicles){const data=Object.fromEntries(keys.map(k=>[k,garageVehicleRead(v.id,k,k==='records'?[]:null)]));const rows=await readDocs(v.id);
+ const vehicles=[];let estimate=0;for(const v of garageVehicles){const data=Object.fromEntries(keys.map(k=>[k,garageVehicleRead(v.id,k,k==='records'?[]:null)]));const rows=includeDocs?await readDocs(v.id):[];
  if(rows.length>1000)throw Error('Più di 1.000 allegati per veicolo. Esporta i dati e i volumi dei documenti separatamente per ogni veicolo.');
  estimate+=rows.reduce((n,r)=>n+4*Math.ceil(r.blob.size/3)+1024,0)+new Blob([JSON.stringify(data)]).size;if(estimate>80*1024*1024)throw Error('Garage grande: salva i dati e i volumi documenti separatamente per ogni veicolo.');const docs=[];for(const r of rows)docs.push(await encodeDoc16(r));vehicles.push({data,docs})}const payload=JSON.stringify({format:'myGarage-fleet',version:1,vehicles,profile:garageRead('profile',{})});if(new Blob([payload]).size>backupMax16)throw Error('Backup troppo grande');return payload;
 }
 async function writeDocs(id,docs){return new Promise((resolve,reject)=>{const req=indexedDB.open(GARAGE_DOC_PREFIX+id,1);req.onupgradeneeded=()=>req.result.createObjectStore('docs',{keyPath:'id'});req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result,tx=db.transaction('docs','readwrite');for(const d of docs)tx.objectStore('docs').put(d);tx.oncomplete=()=>{db.close();resolve()};tx.onabort=tx.onerror=()=>{db.close();reject(tx.error)}}})}
+let session35=null,busy35=false,status35=null;
+function message35(text){
+ if(status35?.isConnected)status35.textContent=text;
+ else notify(text);
+}
+async function cloudRead35(full=false){
+ const result=await window.MG_AUTH_CLIENT.from('mdb_cloud35').select(full?'revision,modified,payload':'revision,modified').eq('user_id',MG_ACCOUNT_ID).maybeSingle();
+ if(result.error)throw Error('Cloud non raggiungibile. Verifica la connessione e riprova.');
+ return result.data;
+}
+async function cloudSave35(expected,body,erase=false){
+ if(!erase&&new Blob([body]).size>12582912)throw Error('Copia cifrata oltre 12 MiB. La copia precedente è invariata.');
+ const {data,error}=await window.MG_AUTH_CLIENT.rpc('mdb_save35',{owner_id:MG_ACCOUNT_ID,expected,body,erase});
+ if(error?.message?.includes('cloud_conflict')){
+  session35=null;
+  throw Error('Copia modificata da un altro dispositivo. Salvataggio sospeso. Riapri Cloud e verifica le copie.');
+ }
+ if(error||!data)throw Error('Operazione cloud non confermata. Riapri Cloud e controlla la data.');
+ return data;
+}
+async function cloudPayload35(docs){
+ const fleet=JSON.parse(await buildFleet34(docs));
+ const favorite=fleet.vehicles[garageVehicles.findIndex(v=>v.id===garageRead('favorite',''))];
+ for(const v of fleet.vehicles)v.data.parking165=null;
+ const meaningful=fleet.vehicles.filter(v=>v.data.auto?.modello||v.data.records?.length||v.docs.length||v.data.smart170?.length||v.data.car||v.data.plate);
+ if(meaningful.length)fleet.vehicles=meaningful;
+ return JSON.stringify({...fleet,includeDocs:docs,favoriteIndex:fleet.vehicles.indexOf(favorite)});
+}
+async function upload35(session,force){
+ const plain=await cloudPayload35(session.docs);
+ if(!force&&plain===session.previous)return;
+ const encrypted=await MG_BACKUP_CRYPTO.encrypt(plain,session.password);
+ if(privacyBusy||(!force&&session!==session35))return;
+ session.revision=await cloudSave35(session.revision,encrypted);
+ session.previous=plain;
+ session35=session;
+ message35('Copia aggiornata · '+new Date().toLocaleString('it-IT'));
+}
+async function tick35(){
+ if(!session35||busy35||privacyBusy||document.hidden||!navigator.onLine)return;
+ busy35=true;
+ try{await upload35(session35,false)}
+ catch(e){message35(e.message)}
+ finally{busy35=false}
+}
+setInterval(tick35,120000);
+window.addEventListener('online',tick35);
+document.addEventListener('visibilitychange',tick35);
+window.openCloud35=async m=>{
+ status35=m.status;
+ const note=document.createElement('p');
+ note.textContent='Una copia cifrata su Supabase per account, massimo 12 MiB. Include profilo, foto, veicoli, registrazioni e preferenze del veicolo. Esclude il parcheggio salvato. Usa una password dedicata e conservala. Senza di essa la copia non si recupera.';
+ const label=document.createElement('label'),docs=document.createElement('input');
+ docs.type='checkbox';docs.checked=!!session35?.docs;
+ label.append(docs,' Includi anche documenti e ricevute');
+ const info=document.createElement('p');
+ info.textContent='Dopo il salvataggio o lo sblocco controlliamo le modifiche ogni 2 minuti e al ritorno online finché questa pagina resta aperta. Al riavvio devi sbloccare di nuovo la copia. Il recupero è manuale.';
+ m.body.append(note,label,info);
+ const action=(title,run)=>{
+  const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=title;
+  b.onclick=async()=>{
+   if(busy35||privacyBusy){message35('Operazione in corso. Riprova tra poco.');return}
+   busy35=true;m.body.inert=true;m.close.disabled=true;
+   m.d.oncancel=e=>e.preventDefault();
+   try{await run()}
+   catch(e){message35(e.message||'Operazione non riuscita.')}
+   finally{m.body.inert=false;m.close.disabled=false;m.d.oncancel=null;busy35=false}
+  };m.body.append(b);
+ };
+ const cloudFile=async()=>{
+  const row=await cloudRead35(true);
+  if(!row)throw Error('Nessuna copia cloud per questo account.');
+  return row;
+ };
+ const unlock=async row=>{
+  const password=await passwordDialog12(false);
+  if(!password)return;
+  const previous=await MG_BACKUP_CRYPTO.decrypt(JSON.parse(row.payload),password);
+  const fleet=JSON.parse(previous);
+  if(fleet.format!=='myGarage-fleet'||fleet.version!==1||!Array.isArray(fleet.vehicles))throw Error('Copia non riconosciuta.');
+  return {password,previous,revision:row.revision,docs:!!fleet.includeDocs};
+ };
+ action('Salva e attiva per questa sessione',async()=>{
+  const row=await cloudRead35();
+  if(row&&session35&&row.revision!==session35.revision){session35=null;throw Error('La copia è cambiata. Verifica prima la versione cloud.')}
+  if(row&&!confirm('Sostituire la copia del '+new Date(row.modified).toLocaleString('it-IT')+' con i dati di questo dispositivo? Non verranno uniti.'+(docs.checked?'':' Gli allegati saranno esclusi anche se presenti nella copia precedente.')))return;
+  const session=row?await unlock(row):{password:await passwordDialog12(true),revision:null};
+  if(!session?.password)return;
+  session.docs=docs.checked;
+  await upload35(session,true);
+ });
+ action('Sblocca copia e riprendi',async()=>{
+  const session=await unlock(await cloudFile());if(!session)return;
+  if(await cloudPayload35(session.docs)!==session.previous)throw Error('I dati locali differiscono dalla copia. Esporta prima una copia di sicurezza, poi scegli se salvare o recuperare.');
+  session35=session;docs.checked=session.docs;
+  message35('Copia sbloccata. Salvataggio periodico attivo.');
+ });
+ action('Recupera dal cloud',async()=>{
+  const session=await unlock(await cloudFile());if(!session)return;
+  if(await cloudPayload35(session.docs)===session.previous){message35('Questa copia è già presente sul dispositivo.');return}
+  if(!confirm('Aggiungere i veicoli salvati nel cloud? Non viene eseguita una fusione. Veicoli già presenti potrebbero essere duplicati.'))return;
+  session35=null;
+  await importFleet35(new Blob([session.previous]),true);
+ });
+ action('Scarica copia cifrata',async()=>{
+  const row=await cloudFile();
+  await download14(row.payload,'myDriveBase-cloud-'+row.modified.slice(0,10)+'.json','application/json');
+ });
+ action('Blocca e sospendi',()=>{session35=null;message35('Salvataggio periodico sospeso. La copia rimane nel cloud.')});
+ action('Elimina copia cloud',async()=>{
+  const row=await cloudFile();
+  if(!confirm('Eliminare definitivamente la copia cloud del '+new Date(row.modified).toLocaleString('it-IT')+'? I dati locali restano sul dispositivo.'))return;
+  await cloudSave35(row.revision,null,true);session35=null;message35('Copia cloud eliminata.');
+ });
+ try{
+  const row=await cloudRead35();
+  if(!busy35)m.status.textContent=(row?'Ultima copia · '+new Date(row.modified).toLocaleString('it-IT'):'Nessuna copia cloud.')+(session35?' · Attivo'+(session35.docs?' con allegati':' senza allegati'):' · Sospeso');
+ }catch(e){m.status.textContent=e.message}
+};
 $('backupFile').onchange=async()=>{
  const file=$('backupFile').files[0];$('backupFile').value='';if(!file)return;
+ return importFleet35(file,false);
+};
+async function importFleet35(file,cloud){
  const created=[];let b,profilePatch=null;
  try{
   b=await loadBackup25(file);if(b===null)return;
@@ -419,6 +543,7 @@ $('backupFile').onchange=async()=>{
  if(profilePatch){
   try{saveProfile27(profilePatch)}catch{alert('Veicoli importati. Per riprovare vai in Profilo → Recupera solo il profilo.')}
  }
+ if(cloud&&Number.isInteger(b.favoriteIndex)&&created[b.favoriteIndex]&&!garageRead('favorite',''))garageWrite('favorite',created[b.favoriteIndex]);
  const first=garageConfiguredVehicles().find(v=>created.includes(v.id));
  if(first&&switchTo(first.id))return;
  draw();refresh();window.mygarageScheduleChanged?.();notify('Backup importato. I dati non configurati restano conservati.');
