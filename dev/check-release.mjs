@@ -26,7 +26,7 @@ const ctx={AbortController,setTimeout,clearTimeout,URL,navigator:{onLine:true},
  BUILD:'1.0.0-dev.21',updateBusy7:false};
 vm.runInNewContext([parser,comparator,updater].join('\n'),ctx);
 assert(ctx.newer7('1.0.0-dev.10','1.0.0-dev.9'));
-assert(ctx.newer7('1.0.0','1.0.0-dev.30.0'));
+assert(ctx.newer7('1.0.0','1.0.0-dev.31.0'));
 ctx.fetch=async()=>({ok:true,json:async()=>({version:v})});
 await ctx.update7(true);
 assert.equal(status.action.textContent,'Aggiorna');
@@ -172,3 +172,14 @@ assert.ok(env30.drivingTrend30(readings30,now30+31).hint);
 assert.ok(env30.drivingTrend30(readings30.slice(1),now30).hint);
 assert.ok(env30.drivingTrend30([...readings30,{data:'2026-12-25',km:900}],now30).hint);
 assert.match(env30.maintenanceEstimate30({...target30,data:'2027-01-01'},1000,trend30,now30).title,/piano/);
+const pdfEnv31={dateFmt:d=>d.split('-').reverse().join('/'),euro14:n=>n.toFixed(2)+' €'};
+vm.runInNewContext(shell.slice(shell.indexOf('function vehiclePdf31'),shell.indexOf('function bindPdf31')),pdfEnv31);
+for(const count of [0,10]){
+ const pdf=pdfEnv31.vehiclePdf31({modello:'Città (test)',targa:'SECRET'},12000,'2026-12-26',
+  Array.from({length:count},(_,i)=>({section:2,data:'2026-12-24',categoria:'Voce '+i,importo:12.50})),
+  Array.from({length:count},()=>({data:'2027-01-03',descrizione:'Cambio olio'})));
+ assert.equal(pdf.slice(Number(pdf.match(/startxref\n(\d+)/)[1]),-1).startsWith('xref'),true);
+ for(const [i,m] of [...pdf.matchAll(/^(\d+) 00000 n /gm)].entries())assert.ok(pdf.slice(+m[1]).startsWith((i+1)+' 0 obj'));
+ assert.equal(pdf.includes('534543524554'),false);
+ assert.ok(pdf.includes(count?'3132352e30302080':'302e30302080'));
+}
