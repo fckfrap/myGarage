@@ -222,6 +222,7 @@ async function privacyErase(){
   if(typeof window.mygarageDisablePushForPrivacy!=='function')throw Error('Servizio push non pronto. Riapri l’app.');
 
   await window.stopAlerts24?.();
+  await clear34();
   const ids=await privacyDbIds();
   if(db16){try{(await db16).close()}catch{}db16=undefined}
   for(const id of ids)await privacyDeleteDb(id);
@@ -292,11 +293,105 @@ async function loadBackup25(file){
  return JSON.parse(plain);
 }
 async function exportAll(password=null){try{
+ const payload=await buildFleet34();
+download14(password?await MG_BACKUP_CRYPTO.encrypt(payload,password):payload,'myDriveBase-garage-'+localDate()+'.json','application/json');set('lastBackup',localDate());notify('Backup garage preparato')}catch(e){alert(e.message||'Backup non riuscito')}}
+const vault34=GARAGE_PREFIX+'snapshots';
+let job34=null,stop34=false;
+function snapshots34(action,item){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open(vault34,1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('copies');
+  req.onerror=()=>reject(req.error);
+  req.onsuccess=()=>{
+   const db=req.result;
+   try{
+    const tx=db.transaction('copies',action==='save'?'readwrite':'readonly'),store=tx.objectStore('copies');
+    const q=action==='save'?store.put(item,item.time):action==='list'?store.getAllKeys():store.get(item);
+    if(action==='save'){
+     const list=store.getAllKeys();
+     list.onsuccess=()=>{for(const key of list.result.slice(0,-2))store.delete(key)};
+    }
+    tx.oncomplete=()=>resolve(q.result);
+    tx.onabort=()=>reject(tx.error||Error('Archivio non disponibile'));
+   }catch(e){reject(e)}finally{db.close()}
+  };
+ });
+}
+async function clear34(){
+ stop34=true;
+ try{
+  if(job34)await job34.catch(()=>{});
+  await new Promise((resolve,reject)=>{
+   const q=indexedDB.deleteDatabase(vault34);
+   q.onerror=()=>reject(q.error);q.onsuccess=()=>resolve();
+  });
+  localStorage.removeItem(GARAGE_PREFIX+'auto34');
+ }finally{stop34=false}
+}
+function run34(force=false){
+ if(job34)return job34;
+ if(stop34||privacyBusy||!garageRead('auto34',false))return Promise.resolve();
+ job34=(async()=>{
+  if(!garageConfiguredVehicles().length)throw Error('Configura prima un veicolo.');
+  const latest=(await snapshots34('list')).at(-1);
+  if(!force&&latest&&Date.now()-latest<86400000)return;
+  const plan=await window.myDriveBasePlan();
+  if(!plan.plus)throw Error('Backup automatico sospeso. È necessario Plus.');
+  const payload=await buildFleet34();
+  if(!stop34&&!privacyBusy&&garageRead('auto34',false))await snapshots34('save',{time:Date.now(),payload});
+ })().finally(()=>{job34=null});
+ return job34;
+}
+function auto34(){
+ if(!document.hidden&&garageRead('auto34',false)&&garageConfiguredVehicles().length)
+  run34().catch(()=>notify('Copia automatica non aggiornata. Controlla Backup locali nel profilo.'));
+}
+document.addEventListener('visibilitychange',auto34);
+setTimeout(auto34,5000);
+window.openBackups34=async function(m,plus){
+ const button=(label,fn)=>{
+  const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;
+  b.onclick=async()=>{
+   if(m.body.inert)return;
+   m.body.inert=true;m.status.textContent='Operazione in corso…';
+   try{await fn();await draw()}
+   catch(e){m.status.textContent=e.name==='QuotaExceededError'?'Spazio insufficiente. Le copie precedenti restano disponibili.':e.message||'Operazione non riuscita.'}
+   finally{m.body.inert=false}
+  };m.body.append(b);
+ };
+ const draw=async()=>{
+  const times=await snapshots34('list'),on=garageRead('auto34',false);
+  m.body.replaceChildren();
+  const note=document.createElement('p');
+  note.textContent='Con Plus, una copia ogni 24 ore all’apertura o al rientro nell’app. Conserviamo le ultime due, senza cifratura, solo qui. Includono garage, profilo e allegati. Per evitare perdite se elimini l’app, esporta una copia esterna.';
+  m.body.append(note);
+  m.status.textContent=times.length?'Per recuperare i dati usa il file esportato in Importa backup. I veicoli vengono aggiunti a quelli esistenti.':'Nessuna copia locale.';
+  if(on)button('Disattiva copie automatiche',()=>garageWrite('auto34',false));
+  else if(plus)button('Attiva copie automatiche',async()=>{
+   garageWrite('auto34',true);
+   try{await run34(true)}catch(e){garageWrite('auto34',false);throw e}
+  });
+  if(plus&&on)button('Crea copia ora',()=>run34(true));
+  if(!plus)note.append(' Creazione non disponibile senza verifica Plus.');
+  for(const time of times.reverse())button('Esporta · '+new Date(time).toLocaleString('it-IT'),async()=>{
+   const copy=await snapshots34('get',time);
+   if(!copy)throw Error('Copia non più disponibile. Riapri il menu.');
+   const pw=await passwordDialog12(true);
+   if(!pw)return;
+   const encrypted=await MG_BACKUP_CRYPTO.encrypt(copy.payload,pw);
+   await download14(encrypted,'myDriveBase-copia-'+time+'.json','application/json');
+  });
+  if(times.length)button('Elimina copie locali',async()=>{if(confirm('Eliminare le copie automatiche e disattivarle? Il garage rimarrà invariato.'))await clear34()});
+ };
+ try{await draw()}catch{m.status.textContent='Archivio locale non disponibile.'}
+};
+async function buildFleet34(){
  // Keep fleet exports within the same limits enforced by the importer.
  if(garageVehicles.length>50)throw Error('Il backup completo supporta fino a 50 veicoli. Esporta i veicoli singolarmente.');
  const vehicles=[];let estimate=0;for(const v of garageVehicles){const data=Object.fromEntries(keys.map(k=>[k,garageVehicleRead(v.id,k,k==='records'?[]:null)]));const rows=await readDocs(v.id);
  if(rows.length>1000)throw Error('Più di 1.000 allegati per veicolo. Esporta i dati e i volumi dei documenti separatamente per ogni veicolo.');
- estimate+=rows.reduce((n,r)=>n+4*Math.ceil(r.blob.size/3)+1024,0)+new Blob([JSON.stringify(data)]).size;if(estimate>80*1024*1024)throw Error('Garage grande: salva i dati e i volumi documenti separatamente per ogni veicolo.');const docs=[];for(const r of rows)docs.push(await encodeDoc16(r));vehicles.push({data,docs})}const payload=JSON.stringify({format:'myGarage-fleet',version:1,vehicles,profile:garageRead('profile',{})});if(new Blob([payload]).size>backupMax16)throw Error('Backup troppo grande');download14(password?await MG_BACKUP_CRYPTO.encrypt(payload,password):payload,'myDriveBase-garage-'+localDate()+'.json','application/json');set('lastBackup',localDate());notify('Backup garage preparato')}catch(e){alert(e.message||'Backup non riuscito')}}
+ estimate+=rows.reduce((n,r)=>n+4*Math.ceil(r.blob.size/3)+1024,0)+new Blob([JSON.stringify(data)]).size;if(estimate>80*1024*1024)throw Error('Garage grande: salva i dati e i volumi documenti separatamente per ogni veicolo.');const docs=[];for(const r of rows)docs.push(await encodeDoc16(r));vehicles.push({data,docs})}const payload=JSON.stringify({format:'myGarage-fleet',version:1,vehicles,profile:garageRead('profile',{})});if(new Blob([payload]).size>backupMax16)throw Error('Backup troppo grande');return payload;
+}
 async function writeDocs(id,docs){return new Promise((resolve,reject)=>{const req=indexedDB.open(GARAGE_DOC_PREFIX+id,1);req.onupgradeneeded=()=>req.result.createObjectStore('docs',{keyPath:'id'});req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result,tx=db.transaction('docs','readwrite');for(const d of docs)tx.objectStore('docs').put(d);tx.oncomplete=()=>{db.close();resolve()};tx.onabort=tx.onerror=()=>{db.close();reject(tx.error)}}})}
 $('backupFile').onchange=async()=>{
  const file=$('backupFile').files[0];$('backupFile').value='';if(!file)return;
