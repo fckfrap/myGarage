@@ -188,7 +188,7 @@ const garageOpen451=openSection;openSection=function(i,h=false){if(!Number.isInt
  applyScreen451(currentSection);if([14,15].includes(currentSection))$('back').textContent=menuBackLabel4531(currentSection);if(entering){const main=document.querySelector('main');main.scrollTop=0;window.scrollTo(0,0)}if(currentSection===i)animateScreen(i===20?garageView172:entering?$('detail'):$('content'),entering?'screen-in':'content-in');return result};
 const garageHome451=showHome;showHome=function(){const result=garageHome451();applyScreen451(null);animateScreen($('home'),'screen-back');return result};
 async function readDocs(id){return new Promise((resolve,reject)=>{const req=indexedDB.open(GARAGE_DOC_PREFIX+id,1);req.onupgradeneeded=()=>req.result.createObjectStore('docs',{keyPath:'id'});req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result,tx=db.transaction('docs','readonly'),q=tx.objectStore('docs').getAll();q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);tx.oncomplete=()=>db.close()}})}
-function passwordDialog12(create){return new Promise(resolve=>{const d=document.createElement('dialog');d.innerHTML='<form method="dialog"><h2>'+(create?'Proteggi il backup':'Sblocca il backup')+'</h2><p class="muted">'+(create?'Almeno 12 caratteri. Non è possibile recuperare una password dimenticata.':'Inserisci la password del file.')+'</p><label>Password<input type="password" id="backupPassword12" required maxlength="1024" autocomplete="'+(create?'new-password':'off')+'"></label>'+(create?'<label>Conferma password<input type="password" id="backupConfirm12" required maxlength="1024" autocomplete="new-password"></label>':'')+'<p role="status" id="backupError12"></p><div class="actions"><button type="button" class="secondary">Annulla</button><button type="submit" class="primary">Continua</button></div></form>';document.body.append(d);let result=null;d.querySelector('button[type=button]').onclick=()=>d.close();d.querySelector('form').onsubmit=e=>{e.preventDefault();const p=d.querySelector('#backupPassword12').value;if(create&&(Array.from(p).length<12||p!==d.querySelector('#backupConfirm12').value)){d.querySelector('#backupError12').textContent='Usa almeno 12 caratteri e conferma la stessa password.';return}result=p;d.close()};d.addEventListener('close',()=>{d.remove();resolve(result)},{once:true});d.showModal()})}
+function passwordDialog12(create){return new Promise(resolve=>{const d=document.createElement('dialog');d.innerHTML='<form method="dialog"><h2>'+(create?'Proteggi il file da esportare':'Sblocca il backup')+'</h2><p class="muted">'+(create?'Questa password serve solo per aprire il file esportato. Usa almeno 12 caratteri e conservala. Per salvare nel cloud puoi annullare.':'Inserisci la password del file.')+'</p><label>Password<input type="password" id="backupPassword12" required maxlength="1024" autocomplete="'+(create?'new-password':'off')+'"></label>'+(create?'<label>Conferma password<input type="password" id="backupConfirm12" required maxlength="1024" autocomplete="new-password"></label>':'')+'<p role="status" id="backupError12"></p><div class="actions"><button type="button" class="secondary">Annulla</button><button type="submit" class="primary">Continua</button></div></form>';document.body.append(d);let result=null;d.querySelector('button[type=button]').onclick=()=>d.close();d.querySelector('form').onsubmit=e=>{e.preventDefault();const p=d.querySelector('#backupPassword12').value;if(create&&(Array.from(p).length<12||p!==d.querySelector('#backupConfirm12').value)){d.querySelector('#backupError12').textContent='Usa almeno 12 caratteri e conferma la stessa password.';return}result=p;d.close()};d.addEventListener('close',()=>{d.remove();resolve(result)},{once:true});d.showModal()})}
 let backupBusy12=false;
 async function chooseBackup12(){if(backupBusy12)return;backupBusy12=true;try{const d=document.createElement('dialog');d.innerHTML='<h2>Backup garage</h2><p class="muted">Scegli come salvare tutti i veicoli e i documenti.</p><div class="actions"><button class="primary" data-mode="protected">Protetto con password</button><button class="secondary" data-mode="plain">Standard (in chiaro)</button><button class="secondary" data-mode="cancel">Annulla</button></div>';document.body.append(d);const mode=await new Promise(resolve=>{d.querySelectorAll('button').forEach(b=>b.onclick=()=>d.close(b.dataset.mode));d.addEventListener('close',()=>{const v=d.returnValue;d.remove();resolve(v)},{once:true});d.showModal()});if(mode==='protected'){if(!MG_BACKUP_CRYPTO.available())throw Error('Cifratura non disponibile');const p=await passwordDialog12(true);if(p!==null)await exportAll(p)}else if(mode==='plain'&&confirm('Il file sarà leggibile senza password. Continuare?'))await exportAll()}catch(e){alert(e.message)}finally{backupBusy12=false}}
 
@@ -377,7 +377,7 @@ window.openBackups34=async function(m,plus){
   });
   if(plus&&on)button('Crea copia ora',()=>run34(true));
   if(!plus)note.append(' Creazione non disponibile senza verifica Plus.');
-  for(const time of times.reverse())button('Esporta · '+new Date(time).toLocaleString('it-IT'),async()=>{
+  for(const time of times.reverse())button('Esporta file con password · '+new Date(time).toLocaleString('it-IT'),async()=>{
    const copy=await snapshots34('get',time);
    if(!copy)throw Error('Copia non più disponibile. Riapri il menu.');
    const pw=await passwordDialog12(true);
@@ -550,7 +550,7 @@ window.openCloud35=async m=>{
   try{row=await cloudRead35()}
   catch{m.status.textContent='Offline · dati salvati sul dispositivo';node('button','Riprova').onclick=draw;return}
   if(!m.d.isConnected)return;
-  const active=session35&&row&&session35.revision===row.revision;
+  const active=row&&session35?.revision===row.revision?session35:null;
   const when=row?new Date(row.modified).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'}):'';
   const plus=await window.myDriveBasePlan().then(p=>p.plus).catch(()=>null);
   const paused=state37().paused;
@@ -588,17 +588,24 @@ window.openCloud35=async m=>{
   const save=async(changeDocs=false)=>{
    if(row&&!active&&!confirm('Sostituire la copia cloud con il garage di questo dispositivo?'))return;
    const s=await open();if(!s)return;
-   if(changeDocs)s.docs=!s.docs;
+   if(changeDocs)s.docs=!active?.docs;
    await upload35(s,true);notice37='';await draw();
   };
   action('Salva ora',()=>save(),plus?controls:m.body,!plus);
-  if(active)action(active.docs?'Escludi allegati dalla copia':'Includi documenti e ricevute',()=>save(true),controls);
+  if(active||!row){
+   const included=!!active?.docs;
+   node('strong',included?'Allegati inclusi nel cloud':'Allegati solo su questo dispositivo');
+   action(included?'Escludi allegati dal cloud':'Includi allegati nel cloud',async()=>{
+    if(included&&!confirm('Rimuovere gli allegati dalla prossima copia cloud? I file locali resteranno disponibili.'))return;
+    await save(true);
+   },m.body,!included);
+  }
   if(plus)action(paused?'Riattiva automatico':'Sospendi su questo dispositivo',async()=>{
    if(paused){garageWrite('cloud37',{});setTimeout(sync37,100)}else pause37();
    notice37='';await draw();
   },controls);
   if(row){
-   action('Esporta con password',async()=>{
+   action('Scarica file protetto da password',async()=>{
     const s=await open();if(!s)return;
     const pass=await passwordDialog12(true);if(!pass)return;
     await download14(await MG_BACKUP_CRYPTO.encrypt(s.previous,pass),'myDriveBase-cloud-'+row.modified.slice(0,10)+'.json','application/json');
