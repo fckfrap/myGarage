@@ -3,3 +3,5 @@
 #form .auth-field label{display:block;margin:0}
 #form .auth-field input{font-size:16px;min-width:0;-webkit-user-select:text;user-select:text;caret-color:var(--accent);scroll-margin-block:24px}
 #keyboard.link{font-size:14px;min-height:44px;margin:0}
+
+#signupInfo{padding:12px;border-radius:12px;background:#10151b;color:#e5edf5}#signupInfo a{color:var(--accent)}a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}

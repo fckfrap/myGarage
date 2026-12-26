@@ -26,7 +26,7 @@ const ctx={AbortController,setTimeout,clearTimeout,URL,navigator:{onLine:true},
  BUILD:'1.0.0-dev.21',updateBusy7:false};
 vm.runInNewContext([parser,comparator,updater].join('\n'),ctx);
 assert(ctx.newer7('1.0.0-dev.10','1.0.0-dev.9'));
-assert(ctx.newer7('1.0.0','1.0.0-dev.26.6'));
+assert(ctx.newer7('1.0.0','1.0.0-dev.27'));
 ctx.fetch=async()=>({ok:true,json:async()=>({version:v})});
 await ctx.update7(true);
 assert.equal(status.action.textContent,'Aggiorna');
@@ -91,3 +91,18 @@ backupEnv.passwordDialog12=async()=>null;
 assert.equal(await readAs(encrypted),null);
 assert.equal(backupEnv.inventory25([{blob:{size:512}},{blob:{size:512}}]),'2 allegati · 1 KiB');
 console.log('Backup e conteggio degli allegati verificati');
+
+for(const name of ['terms.html','privacy.html','licenses.html','native-licenses.html']){
+ const html=file(name);
+ assert(files.includes(name),name);
+ for(const [,target] of html.matchAll(/href="([\w-]+\.html)(?:#[^"]+)?"/g))assert(files.includes(target),target);
+ assert(html.includes('lang="it"'),name);
+}
+assert(file('privacy.html').includes('id="cancellazione"'));
+assert(file('auth.html').includes('id="signupInfo" hidden'));
+assert(file('auth-page.js').includes("$('signupInfo').hidden=m!=='signup'"));
+new vm.Script(file('auth-page.js'));
+for(const name of ['auth.html','index.html','onboarding.html']){
+ for(const [img] of file(name).matchAll(/<img\b[^>]*>/gi))assert(/\balt="[^"]*"/.test(img),name);
+}
+console.log('Pagine informative e collegamenti locali verificati');
