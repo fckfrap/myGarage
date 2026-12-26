@@ -26,7 +26,7 @@ const ctx={AbortController,setTimeout,clearTimeout,URL,navigator:{onLine:true},
  BUILD:'1.0.0-dev.21',updateBusy7:false};
 vm.runInNewContext([parser,comparator,updater].join('\n'),ctx);
 assert(ctx.newer7('1.0.0-dev.10','1.0.0-dev.9'));
-assert(ctx.newer7('1.0.0','1.0.0-dev.27.1'));
+assert(ctx.newer7('1.0.0','1.0.0-dev.27.2'));
 ctx.fetch=async()=>({ok:true,json:async()=>({version:v})});
 await ctx.update7(true);
 assert.equal(status.action.textContent,'Aggiorna');
@@ -121,3 +121,15 @@ for(const granted of [true,false]){
  const result=await window.myDriveBasePlan();
  for(const key of ['founder','plus','adFree','earlyAccess','unlimitedVehicles'])assert.equal(result[key],granted);
 }
+
+let savedProfile={name:'Test',photo:'existing'};
+const profileEnv={garageRead:()=>savedProfile,garageWrite:(k,v)=>{assert.equal(k,'profile');savedProfile=v}};
+const functions=garage.slice(garage.indexOf('const colors45='),garage.indexOf('function vehicleIcon45'))+
+ garage.slice(garage.indexOf('function profileText4526'),garage.indexOf('function profileFullName4526'));
+vm.runInNewContext(functions,profileEnv);
+const fleet27={format:'myGarage-fleet',version:1,vehicles:[{}]};
+assert.equal(profileEnv.profileFromBackup27(fleet27),null);
+const patch27=profileEnv.profileFromBackup27({...fleet27,profile:{nickname:'Demo',surname:'Backup',founder:true}});
+profileEnv.saveProfile27(patch27);
+assert.deepEqual({...savedProfile},{name:'Test',surname:'Backup',photo:'existing',nickname:'Demo'});
+console.log('Ripristino parziale profilo verificato');

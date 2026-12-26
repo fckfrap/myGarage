@@ -33,6 +33,27 @@ function normalizeProfile4526(value){
  const p=value&&typeof value==='object'?value:{};
  return {name:profileText4526(p.name),surname:profileText4526(p.surname),nickname:profileText4526(p.nickname,40),identity45:validIdentity45(p.identity45,true),photo:profilePhoto4526(p.photo),greeting:['name','nickname','full','none'].includes(p.greeting)?p.greeting:'name',homeAvatar:p.homeAvatar===true};
 }
+function profileFromBackup27(b){
+ if(b?.format!=='myGarage-fleet'||b.version!==1||!Array.isArray(b.vehicles))return null;
+ const raw=b.profile;
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;
+ const normalized=normalizeProfile4526(raw),patch={};
+ for(const k of ['name','surname','nickname','photo'])if(normalized[k])patch[k]=normalized[k];
+ if(raw.identity45&&typeof raw.identity45==='object'&&!Array.isArray(raw.identity45)&&
+    (profileIcons45.includes(raw.identity45.icon)||Object.hasOwn(colors45,raw.identity45.color)))patch.identity45=normalized.identity45;
+ if(raw.greeting===normalized.greeting)patch.greeting=normalized.greeting;
+ if(typeof raw.homeAvatar==='boolean')patch.homeAvatar=raw.homeAvatar;
+ return Object.keys(patch).length?patch:null;
+}
+function confirmProfile27(patch){
+ const preview=[patch.name,patch.surname,patch.nickname].filter(Boolean).join(' · ');
+ return confirm(['Recuperare il profilo dal backup?',preview||'Personalizzazioni del profilo','I dati presenti nel file sostituiranno i campi corrispondenti del profilo locale. I campi mancanti resteranno invariati.'].join('\n\n'));
+}
+function saveProfile27(patch){
+ const next={...garageRead('profile',{}),...patch};
+ garageWrite('profile',next);
+ if(JSON.stringify(garageRead('profile',null))!==JSON.stringify(next))throw Error('Salvataggio del profilo non verificato.');
+}
 function profileFullName4526(p){return [p.name,p.surname].filter(Boolean).join(' ')||p.nickname||'Il tuo profilo'}
 function profileGreeting4526(p,hour=new Date().getHours()){
  const label=hour>=6&&hour<12?'Buongiorno':hour>=12&&hour<18?'Buon pomeriggio':'Buonasera';
@@ -275,7 +296,7 @@ async function exportAll(password=null){try{
 async function writeDocs(id,docs){return new Promise((resolve,reject)=>{const req=indexedDB.open(GARAGE_DOC_PREFIX+id,1);req.onupgradeneeded=()=>req.result.createObjectStore('docs',{keyPath:'id'});req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result,tx=db.transaction('docs','readwrite');for(const d of docs)tx.objectStore('docs').put(d);tx.oncomplete=()=>{db.close();resolve()};tx.onabort=tx.onerror=()=>{db.close();reject(tx.error)}}})}
 $('backupFile').onchange=async()=>{
  const file=$('backupFile').files[0];$('backupFile').value='';if(!file)return;
- const created=[];let b;
+ const created=[];let b,profilePatch=null;
  try{
   b=await loadBackup25(file);if(b===null)return;
   const incoming=b.format==='myGarage-fleet'&&b.version===1?b.vehicles:[b];
@@ -285,6 +306,9 @@ $('backupFile').onchange=async()=>{
   const attachments=parsed.flatMap(v=>v.docs);
   const entries=parsed.reduce((n,v)=>n+(v.data.records?.length||0),0);
   if(!confirm(['Riepilogo del backup','Veicoli: '+parsed.length,'Registrazioni: '+entries,inventory25(attachments),'','Aggiungere come nuovi veicoli? Quelli presenti rimarranno invariati.'].join('\n')))return;
+  const candidate=profileFromBackup27(b);
+  if(candidate&&confirmProfile27(candidate))profilePatch=candidate;
+  if(!candidate&&b.format==='myGarage-fleet')alert('Nessun profilo recuperabile nel file. Il profilo attuale resterà invariato.');
   for(const v of parsed){const id=garageId();created.push(id);for(const k of keys)localStorage.setItem(garageKey(k,id),JSON.stringify(v.data[k]??(k==='records'?[]:null)));await writeDocs(id,v.docs)}
   registerVehicles4518(created);
  }catch(e){
@@ -292,8 +316,8 @@ $('backupFile').onchange=async()=>{
   alert('Importazione non riuscita: '+(e.message||''));return;
  }
  // Optional profile and vehicle selection must never roll back a committed import.
- if(b.format==='myGarage-fleet'&&b.profile&&typeof b.profile.name==='string'&&b.profile.name.length<=60&&confirm('Recuperare il profilo e le relative personalizzazioni dal backup?')){
-  try{garageWrite('profile',{...garageRead('profile',{}),...normalizeProfile4526(b.profile)})}catch{alert('Veicoli importati. Non è stato possibile recuperare il profilo.')}
+ if(profilePatch){
+  try{saveProfile27(profilePatch)}catch{alert('Veicoli importati. Per riprovare vai in Profilo → Recupera solo il profilo.')}
  }
  const first=garageConfiguredVehicles().find(v=>created.includes(v.id));
  if(first&&switchTo(first.id))return;
@@ -361,7 +385,7 @@ function buildProfilePage4526(shell,root,openers,rootIcon){
  '<section class="settings-block36"><h3>Personalizza il saluto</h3><label>Nome mostrato nella Home<select name="greeting"><option value="name">Nome</option><option value="nickname">Soprannome</option><option value="full">Nome e cognome</option><option value="none">Solo saluto</option></select></label><label class="setting-row"><span>Mostra avatar nella Home</span><input type="checkbox" class="switch" name="homeAvatar"></label><p class="muted">Il saluto segue la visibilità scelta in Personalizza Home.</p><div class="profile-greet-preview4526"><span class="mg-profile-avatar" aria-hidden="true"></span><b></b></div></section>'+
  '<button type="submit" class="primary profile-save4526">Salva profilo</button><p class="muted" role="status" data-profile-status></p></form>'+
  '<section class="settings-block36 profile-garage4526"><h3>Il tuo garage</h3><div class="profile-garage-stats4526"><div><small>Veicoli registrati</small><b data-count></b></div><div><small>Preferito</small><b data-favorite></b></div></div></section>'+
- '<p class="muted profile-local-note4527">Profilo salvato sul dispositivo e incluso nel backup completo.</p></div>';
+ '<button type="button" class="secondary" data-restore-profile>Recupera solo il profilo</button><input type="file" accept=".json,application/json" hidden data-profile-backup><p class="muted">Usa il backup completo senza aggiungere altri veicoli.</p><p class="muted profile-local-note4527">Profilo salvato sul dispositivo e incluso nel backup completo.</p></div>';
  shell.append(page);
  const form=page.querySelector('form'),file=form.querySelector('[data-profile-file]'),save=form.querySelector('[type=submit]'),status=form.querySelector('[data-profile-status]');
  const icons=form.querySelector('.profile-icons4526'),colors=form.querySelector('.profile-colors4526');
@@ -389,11 +413,30 @@ function buildProfilePage4526(shell,root,openers,rootIcon){
  form.querySelector('[data-photo-select]').onclick=()=>file.click();
  form.querySelector('[data-photo-remove]').onclick=()=>{loadId++;loading=false;save.disabled=false;photo=null;status.textContent='Foto rimossa dall’anteprima. Salva per confermare.';renderPreview()};
  file.onchange=async()=>{const f=file.files[0];file.value='';if(!f)return;const id=++loadId;loading=true;save.disabled=true;status.textContent='Elaborazione foto…';try{const next=await resizeProfilePhoto4526(f);if(id!==loadId)return;photo=next;status.textContent='Foto pronta. Salva per confermare.';renderPreview()}catch(e){if(id===loadId)status.textContent=e.message||'Foto non valida.'}finally{if(id===loadId){loading=false;save.disabled=false}}};
- form.onsubmit=e=>{e.preventDefault();if(loading)return;try{garageWrite('profile',{...garageRead('profile',{}),...readDraft()})}catch{status.textContent='Profilo non salvato: spazio di archiviazione insufficiente.';return}paintProfileEntry4526(root);updateGreeting1731();status.textContent='Profilo salvato sul dispositivo.';notify('Profilo aggiornato')};
+ form.onsubmit=e=>{e.preventDefault();if(loading)return;try{saveProfile27(readDraft())}catch{status.textContent='Profilo non salvato: spazio di archiviazione insufficiente.';return}paintProfileEntry4526(root);updateGreeting1731();status.textContent='Profilo salvato sul dispositivo.';notify('Profilo aggiornato')};
  const populate=()=>{
   loadId++;loading=false;save.disabled=false;status.textContent='';
   const p=normalizeProfile4526(garageRead('profile',{}));for(const key of ['name','surname','nickname','greeting'])form.elements[key].value=p[key];form.elements.homeAvatar.checked=p.homeAvatar;photo=p.photo;identity=p.identity45;renderPreview();
   const cars=garageConfiguredVehicles(),fav=garageRead('favorite','');page.querySelector('[data-count]').textContent=String(cars.length);page.querySelector('[data-favorite]').textContent=cars.some(v=>v.id===fav)?nameOf(fav):'Non impostato';
+ };
+ const restore=page.querySelector('[data-restore-profile]'),picker=page.querySelector('[data-profile-backup]');
+ restore.onclick=()=>picker.click();
+ picker.onchange=async()=>{
+  const backup=picker.files[0];picker.value='';if(!backup||loading)return;
+  const token=++loadId;
+  restore.disabled=true;
+  try{
+   const source=await loadBackup25(backup);
+   if(!source||token!==loadId||!page.isConnected)return;
+   const patch=profileFromBackup27(source);
+   if(!patch){alert('Nessun profilo recuperabile. Scegli il file JSON creato con “Backup garage completo” nella versione originale.');return}
+   if(!confirmProfile27(patch))return;
+   saveProfile27(patch);
+   populate();paintProfileEntry4526(root);updateGreeting1731();
+   status.textContent='Profilo recuperato e salvato su questo dispositivo.';
+   notify('Profilo recuperato');
+  }catch(e){alert('Recupero profilo: '+(e.message||'verifica il file e lo spazio disponibile.'))}
+  finally{restore.disabled=false}
  };
  const show=(open,focus=true)=>{
   if(open){populate();window.showPlan27(page)}else{loadId++;loading=false;save.disabled=false}
