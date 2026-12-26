@@ -26,7 +26,7 @@ const ctx={AbortController,setTimeout,clearTimeout,URL,navigator:{onLine:true},
  BUILD:'1.0.0-dev.21',updateBusy7:false};
 vm.runInNewContext([parser,comparator,updater].join('\n'),ctx);
 assert(ctx.newer7('1.0.0-dev.10','1.0.0-dev.9'));
-assert(ctx.newer7('1.0.0','1.0.0-dev.27.3'));
+assert(ctx.newer7('1.0.0','1.0.0-dev.28.0'));
 ctx.fetch=async()=>({ok:true,json:async()=>({version:v})});
 await ctx.update7(true);
 assert.equal(status.action.textContent,'Aggiorna');
@@ -135,3 +135,12 @@ assert.deepEqual({...savedProfile},{name:'Test',surname:'Backup',photo:'existing
 console.log('Ripristino parziale profilo verificato');
 assert.equal(profileEnv.profileFromBackup27({format:'myGarage-backup',version:1,profile:{name:'Ignored'}}),null);
 assert.deepEqual({...profileEnv.profileFromBackup27({format:'myGarage-privacy-export',version:1,local:{profile:{name:'Demo',founder:true}}})},{name:'Demo'});
+const reportEnv={};
+vm.runInNewContext(['tyreExpense453','isRecordedCost4518'].map(n=>shell.split('\n').find(l=>l.startsWith('function '+n+'('))).join('\n')+'\nfunction fleetRows28'+file('account-settings.js').split('function fleetRows28')[1].split('function report28')[0],reportEnv);
+const reportRows=reportEnv.fleetRows28([{id:'a'},{id:'b'}],(id,k)=>k==='auto'?{modello:'=Demo'}:[
+ {section:3,tipo:'fuel',importo:12.34,data:'2026-01-03'},
+ {section:4,stato:'planned',importo:500,data:'2026-01-01'},
+ {section:9,importo:10,data:'2025-12-01'}]);
+assert.equal(reportRows.length,4);
+assert.equal(reportRows.reduce((n,r)=>n+r.cents,0),4468);
+assert.ok(reportEnv.fleetCsv28(reportRows).includes('"\'=Demo";"Carburante";12,34'));
