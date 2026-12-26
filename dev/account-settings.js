@@ -167,6 +167,69 @@ function insights33(host){
  }
  host.append(section);
 }
+function intervals38(rows){
+ const trips=[];
+ let base=null,quantity=0,cost=0,previous=-1;
+ for(const r of rows){
+  if(r.tipo!=='fuel')continue;
+  const km=Number(r.km),amount=Number(r.importo),units=Number(r.litri);
+  if(!Number.isFinite(km)||km<previous||!(units>0&&amount>0)||!Number.isFinite(units+amount)){
+   return {error:true,trips:[]};
+  }
+  previous=km;
+  if(base){quantity+=units;cost+=amount}
+  if(r.pieno!==true)continue;
+  if(base&&km>Number(base.km)){
+   const distance=km-Number(base.km);
+   trips.push({start:base.data,end:r.data,distance,quantity,cost,rate:quantity*100/distance,price:cost/quantity});
+  }
+  base=r;quantity=0;cost=0;
+ }
+ const current=trips.at(-1),prior=trips.slice(-4,-1);
+ if(!prior.length)return {trips,current};
+ const sum=key=>prior.reduce((n,t)=>n+t[key],0);
+ const rate=100*sum('quantity')/sum('distance'),price=sum('cost')/sum('quantity');
+ const usage=(current.rate-rate)*price,pricing=(current.price-price)*current.rate;
+ return {trips,current,reference:{rate,price,count:prior.length,usage,pricing,delta:usage+pricing}};
+}
+function fuelInsights38(host,rows,electric){
+ const {error,trips,current,reference}=intervals38(rows);
+ const unit=electric?'kWh':'L',full=electric?'ricariche complete':'pieni completi';
+ const details=make('details','fuel-insights38');
+ details.append(make('summary','','Analisi dei consumi · Plus'));
+ host.append(details);
+ if(!current){
+  details.append(make('p','muted',error?'Verifica le letture del contachilometri, le quantità e gli importi.':'Registra due '+full+' a chilometraggi diversi per iniziare.'));
+  return;
+ }
+ const n=value=>value.toLocaleString('it-IT',{maximumFractionDigits:2});
+ const signed=value=>(value>=0.005?'+':'')+euro14(Math.abs(value)<0.005?0:value);
+ details.append(make('p','muted',dateFmt(current.start)+' – '+dateFmt(current.end)+' · '+n(current.distance)+' km'),
+  make('strong','',n(current.rate)+' '+unit+'/100 km · '+euro14(current.price*current.rate)+'/100 km'));
+ if(reference){
+  const r=reference;
+  details.append(make('p','',r.count===1?'Confronto con l’intervallo precedente':'Confronto con i '+r.count+' intervalli precedenti'),
+   make('p','muted','Media precedente · '+n(r.rate)+' '+unit+'/100 km'),
+   make('strong','','Variazione su 100 km · '+signed(r.delta)),
+   make('p','','Consumi '+signed(r.usage)+' · Prezzo '+signed(r.pricing)),
+   make('p','muted','Se la differenza resta costante su 1.000 km · '+signed(r.delta*10)));
+  if(r.count===3&&current.rate>=r.rate*1.15)details.append(make('p','','Consumo superiore di almeno il 15% alla media precedente. Controlla se hai registrato tutti i rifornimenti e se hai percorso tragitti simili.'));
+ }else details.append(make('p','muted','Completa un altro intervallo per confrontare prezzo e consumi.'));
+ details.append(make('p','muted','Calcolo tra '+full+', inclusi i parziali intermedi. La variazione dei consumi è valutata al prezzo precedente, quella del prezzo sui consumi attuali.'));
+ if(trips.length>1){
+  const history=make('details');
+  history.append(make('summary','','Storico · ultimi '+Math.min(6,trips.length)+' intervalli'));
+  for(const t of trips.slice(-6).reverse())history.append(make('p','',dateFmt(t.end)+' · '+n(t.distance)+' km · '+n(t.rate)+' '+unit+'/100 km'));
+  details.append(history);
+ }
+}
+window.attachFuel38=async(host,electric)=>{
+ const rows=driveRows(records());
+ try{
+  const plan=await window.myDriveBasePlan();
+  if(host.isConnected&&plan.plus)fuelInsights38(host,rows,electric);
+ }catch{ /* Base statistics remain available offline. */ }
+};
 async function readGrant(table,columns){
  const result=await client.from(table).select(columns).eq('user_id',window.MG_VERIFIED_ACCOUNT).maybeSingle();
  if(result.error)throw result.error;
@@ -209,7 +272,7 @@ window.showPlan27=async page=>{
    m.body.append(link);
   }
   m.body.append(make('h3','','Free'),make('p','','Fino a 2 veicoli, riepilogo del mese corrente, manutenzione intelligente e report PDF del veicolo.'),
-   make('h3','','myDriveBase+'),make('p','','Cloud automatico, veicoli illimitati, backup automatici locali, confronto costi, simulatore cambio auto, storico del garage, spese per categoria, previsioni a 12 mesi ed esportazione CSV del garage.'),
+   make('h3','','myDriveBase+'),make('p','','Cloud automatico, veicoli illimitati, backup automatici locali, analisi dei consumi, confronto costi, simulatore cambio auto, storico del garage, spese per categoria, previsioni a 12 mesi ed esportazione CSV del garage.'),
    make('p','muted','Prezzi previsti · 2,49 € al mese oppure 24,99 € all’anno. Acquisti non disponibili in questa versione.'));
   const refresh=make('button','secondary','Aggiorna stato');
   refresh.type='button';
@@ -254,4 +317,4 @@ window.showPlan27=async page=>{
  if(plan.status==='rejected')box.append(make('p','muted','Verifica del piano non disponibile. Riapri il profilo per riprovare.'));
  box.hidden=!box.childElementCount;
 };
-window.mountAccount15=function(p){if(!p)return;if(!p.querySelector('.mg-account-fields')){const fields=make('div','mg-account-fields');function datum(label){const r=make('div','setting-row');const b=make('b','','Caricamento…');r.append(make('span','',label),b);fields.append(r);return b}const email=datum('Email account'),verified=datum('Verifica email'),created=datum('Account creato'),two=datum('2FA');const panel=make('section','mg-profile-account');panel.setAttribute('aria-label','Account e sicurezza');panel.append(make('h2','','Account e sicurezza'),fields);p.append(panel);row(panel,'Modifica password','Sicurezza account',password);row(panel,'Rivedi introduzione','Scopri le funzioni di myDriveBase',()=>location.replace('onboarding.html?replay=1&v=37.2'));row(panel,'Autenticazione a due fattori','App autenticatore',mfa);row(panel,'Esci dall’account','I dati restano su questo dispositivo',()=>window.MG_LOGOUT13(),true);client.auth.getUser().then(r=>{const u=check(r).user;email.textContent=u.email||'—';verified.textContent=u.email_confirmed_at?'Verificata':'Non verificata';created.textContent=u.created_at?new Date(u.created_at).toLocaleDateString('it-IT'):'—'}).catch(()=>{email.textContent=verified.textContent=created.textContent='Non disponibile'});factors().then(f=>two.textContent=f.length?'Attiva':'Disattivata').catch(()=>two.textContent='Non disponibile')}};})();
+window.mountAccount15=function(p){if(!p)return;if(!p.querySelector('.mg-account-fields')){const fields=make('div','mg-account-fields');function datum(label){const r=make('div','setting-row');const b=make('b','','Caricamento…');r.append(make('span','',label),b);fields.append(r);return b}const email=datum('Email account'),verified=datum('Verifica email'),created=datum('Account creato'),two=datum('2FA');const panel=make('section','mg-profile-account');panel.setAttribute('aria-label','Account e sicurezza');panel.append(make('h2','','Account e sicurezza'),fields);p.append(panel);row(panel,'Modifica password','Sicurezza account',password);row(panel,'Rivedi introduzione','Scopri le funzioni di myDriveBase',()=>location.replace('onboarding.html?replay=1&v=38.0'));row(panel,'Autenticazione a due fattori','App autenticatore',mfa);row(panel,'Esci dall’account','I dati restano su questo dispositivo',()=>window.MG_LOGOUT13(),true);client.auth.getUser().then(r=>{const u=check(r).user;email.textContent=u.email||'—';verified.textContent=u.email_confirmed_at?'Verificata':'Non verificata';created.textContent=u.created_at?new Date(u.created_at).toLocaleDateString('it-IT'):'—'}).catch(()=>{email.textContent=verified.textContent=created.textContent='Non disponibile'});factors().then(f=>two.textContent=f.length?'Attiva':'Disattivata').catch(()=>two.textContent='Non disponibile')}};})();
