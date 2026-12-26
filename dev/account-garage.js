@@ -396,7 +396,7 @@ function buildProfilePage4526(shell,root,openers,rootIcon){
   const cars=garageConfiguredVehicles(),fav=garageRead('favorite','');page.querySelector('[data-count]').textContent=String(cars.length);page.querySelector('[data-favorite]').textContent=cars.some(v=>v.id===fav)?nameOf(fav):'Non impostato';
  };
  const show=(open,focus=true)=>{
-  if(open)populate();else{loadId++;loading=false;save.disabled=false}
+  if(open){populate();window.showPlan27(page)}else{loadId++;loading=false;save.disabled=false}
   shell.dataset.detail36=open?'true':'false';shell.dataset.settingsPage4519=open?'Profilo':'';$('back').textContent=open?'← Impostazioni':'';
   for(const n of shell.children)n.hidden=open?n!==page:n.classList.contains('settings-page35');
   settingsHeading4519(open?'Profilo':'Impostazioni',open?'Identità e personalizzazioni':'Preferenze e sicurezza',open?navIcon:rootIcon);

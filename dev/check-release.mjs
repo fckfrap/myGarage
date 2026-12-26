@@ -26,7 +26,7 @@ const ctx={AbortController,setTimeout,clearTimeout,URL,navigator:{onLine:true},
  BUILD:'1.0.0-dev.21',updateBusy7:false};
 vm.runInNewContext([parser,comparator,updater].join('\n'),ctx);
 assert(ctx.newer7('1.0.0-dev.10','1.0.0-dev.9'));
-assert(ctx.newer7('1.0.0','1.0.0-dev.27'));
+assert(ctx.newer7('1.0.0','1.0.0-dev.27.1'));
 ctx.fetch=async()=>({ok:true,json:async()=>({version:v})});
 await ctx.update7(true);
 assert.equal(status.action.textContent,'Aggiorna');
@@ -106,3 +106,18 @@ for(const name of ['auth.html','index.html','onboarding.html']){
  for(const [img] of file(name).matchAll(/<img\b[^>]*>/gi))assert(/\balt="[^"]*"/.test(img),name);
 }
 console.log('Pagine informative e collegamenti locali verificati');
+
+const planSource=file('account-settings.js').split('async function readGrant')[1].split('window.showPlan27=')[0];
+for(const granted of [true,false]){
+ const window={MG_VERIFIED_ACCOUNT:'test'};
+ const client={from(table){
+  assert.equal(table,'mdb_founder');
+  return {select:()=>({eq:(key,id)=>{
+   assert.equal(key,'user_id');assert.equal(id,'test');
+   return {maybeSingle:async()=>({data:granted?{granted_at:'test'}:null})};
+  }})};
+ }};
+ vm.runInNewContext('async function readGrant'+planSource,{window,client});
+ const result=await window.myDriveBasePlan();
+ for(const key of ['founder','plus','adFree','earlyAccess','unlimitedVehicles'])assert.equal(result[key],granted);
+}

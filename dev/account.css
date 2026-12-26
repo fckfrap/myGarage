@@ -656,3 +656,8 @@ html[data-theme=light][data-brand-theme] #detail .palette-swatch1725 i:nth-child
 #content :is(.order1724,.order-row7){grid-template-columns:minmax(0,1fr) 44px 44px;gap:5px}
 #content :is(.order1724,.order-row7) button{width:44px!important;min-height:44px!important;padding:4px!important}
 #content :is(.order1724,.order-row7)>:first-child{min-width:0;overflow-wrap:anywhere}
+
+.founder27[hidden]{display:none!important}
+.founder27 .founder-badge27{display:inline-block;background:#ffe4a0;color:#33260b;padding:5px 12px;border-radius:20px;font-size:13px;letter-spacing:.03em}
+.founder27 p{font-size:14px;line-height:1.45;margin:8px 0}
+.founder27 button{width:100%;min-height:46px}

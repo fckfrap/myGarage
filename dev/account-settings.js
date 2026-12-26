@@ -12,4 +12,42 @@ function password(){const m=modal('Modifica password');m.body.append(make('p','m
 async function factors(){return check(await client.auth.mfa.listFactors()).totp.filter(f=>f.status==='verified')}
 async function mfa(){const m=modal('Autenticazione a due fattori');m.status.textContent='Verifica configurazione…';try{const list=await factors();m.status.textContent='';if(list.length){m.body.append(make('p','','2FA attiva. Per rimuoverla devi avere una sessione verificata con il secondo fattore.'));for(const factor of list){row(m.body,'Rimuovi autenticatore',factor.friendly_name||'App autenticatore',async()=>{if(!confirm('Disattivare questo autenticatore?'))return;try{check(await client.auth.mfa.unenroll({factorId:factor.id}));check(await client.auth.refreshSession());m.d.close();renderSettings()}catch{m.status.textContent='Rimozione non riuscita. Accedi nuovamente con il codice 2FA.'}},true)}return}
 m.body.append(make('p','muted','Usa un’app autenticatore compatibile TOTP. Conserva l’accesso all’autenticatore: questa anteprima non offre codici di recupero.'));const start=action(m,'Configura 2FA',async()=>{const all=check(await client.auth.mfa.listFactors()).all||[];for(const f of all.filter(x=>x.factor_type==='totp'&&x.status==='unverified'))check(await client.auth.mfa.unenroll({factorId:f.id}));const data=check(await client.auth.mfa.enroll({factorType:'totp',friendlyName:'myDriveBase'}));start.remove();m.body.append(make('p','','Scansiona il QR oppure inserisci la chiave nell’app autenticatore.'));const qr=make('img');qr.alt='QR di configurazione autenticatore';if(typeof data.totp.qr_code==='string'&&data.totp.qr_code.startsWith('data:image/')){qr.src=data.totp.qr_code;m.body.append(qr)}m.body.append(make('code','',data.totp.secret));const code=field(m.body,'Codice a 6 cifre','text');m.status.textContent='';action(m,'Conferma 2FA',async()=>{if(!code.reportValidity()){m.status.textContent='Inserisci sei cifre.';return}const ch=check(await client.auth.mfa.challenge({factorId:data.id}));check(await client.auth.mfa.verify({factorId:data.id,challengeId:ch.id,code:code.value}));code.value='';m.d.close();renderSettings()})})}catch{m.status.textContent='Impossibile leggere lo stato 2FA. Riprova online.'}}
-window.mountAccount15=function(p){if(!p)return;if(!p.querySelector('.mg-account-fields')){const fields=make('div','mg-account-fields');function datum(label){const r=make('div','setting-row');const b=make('b','','Caricamento…');r.append(make('span','',label),b);fields.append(r);return b}const email=datum('Email account'),verified=datum('Verifica email'),created=datum('Account creato'),two=datum('2FA');const panel=make('section','mg-profile-account');panel.setAttribute('aria-label','Account e sicurezza');panel.append(make('h2','','Account e sicurezza'),fields);p.append(panel);row(panel,'Modifica password','Sicurezza account',password);row(panel,'Rivedi introduzione','Scopri le funzioni di myDriveBase',()=>location.replace('onboarding.html?replay=1&v=27.1'));row(panel,'Autenticazione a due fattori','App autenticatore',mfa);row(panel,'Esci dall’account','I dati restano su questo dispositivo',()=>window.MG_LOGOUT13(),true);client.auth.getUser().then(r=>{const u=check(r).user;email.textContent=u.email||'—';verified.textContent=u.email_confirmed_at?'Verificata':'Non verificata';created.textContent=u.created_at?new Date(u.created_at).toLocaleDateString('it-IT'):'—'}).catch(()=>{email.textContent=verified.textContent=created.textContent='Non disponibile'});factors().then(f=>two.textContent=f.length?'Attiva':'Disattivata').catch(()=>two.textContent='Non disponibile')}};})();
+// Display only. Privileged queries must remain protected by server policies.
+async function readGrant(table,columns){
+ const result=await client.from(table).select(columns).eq('user_id',window.MG_VERIFIED_ACCOUNT).maybeSingle();
+ if(result.error)throw result.error;
+ return result.data;
+}
+window.myDriveBasePlan=async()=>{
+ const founder=!!await readGrant('mdb_founder','granted_at');
+ return {founder,plus:founder,earlyAccess:founder,adFree:founder,unlimitedVehicles:founder};
+};
+window.showPlan27=async page=>{
+ page.querySelector('.founder27')?.remove();
+ const box=make('section','settings-block36 founder27');
+ box.hidden=true;
+ page.querySelector('.profile-hero4526').after(box);
+ const [plan,panel]=await Promise.allSettled([window.myDriveBasePlan(),readGrant('mdb_private_panel','granted_at')]);
+ if(!box.isConnected)return;
+ if(plan.value?.founder){
+  box.append(make('strong','founder-badge27','Founder'),make('h3','','myDriveBase+'),make('p','muted','A vita · 0 € · Nessun rinnovo'),make('p','','Veicoli illimitati, accesso anticipato e nessuna pubblicità.'));
+ }
+ if(panel.value){
+  const button=make('button','secondary','Pannello privato');
+  button.type='button';
+  button.onclick=async()=>{
+   const m=modal('Pannello privato');
+   m.status.textContent='Verifica accesso…';
+   try{
+    const data=await readGrant('mdb_private_panel','channel,store_status,granted_at');
+    if(!data)throw Error();
+    m.status.textContent='';
+    m.body.append(make('p','','Canale '+data.channel+' · '+BUILD),make('p','',data.store_status),make('p','muted','Accesso in sola lettura dal '+new Date(data.granted_at).toLocaleDateString('it-IT')));
+   }catch{m.status.textContent='Accesso al pannello non disponibile.'}
+  };
+  box.append(button);
+ }
+ if(plan.status==='rejected')box.append(make('p','muted','Verifica del piano non disponibile. Riapri il profilo per riprovare.'));
+ box.hidden=!box.childElementCount;
+};
+window.mountAccount15=function(p){if(!p)return;if(!p.querySelector('.mg-account-fields')){const fields=make('div','mg-account-fields');function datum(label){const r=make('div','setting-row');const b=make('b','','Caricamento…');r.append(make('span','',label),b);fields.append(r);return b}const email=datum('Email account'),verified=datum('Verifica email'),created=datum('Account creato'),two=datum('2FA');const panel=make('section','mg-profile-account');panel.setAttribute('aria-label','Account e sicurezza');panel.append(make('h2','','Account e sicurezza'),fields);p.append(panel);row(panel,'Modifica password','Sicurezza account',password);row(panel,'Rivedi introduzione','Scopri le funzioni di myDriveBase',()=>location.replace('onboarding.html?replay=1&v=27.2'));row(panel,'Autenticazione a due fattori','App autenticatore',mfa);row(panel,'Esci dall’account','I dati restano su questo dispositivo',()=>window.MG_LOGOUT13(),true);client.auth.getUser().then(r=>{const u=check(r).user;email.textContent=u.email||'—';verified.textContent=u.email_confirmed_at?'Verificata':'Non verificata';created.textContent=u.created_at?new Date(u.created_at).toLocaleDateString('it-IT'):'—'}).catch(()=>{email.textContent=verified.textContent=created.textContent='Non disponibile'});factors().then(f=>two.textContent=f.length?'Attiva':'Disattivata').catch(()=>two.textContent='Non disponibile')}};})();
