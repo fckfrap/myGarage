@@ -26,7 +26,7 @@ const ctx={AbortController,setTimeout,clearTimeout,URL,navigator:{onLine:true},
  BUILD:'1.0.0-dev.21',updateBusy7:false};
 vm.runInNewContext([parser,comparator,updater].join('\n'),ctx);
 assert(ctx.newer7('1.0.0-dev.10','1.0.0-dev.9'));
-assert(ctx.newer7('1.0.0','1.0.0-dev.40.0'));
+assert(ctx.newer7('1.0.0','1.0.0-dev.41.0'));
 ctx.fetch=async()=>({ok:true,json:async()=>({version:v})});
 await ctx.update7(true);
 assert.equal(status.action.textContent,'Aggiorna');
@@ -273,3 +273,14 @@ const parse39=ocr39.parseReceipt39;
 assert.deepEqual({...parse39('OFFICINA ROMA\n26/12/26\nSUBTOTALE 90,00\nTOTALE IVA 20,00\nTOTALE EURO 1.234,56\nRESTO 0,00')},{descrizione:'OFFICINA ROMA',data:'2026-12-26',importo:'1234.56'});
 assert.equal(parse39('TOTALE 14,00\nTOTALE 15,00').importo,undefined);
 assert.equal(parse39('31/02/2026').data,undefined);
+
+{
+ const history=Array.from({length:34},(_,i)=>({section:4,data:'2026-12-01',descrizione:'Test '+i,importo:10}));
+ const settings={from:'2026-12-01',to:'2026-12-31',all:history,sections:{monthly:true,service:true},km:false};
+ const result=pdfEnv31.vehiclePdf31({},98765,'2026-12-29',history,[],settings);
+ assert(result.includes('/Count 5 '));
+ assert(result.includes(Buffer.from('Test 33').toString('hex')));
+ assert(!result.includes(Buffer.from('98765').toString('hex')));
+ const offset=Number(result.split('startxref\n')[1].split('\n')[0]);
+ assert.equal(result.slice(offset,offset+4),'xref');
+}
