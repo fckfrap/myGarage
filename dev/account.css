@@ -670,59 +670,23 @@ html[data-brand-theme="newyear"] main>header .christmas-logo166 img {
 html[data-brand-theme="newyear-light"] main>header .christmas-logo166 img {
   content:url("wordmark-ny-light.svg");
 }
-@media (prefers-reduced-motion:no-preference) {
-  html[data-season=newyear] main>header>.header-snow1718 {
-    display:block;
-    color:var(--accent);
-  }
-  html[data-season=newyear] .header-snow1718 i {display:none}
-  html[data-season=newyear] .header-snow1718::before,
-  html[data-season=newyear] .header-snow1718::after {
-    content:"";
-    position:absolute;
-    left:23%;
-    top:42%;
-    width:2px;
-    height:2px;
-    border-radius:50%;
-    background:currentColor;
-    box-shadow:
-    28px 0px,
-    17px 5px,
-    21px 12px,
-    10px 10px,
-    13px 23px,
-    7px 27px,
-    0px 18px,
-    -6px 23px,
-    -7px 12px,
-    -18px 18px,
-    -24px 14px,
-    -17px 5px,
-    -24px 0px,
-    -14px -4px,
-    -23px -13px,
-    -20px -20px,
-    -9px -16px,
-    -6px -23px,
-    0px -14px,
-    7px -25px,
-    14px -24px,
-    13px -13px,
-    21px -12px,
-    14px -4px;
-    animation:headerFirework 4s infinite both;
-    animation-delay:-.65s;
-  }
-  html[data-season=newyear] .header-snow1718::after {
-    left:77%;
-    top:50%;
-    animation-delay:-2.65s;
-  }
-}
-@keyframes headerFirework {
-  0% {transform:translateY(25px) scale(.05);opacity:0}
-  9% {transform:translateY(0) scale(.09);opacity:.85}
-  21% {transform:translateY(0) scale(.72);opacity:.72}
-  44%,100% {transform:translateY(10px) scale(1.12);opacity:0}
+@media (prefers-reduced-motion:no-preference){
+ html[data-season=newyear] main>header>.header-snow1718{display:block}
+ html[data-season=newyear] main>header>.header-snow1718 i{display:none;animation:none}
+ html[data-season=newyear] main>header>.header-snow1718 i:nth-child(-n+4){
+  display:block;position:absolute;filter:none;font-size:0;color:transparent;
+  width:clamp(54px,16vw,76px);aspect-ratio:1;
+  background:center/contain no-repeat;opacity:0;will-change:transform,opacity;
+  animation:nyBurst 4.8s linear infinite
+ }
+ html[data-season=newyear] main>header>.header-snow1718 i:nth-child(1){background-image:url("firework-0.svg");left:23%;top:45%;animation-delay:-0.65s}
+ html[data-season=newyear] main>header>.header-snow1718 i:nth-child(2){background-image:url("firework-1.svg");left:77%;top:50%;animation-delay:-4.25s}
+ html[data-season=newyear] main>header>.header-snow1718 i:nth-child(3){background-image:url("firework-2.svg");left:24%;top:53%;animation-delay:-3.05s}
+ html[data-season=newyear] main>header>.header-snow1718 i:nth-child(4){background-image:url("firework-3.svg");left:76%;top:43%;animation-delay:-1.85s}
+ @keyframes nyBurst{
+  0%{opacity:0;transform:translate3d(-50%,-50%,0) scale(.04);animation-timing-function:ease-out}
+  5%{opacity:1;transform:translate3d(-50%,-50%,0) scale(.42);animation-timing-function:cubic-bezier(.15,.55,.35,1)}
+  26%{opacity:.92;transform:translate3d(-50%,-48%,0) scale(.94)}
+  46%,100%{opacity:0;transform:translate3d(-50%,-39%,0) scale(1.09)}
+ }
 }
