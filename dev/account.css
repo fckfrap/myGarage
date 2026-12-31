@@ -661,3 +661,68 @@ html[data-theme=light][data-brand-theme] #detail .palette-swatch1725 i:nth-child
 .founder27 .founder-badge27{display:inline-block;background:#ffe4a0;color:#33260b;padding:5px 12px;border-radius:20px;font-size:13px;letter-spacing:.03em}
 .founder27 p{font-size:14px;line-height:1.45;margin:8px 0}
 .founder27 button{width:100%;min-height:46px}
+
+
+/* Capodanno: use the existing decorative layer below header controls. */
+html[data-brand-theme="newyear"] main>header .christmas-logo166 img {
+  content:url("wordmark-ny.svg");
+}
+html[data-brand-theme="newyear-light"] main>header .christmas-logo166 img {
+  content:url("wordmark-ny-light.svg");
+}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-season=newyear] main>header>.header-snow1718 {
+    display:block;
+    color:var(--accent);
+  }
+  html[data-season=newyear] .header-snow1718 i {display:none}
+  html[data-season=newyear] .header-snow1718::before,
+  html[data-season=newyear] .header-snow1718::after {
+    content:"";
+    position:absolute;
+    left:23%;
+    top:42%;
+    width:2px;
+    height:2px;
+    border-radius:50%;
+    background:currentColor;
+    box-shadow:
+    28px 0px,
+    17px 5px,
+    21px 12px,
+    10px 10px,
+    13px 23px,
+    7px 27px,
+    0px 18px,
+    -6px 23px,
+    -7px 12px,
+    -18px 18px,
+    -24px 14px,
+    -17px 5px,
+    -24px 0px,
+    -14px -4px,
+    -23px -13px,
+    -20px -20px,
+    -9px -16px,
+    -6px -23px,
+    0px -14px,
+    7px -25px,
+    14px -24px,
+    13px -13px,
+    21px -12px,
+    14px -4px;
+    animation:headerFirework 4s infinite both;
+    animation-delay:-.65s;
+  }
+  html[data-season=newyear] .header-snow1718::after {
+    left:77%;
+    top:50%;
+    animation-delay:-2.65s;
+  }
+}
+@keyframes headerFirework {
+  0% {transform:translateY(25px) scale(.05);opacity:0}
+  9% {transform:translateY(0) scale(.09);opacity:.85}
+  21% {transform:translateY(0) scale(.72);opacity:.72}
+  44%,100% {transform:translateY(10px) scale(1.12);opacity:0}
+}
