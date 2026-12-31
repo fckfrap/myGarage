@@ -69,10 +69,11 @@
    if(!small){ctx.globalAlpha=k*fade*.76;ctx.fillStyle='#fff5dc';ctx.fillRect(u-.75,v-.75,1.5,1.5)}
   }
  }
+ const playbackRate=.85;
  function tick(now){
   frame=0;
   if(!canvas.isConnected){observer.disconnect();return}
-  if(last)clock+=Math.min(.05,Math.max(0,now-last)/1000);
+  if(last)clock+=playbackRate*Math.min(.05,Math.max(0,now-last)/1000);
   last=now;
   ctx.clearRect(0,0,w,h);
   if(clock>=next)launch();

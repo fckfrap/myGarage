@@ -289,3 +289,4 @@ assert(ctx.newer7('1.0.0-dev.42.2','1.0.0-dev.42.0'));
 assert(ctx.newer7('1.0.0-dev.42.2','1.0.0-dev.42.1'));
 assert(ctx.newer7('1.0.0-dev.42.3','1.0.0-dev.42.2'));
 assert(ctx.newer7('1.0.0-dev.42.4','1.0.0-dev.42.3'));
+assert(ctx.newer7('1.0.0-dev.42.5','1.0.0-dev.42.4'));
