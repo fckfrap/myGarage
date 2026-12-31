@@ -311,3 +311,44 @@ assert(ctx.newer7('1.0.0-dev.42.4','1.0.0-dev.42.3'));
 assert(ctx.newer7('1.0.0-dev.42.5','1.0.0-dev.42.4'));
 
 assert(ctx.newer7('1.0.0-dev.43.0','1.0.0-dev.42.5'));
+
+assert(ctx.newer7('1.0.0-dev.43.1','1.0.0-dev.43.0'));
+
+{
+ const source=file('remote.js'),store=new Map(),calls=[];
+ const location=new URL('https://fckfrap.github.io/myGarage/dev/');
+ let current=null,serial=0,permission='granted',offline=false;
+ const reg={scope:location.href,active:true,getNotifications:async()=>[],pushManager:{
+  getSubscription:async()=>current,subscribe:async()=>current={endpoint:'endpoint-'+(++serial),
+  unsubscribe:async()=>{current=null;return true},toJSON(){return {endpoint:this.endpoint}}}}};
+ function session(id){
+  const window={MG_VERIFIED_ACCOUNT:id,PushManager:{},Notification:{permission:'granted',requestPermission:async()=>permission},addEventListener(){}};
+  const buttons={};
+  vm.runInNewContext(source,{window,Notification:window.Notification,URL,location,AbortController,atob,crypto,setTimeout,clearTimeout,
+   document:{getElementById:()=>null,createElement:()=>({setAttribute(){}})},isSecureContext:true,confirm:()=>true,
+   localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},
+   navigator:{locks:{request:(_,fn)=>fn()},serviceWorker:{register:async()=>reg,getRegistration:async()=>reg}},
+   fetch:async(url,opts)=>{
+    if(offline)throw Error('offline');
+    calls.push({url,...opts});
+    return {ok:true,json:async()=>({ok:true,count:1,publicKey:'AA'})};
+   }});
+  const p=window.push431;
+  p.init(()=>[{at:new Date(Date.now()+90000),label:'private car'}]);
+  const render=()=>p.render({append:b=>buttons[b.textContent]=b},()=>{});
+  render();return {p,buttons,render};
+ }
+ const a=session('driver-A');
+ permission='denied';await a.buttons['Attiva push ad app chiusa'].onclick();assert.equal(calls.length,0);
+ permission='granted';await a.buttons['Attiva push ad app chiusa'].onclick();assert(a.p.active());
+ const put=calls.at(-1);assert.equal(put.method,'PUT');assert(!put.body.includes('private car'));assert(!put.body.includes('driver-A'));
+ a.render();await a.buttons['Invia push di prova'].onclick();assert(calls.at(-1).url.endsWith('/dev/test'));
+ const b=session('driver-B');assert(!b.p.active());await b.p.reconcile('driver-B');
+ assert.equal(current,null);assert.equal(calls.at(-1).method,'DELETE');
+ await b.buttons['Attiva push ad app chiusa'].onclick();assert(b.p.active());
+ assert.notEqual(calls.at(-1).headers.Authorization,put.headers.Authorization);
+ await a.p.stop();assert(b.p.active());
+ offline=true;await b.p.stop();assert.equal(current,null);assert(!b.p.active());
+ offline=false;await b.p.reconcile(null);assert.equal(store.size,0);
+ console.log('Web Push: consenso, prova, cambio account, revoca offline e recupero verificati con API simulate');
+}

@@ -58,7 +58,7 @@ if(typeof window!=='undefined')(()=>{
   if(!window.nativeAlerts24&&action!=='exit'&&!stopped&&garageRead('foreground43',false)===true&&!document.hidden){
    const slot=plan()[0];
    if(slot)alarm=setTimeout(()=>{
-    if(stopped||document.hidden)return;
+    if(stopped||document.hidden||window.push431?.active())return;
     const delay=Date.now()-slot.at;
     if(delay>=0&&delay<60000)showAlert(slot);
     sync();
@@ -94,7 +94,7 @@ if(typeof window!=='undefined')(()=>{
   host.replaceChildren();
   const note=text=>{const p=document.createElement('p');p.className='muted';p.textContent=text;host.append(p)};
   const native=!!window.nativeAlerts24;
-  note(native?'Promemoria locali per tutti i veicoli, anche ad app chiusa.':'Sul web gli avvisi compaiono solo mentre usi l’app. Push remote sospese.');
+  note(native?'Promemoria locali per tutti i veicoli, anche ad app chiusa.':'Gli avvisi in app funzionano a schermo aperto. Attiva le push per riceverli anche ad app chiusa.');
   note('Scadenze, manutenzioni, rate e spese ricorrenti. I promemoria personali mantengono gli orari scelti. Per la sosta imposta la fine in Parcheggio.');
   const edit=document.createElement('details'),summary=document.createElement('summary');
   summary.textContent='Orario e anticipo per tutti i veicoli';edit.append(summary);
@@ -106,7 +106,7 @@ if(typeof window!=='undefined')(()=>{
    const list=days.value.split(',').map(x=>x.trim());
    if(!time.value||list.some(x=>!/^\d{1,3}$/.test(x)||Number(x)>365))return notify('Inserisci un orario e giorni da 0 a 365.');
    garageWrite('alertPrefs43',{time:time.value,days:[...new Set(list.map(Number))]});
-   window.renderPush14();sync().catch(()=>{});notify('Preavvisi salvati');
+   window.renderPush14();sync().catch(()=>{});window.push431?.refresh();notify('Preavvisi salvati');
   };
   edit.append(fields);host.append(edit);
   const upcoming=plan().slice(0,3);
@@ -120,11 +120,13 @@ if(typeof window!=='undefined')(()=>{
    }
   }
   if(!native){
+   window.push431?.render(host,note);
+   if(!window.push431?.active()){
    const toggle=document.createElement('button');toggle.type='button';toggle.className='primary';
    const on=garageRead('foreground43',false)===true;
    toggle.textContent=on?'Disattiva avvisi in app':'Attiva avvisi in app';
    toggle.onclick=()=>{garageWrite('foreground43',!on);sync();window.renderPush14()};
-   host.append(toggle);
+   host.append(toggle);}
   }
   if(native){
    const b=document.createElement('button');b.type='button';b.className='primary';
@@ -134,11 +136,12 @@ if(typeof window!=='undefined')(()=>{
    note('Fino a 60 avvisi programmati. Riapri l’app periodicamente per aggiornare il calendario.');
   }
  };
- window.refreshAlerts24=()=>{if(!stopped&&(window.nativeAlerts24?enabled():garageRead("foreground43",false))){clearTimeout(timer);timer=setTimeout(()=>sync().catch(()=>{}),350)}};
- window.stopAlerts24=()=>sync('exit');
- window.resumeAlerts24=()=>{stopped=false;window.refreshAlerts24()};
+ window.refreshAlerts24=()=>{if(!stopped)window.push431?.refresh();if(!stopped&&(window.nativeAlerts24?enabled():garageRead("foreground43",false))){clearTimeout(timer);timer=setTimeout(()=>sync().catch(()=>{}),350)}};
+ window.stopAlerts24=async()=>{await Promise.all([sync('exit'),window.push431?.stop()])};
+ window.resumeAlerts24=()=>{stopped=false;window.push431?.resume();window.refreshAlerts24()};
  window.addEventListener('deviceReady24',()=>{window.renderPush14();sync().catch(()=>{})});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)window.refreshAlerts24()});
+ window.push431?.init(plan);
  window.renderPush14();
  let attached=false;
  function attach(){

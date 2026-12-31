@@ -215,7 +215,7 @@ async function privacyExport(){
 function privacyDeleteDb(id){return new Promise((ok,no)=>{const req=indexedDB.deleteDatabase(privacyDbPrefix+id);req.onsuccess=()=>ok();req.onerror=()=>no(req.error||Error('Archivio non eliminato'));req.onblocked=()=>no(Error('Chiudi le altre schede di myDriveBase Dev e riprova.'))})}
 async function privacyErase(){
  if(privacyBusy)return;
- if(!confirm('Eliminare tutti i veicoli, il profilo, le registrazioni e i documenti locali di questo account? L’account online e le eventuali iscrizioni push precedenti resteranno invariati. Questa operazione è irreversibile.'))return;
+ if(!confirm('Eliminare tutti i veicoli, il profilo, le registrazioni e i documenti locali di questo account? Le push di questa versione saranno disattivate. L’account online resterà invariato. Questa operazione è irreversibile.'))return;
  if(prompt('Per confermare, digita ELIMINA')!=='ELIMINA')return;
  if(busy35){alert("Attendi la fine del salvataggio cloud.");return}
  session35=null;
@@ -243,7 +243,10 @@ function privacyCenter(host){if(!host)return;
  host.append(box);const status=box.querySelector('#privacyStatus11');
  box.querySelector('#privacyPermissions11').onclick=async()=>{let geo='Controlla nelle impostazioni del dispositivo';try{geo=(await navigator.permissions.query({name:'geolocation'})).state}catch{}const labels={granted:'consentita',denied:'negata',prompt:'da richiedere',default:'da richiedere'};status.textContent='Geolocalizzazione: '+(labels[geo]||geo)+' · Notifiche: '+('Notification'in window?(labels[Notification.permission]||Notification.permission):'non disponibili')};
  box.querySelector('#privacyMaps11').onclick=()=>{try{for(const k of privacyLocalKeys())if(k.endsWith(':parkingMapConsent168'))localStorage.setItem(k,'false');for(const v of garageVehicles)localStorage.setItem(garageKey('parkingMapConsent168',v.id),'false');status.textContent='Mappe interattive disattivate per tutti i veicoli. La posizione salvata resta sul dispositivo.'}catch(e){status.textContent='Revoca non completata.'}};
- box.querySelector('#privacyPush11').replaceWith(document.createTextNode('Push sospese in Dev. Eventuali vecchie iscrizioni non sono gestibili da qui.'));
+ box.querySelector('#privacyPush11').onclick=async()=>{
+  try{await window.mygarageDisablePushForPrivacy();window.renderPush14();window.refreshAlerts24();alert('Push disattivate su questo dispositivo.')}
+  catch{alert('Revoca non confermata. Riprova con una connessione attiva.')}
+ };
  box.querySelector('#privacyExport11').onclick=privacyExport;
  box.querySelector('#privacyBackup11').onclick=chooseBackup12;
  box.querySelector('#privacyErase11').onclick=privacyErase;
@@ -833,7 +836,7 @@ function buildProfilePage4526(shell,root,openers,rootIcon){
 function settingsLayout34(shell){
  if(!shell||shell.dataset.layout34)return;shell.dataset.layout34='true';const rootIcon=$('settingsTop').querySelector('svg');const openers=new Map();shell.openSettings4519=(name,focus=true)=>openers.get(name)?.(true,focus);settingsHeading4519('Impostazioni','Preferenze e sicurezza',rootIcon);
  const categories=[['Personalizzazione',['Aspetto e temi','Personalizza Home','Interazioni']],['Garage',['Il mio garage','Notifiche']],['Supporto e sicurezza',['Dati e sicurezza','Informazioni']]];
- const descriptions={'Notifiche':'Promemoria locali','Aspetto e temi':'Tema e colori','Personalizza Home':'Schede e riepiloghi','Il mio garage':'Veicoli e sezioni','Interazioni':'Feedback aptico','Dati e sicurezza':'Backup e archiviazione','Informazioni':'Versione e aggiornamenti'};
+ const descriptions={'Notifiche':'Promemoria e push','Aspetto e temi':'Tema e colori','Personalizza Home':'Schede e riepiloghi','Il mio garage':'Veicoli e sezioni','Interazioni':'Feedback aptico','Dati e sicurezza':'Backup e archiviazione','Informazioni':'Versione e aggiornamenti'};
  const groups=[...shell.children].filter(x=>x.classList.contains('setting-group')),byName=new Map(groups.map(x=>[x.querySelector(':scope > h2')?.textContent.trim(),x]));
  const profile=byName.get('Profilo');if(profile){shell.prepend(profile);profile.classList.add('settings-profile36')}
  for(const [category,names] of categories){
