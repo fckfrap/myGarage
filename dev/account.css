@@ -673,19 +673,4 @@ html[data-brand-theme="newyear-light"] main>header .christmas-logo166 img {
 @media (prefers-reduced-motion:no-preference){
  html[data-season=newyear] main>header>.header-snow1718{display:block}
  html[data-season=newyear] main>header>.header-snow1718 i{display:none;animation:none}
- html[data-season=newyear] main>header>.header-snow1718 i:nth-child(-n+4){
-  display:block;position:absolute;filter:none;font-size:0;color:transparent;
-  width:clamp(54px,16vw,76px);aspect-ratio:1;
-  background:center/contain no-repeat;opacity:0;will-change:transform,opacity;
-  animation:nyBurst 4.8s linear infinite
- }
- html[data-season=newyear] main>header>.header-snow1718 i:nth-child(1){background-image:url("firework-0.webp");left:var(--burst-x);top:var(--burst-y);animation-delay:-0.65s}
- html[data-season=newyear] main>header>.header-snow1718 i:nth-child(2){background-image:url("firework-1.webp");left:var(--burst-x);top:var(--burst-y);animation-delay:-4.25s}
- html[data-season=newyear] main>header>.header-snow1718 i:nth-child(3){background-image:url("firework-2.webp");left:var(--burst-x);top:var(--burst-y);animation-delay:-3.05s}
- html[data-season=newyear] main>header>.header-snow1718 i:nth-child(4){background-image:url("firework-3.webp");left:var(--burst-x);top:var(--burst-y);animation-delay:-1.85s}
- @keyframes nyBurst{
-  0%,6%{opacity:0;transform:translate3d(-50%,-50%,0) scale(.05);animation-timing-function:cubic-bezier(.15,.55,.3,1)}
-  52%,100%{opacity:0;transform:translate3d(-50%,-39%,0) scale(1.05)}
-  12%,27%{opacity:var(--burst-strength)}
- }
 }
