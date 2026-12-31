@@ -48,28 +48,47 @@ assert.match(status.textContent,/offline/);
 console.log('Controllo aggiornamenti verificato');
 
 const reminders=file('reminders.js');
-const planner=vm.runInNewContext(reminders+';reminderPlan24');
+const due43=r=>r.stato!=='done';
+const planner=vm.runInNewContext(reminders+';reminderPlan24',{due:due43});
 const start=new Date(2026,11,25,8);
+const base43={section:1,data:'2026-12-25'};
 assert.equal(planner([],start).length,0);
-assert.equal(planner(['2026-12-24'],start).length,0);
-assert.equal(planner(['2026-12-25','2026-12-25'],start).length,3);
-assert.equal(planner(['2027-01-02'],start).length,25);
-assert.equal(planner(['2027-09-10'],start).length,60);
-assert.equal(planner(['2026-12-25'],new Date(2026,11,25,15)).length,1);
+const sample43=[{active:true,rows:[base43,{...base43,section:4},{...base43,section:22,categoria:'Finanziamento'},
+ {...base43,section:8,ora:'12:00',avvisi:[0,0]},{...base43,stato:'done',data:'2027-01-30'}],
+ park:{time:'saved',end43:+new Date(2026,11,25,15)}},{rows:[base43]}];
+const plan43=planner(sample43,start);
+assert.equal(plan43.length,4);assert.equal(plan43[0].section,13);
+assert.equal(plan43[0].label,'Scadenze · Manutenzione · Rate');
+assert.equal(plan43[1].at.getHours(),12);assert.equal(plan43[2].at.getMinutes(),50);
+assert.equal(planner(sample43,start,{time:'10:00',days:[0]})[0].at.getHours(),10);
+assert.equal(planner(sample43,new Date(2026,11,25,16)).length,0);
 let permission='denied',saved=false,pending=[{id:7}],button;
 const host={replaceChildren(){},append(el){if(el.type==='button')button=el}};
 const api={requestPermissions:async()=>({display:permission}),checkPermissions:async()=>({display:permission}),
  getPending:async()=>({notifications:pending}),schedule:async({notifications})=>pending.push(...notifications),
  cancel:async({notifications})=>{pending=pending.filter(a=>!notifications.some(b=>a.id===b.id))}};
 const win={addEventListener(){}};
-vm.runInNewContext(reminders,{window:win,document:{addEventListener(){},getElementById:()=>host,createElement:()=>({})},
- garageRead:()=>saved,garageWrite:(_,v)=>saved=v,garageConfiguredVehicles:()=>[{id:'test'}],
- garageVehicleRead:()=>[{data:'2099-12-31'}],due:()=>true});
+vm.runInNewContext(reminders,{setTimeout,clearTimeout,window:win,document:{addEventListener(){},getElementById:id=>id==="pushSettings14"?host:null,createElement:()=>({append(){},querySelectorAll:()=>[{},{}],querySelector:()=>({})})},
+ garageActive:"test",garageRead:(k,d)=>k==="localAlerts24"?saved:d,garageWrite:(_,v)=>saved=v,garageConfiguredVehicles:()=>[{id:'test'}],
+ garageVehicleRead:(_,k)=>k==='records'?Array.from({length:70},(_,i)=>({section:1,data:(2090+i)+'-12-31'})):null,due:()=>true});
 win.nativeAlerts24=api;
 win.renderPush14();
 button.onclick();await new Promise(setImmediate);assert.equal(saved,false);assert.equal(pending.length,1);
 permission='granted';button.onclick();await new Promise(setImmediate);assert.equal(saved,true);assert.equal(pending.length,61);
 await win.stopAlerts24();assert.deepEqual(pending,[{id:7}]);
+{
+ let alarm43,box43,route43;
+ const now43=Date.now(),end43=now43+30000;
+ const element43=()=>({style:{},setAttribute(){},remove(){},append(...nodes){this.nodes=nodes}});
+ const env43={window:{addEventListener(){}},document:{addEventListener(){},getElementById:()=>null,
+ createElement:element43,body:{append:box=>box43=box}},
+ Date:class extends Date{constructor(...a){super(...(a.length?a:[now43]))}static now(){return end43}},
+ garageActive:'v',garageRead:(k,d)=>k==='foreground43'?true:d,
+ garageConfiguredVehicles:()=>[{id:'v'}],garageVehicleRead:(id,k,d)=>k==='parking165'?{time:'ok',end43}:d,
+ setTimeout:fn=>alarm43=fn,clearTimeout(){},go:i=>route43=i};
+ vm.runInNewContext(reminders,env43);
+ alarm43();assert.equal(box43.nodes[0].textContent,'Fine sosta ›');box43.nodes[0].onclick();assert.equal(route43,15);
+}
 console.log('Promemoria locali verificati con API simulata');
 
 const garage=file('account-garage.js');
@@ -290,3 +309,5 @@ assert(ctx.newer7('1.0.0-dev.42.2','1.0.0-dev.42.1'));
 assert(ctx.newer7('1.0.0-dev.42.3','1.0.0-dev.42.2'));
 assert(ctx.newer7('1.0.0-dev.42.4','1.0.0-dev.42.3'));
 assert(ctx.newer7('1.0.0-dev.42.5','1.0.0-dev.42.4'));
+
+assert(ctx.newer7('1.0.0-dev.43.0','1.0.0-dev.42.5'));
