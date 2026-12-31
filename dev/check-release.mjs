@@ -287,3 +287,4 @@ assert.equal(parse39('31/02/2026').data,undefined);
 
 assert(ctx.newer7('1.0.0-dev.42.2','1.0.0-dev.42.0'));
 assert(ctx.newer7('1.0.0-dev.42.2','1.0.0-dev.42.1'));
+assert(ctx.newer7('1.0.0-dev.42.3','1.0.0-dev.42.2'));

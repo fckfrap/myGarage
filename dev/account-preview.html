@@ -1,4 +1,4 @@
-<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#101214"><title>myDriveBase Dev · 1.0.0-dev.42.2</title><!-- Application shell declares const BUILD='1.0.0-dev.42.2' after account verification. --><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg?v=19"><link rel="apple-touch-icon" sizes="180x180" href="touch-19.png"><style>
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#101214"><title>myDriveBase Dev · 1.0.0-dev.42.3</title><!-- Application shell declares const BUILD='1.0.0-dev.42.3' after account verification. --><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg?v=19"><link rel="apple-touch-icon" sizes="180x180" href="touch-19.png"><style>
 :root{color-scheme:dark;--accent:#60bfff;background:#101214;color:#eef4f8;font:16px system-ui}
 html.festive{--accent:#e6bd68;background:#101b16}
 body{margin:0;text-align:center}
@@ -27,24 +27,23 @@ main.newyear{--accent:#d6c18b;background:#101321}
   background:center/contain no-repeat;opacity:0;will-change:transform,opacity;
   animation:nyBurst 3.2s linear infinite
  }
- .newyear #snow i:nth-child(1){background-image:url("firework-0.svg");left:32%;top:24%;animation-delay:-0.46s}
- .newyear #snow i:nth-child(2){background-image:url("firework-1.svg");left:69%;top:72%;animation-delay:-2.86s}
- .newyear #snow i:nth-child(3){background-image:url("firework-2.svg");left:67%;top:19%;animation-delay:-2.06s}
- .newyear #snow i:nth-child(4){background-image:url("firework-3.svg");left:30%;top:77%;animation-delay:-1.26s}
+ .newyear #snow i:nth-child(1){background-image:url("firework-0.webp");left:var(--burst-x);top:var(--burst-y);animation-delay:-0.46s}
+ .newyear #snow i:nth-child(2){background-image:url("firework-1.webp");left:var(--burst-x);top:var(--burst-y);animation-delay:-2.86s}
+ .newyear #snow i:nth-child(3){background-image:url("firework-2.webp");left:var(--burst-x);top:var(--burst-y);animation-delay:-2.06s}
+ .newyear #snow i:nth-child(4){background-image:url("firework-3.webp");left:var(--burst-x);top:var(--burst-y);animation-delay:-1.26s}
  @keyframes nyBurst{
-  0%{opacity:0;transform:translate3d(-50%,-50%,0) scale(.04);animation-timing-function:ease-out}
-  5%{opacity:1;transform:translate3d(-50%,-50%,0) scale(.42);animation-timing-function:cubic-bezier(.15,.55,.35,1)}
-  26%{opacity:.92;transform:translate3d(-50%,-48%,0) scale(.94)}
-  46%,100%{opacity:0;transform:translate3d(-50%,-39%,0) scale(1.09)}
+  0%,6%{opacity:0;transform:translate3d(-50%,-50%,0) scale(.05);animation-timing-function:cubic-bezier(.15,.55,.3,1)}
+  52%,100%{opacity:0;transform:translate3d(-50%,-39%,0) scale(1.05)}
+  12%,27%{opacity:var(--burst-strength)}
  }
 }
 </style>
-<script defer src="auth-config.js"></script><script defer src="vendor/supabase.js"></script><script defer src="account-gate.js?v=42.2"></script></head>
+<script defer src="auth-config.js"></script><script defer src="vendor/supabase.js"></script><script defer src="account-gate.js?v=42.3"></script></head>
 <body><main><div id="snow" aria-hidden="true"></div>
 <img id="brand" alt="myDriveBase"><p id="greeting">Buone feste!</p><div class="track" aria-hidden="true"></div>
 <p id="gateStatus" role="status" hidden></p>
 <div id="gateHelp" hidden><button id="gateRetry" hidden>Riprova</button>
-<a href="auth.html?v=42.2">Accedi al tuo account</a>
+<a href="auth.html?v=42.3">Accedi al tuo account</a>
 <details><summary>Aiuto</summary><a href="licenses.html">Licenze</a><a href="legacy-dev12.html">Recupera backup Dev 12</a></details></div>
 </main><small id="build"></small><script>
 (()=>{
@@ -57,8 +56,33 @@ main.newyear{--accent:#d6c18b;background:#101321}
  if(newyear){
   document.querySelector('main').classList.add('newyear');
   document.querySelector('meta[name="theme-color"]').content='#101321';
+function scatterFireworks(layer,header){
+ let bag=[],last=-1;
+ function place(el){
+  if(!bag.length){
+   bag=header?[0,1,2]:[0,1,2,3];
+   for(let i=bag.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [bag[i],bag[j]]=[bag[j],bag[i]];
+   }
+   if(bag[bag.length-1]===last)bag.unshift(bag.pop());
+  }
+  last=bag.pop();
+  const x=header?[22,41,69][last]+Math.random()*(last===1?18:9)
+                :28+(last%2)*32+Math.random()*12;
+  const y=header?36+Math.random()*24:(last<2?18:71)+Math.random()*10;
+  el.style.setProperty('--burst-x',x+'%');
+  el.style.setProperty('--burst-y',y+'%');
+  el.style.setProperty('--burst-strength',header&&last===1?'.48':'.92');
+ }
+ for(const el of Array.from(layer.children).slice(0,4))place(el);
+ layer.addEventListener('animationiteration',e=>{
+  if(e.animationName==='nyBurst')place(e.target);
+ });
+}
   const sky=document.getElementById('snow');
   for(let n=0;n<4;n++)sky.append(document.createElement('i'));
+  scatterFireworks(sky,false);
  }else if(festive){
   document.documentElement.classList.add('festive');
   document.querySelector('meta[name="theme-color"]').content='#101b16';
