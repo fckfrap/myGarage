@@ -26,7 +26,7 @@ const ctx={AbortController,setTimeout,clearTimeout,URL,navigator:{onLine:true},
  BUILD:'1.0.0-dev.21',updateBusy7:false};
 vm.runInNewContext([parser,comparator,updater].join('\n'),ctx);
 assert(ctx.newer7('1.0.0-dev.10','1.0.0-dev.9'));
-assert(ctx.newer7('1.0.0','1.0.0-dev.42.0'));
+assert(ctx.newer7('1.0.0','1.0.0-dev.42.1'));
 ctx.fetch=async()=>({ok:true,json:async()=>({version:v})});
 await ctx.update7(true);
 assert.equal(status.action.textContent,'Aggiorna');
@@ -284,3 +284,5 @@ assert.equal(parse39('31/02/2026').data,undefined);
  const offset=Number(result.split('startxref\n')[1].split('\n')[0]);
  assert.equal(result.slice(offset,offset+4),'xref');
 }
+
+assert(ctx.newer7('1.0.0-dev.42.1','1.0.0-dev.42.0'));
