@@ -201,6 +201,22 @@ assert.ok(env30.drivingTrend30(readings30,now30+31).hint);
 assert.ok(env30.drivingTrend30(readings30.slice(1),now30).hint);
 assert.ok(env30.drivingTrend30([...readings30,{data:'2026-12-25',km:900}],now30).hint);
 assert.match(env30.maintenanceEstimate30({...target30,data:'2027-01-01'},1000,trend30,now30).title,/piano/);
+Object.assign(env30,{today:()=>now30,status:r=>r.stato||'done',get:()=>({})});
+vm.runInNewContext(shell.slice(shell.indexOf('function validDriveRow4530'),shell.indexOf('function driveStats('))+
+ shell.match(/^function kmDue.*$/m)[0]+shell.match(/^function plannedMaintenance431.*$/m)[0],env30);
+const plan44={...target30,section:4,stato:'planned'},km44=readings30.map(r=>({...r,section:3}));
+const input44=[plan44,...km44.slice().reverse(),{...plan44,kmTarget:null,data:'2027-01-21'}];
+const snapshot44=JSON.stringify(input44);
+assert.equal(env30.homeForecast44(input44),'Stima 2027-01-10');
+assert.equal(env30.homeForecast44([...input44,{...plan44,data:'2026-12-29'}]),'2026-12-29');
+assert.equal(env30.homeForecast44([...km44,{...plan44,kmTarget:2200}]),'Verifica i km');
+assert.equal(env30.homeForecast44([...km44,{...plan44,kmTarget:2000}]),'Soglia km raggiunta');
+assert.equal(env30.homeForecast44([plan44]),plan44.data);
+assert.equal(env30.homeForecast44([{...plan44,stato:'done'}]),'Nessuna');
+assert.equal(env30.homeForecast44([{...plan44,data:'2026-12-24'}]),'Scaduta il 2026-12-24');
+assert.equal(env30.forecast44([plan44],2000,trend30,now30)[0].level,'soon');
+assert.equal(JSON.stringify(input44),snapshot44);
+console.log('Maintenance forecast and Home priority verified');
 const pdfEnv31={dateFmt:d=>d.split('-').reverse().join('/'),euro14:n=>n.toFixed(2)+' €'};
 vm.runInNewContext(shell.slice(shell.indexOf('function vehiclePdf31'),shell.indexOf('function bindPdf31')),pdfEnv31);
 for(const count of [0,10]){
@@ -380,3 +396,5 @@ assert(ctx.newer7('1.0.0-dev.43.4','1.0.0-dev.43.3'));
 assert(!reminders.includes('Prossimi orari previsti'));
 
 assert(ctx.newer7('1.0.0-dev.43.5','1.0.0-dev.43.4'));
+
+assert(ctx.newer7('1.0.0-dev.44.0','1.0.0-dev.43.5'));
