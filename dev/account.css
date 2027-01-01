@@ -782,3 +782,10 @@ html[data-brand-theme="newyear-light"] main>header .christmas-logo166 img {
 #detail #content .compact453 .muted{margin:8px 0;font-size:13px}
 #detail #content .compact453 .report-print174{margin:0}
 }
+
+#detail #content dialog.pdfOptions454{width:min(94vw,480px);max-height:86dvh;overflow:auto;overscroll-behavior:contain;margin:auto;padding:16px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:18px}
+#detail #content dialog.pdfOptions454:not([open]){display:none!important}
+.pdfOptions454::backdrop{background:#0009}
+#detail #content .pdfOptions454>.pdfHead454{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.pdfOptions454 [data-close]{color:var(--accent);width:auto}
+.pdfOptions454 form>*{min-width:0;margin:0}

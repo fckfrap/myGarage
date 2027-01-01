@@ -460,3 +460,5 @@ assert(ctx.newer7('1.0.0-dev.45.2','1.0.0-dev.45.1'));
 }
 
 assert(ctx.newer7('1.0.0-dev.45.3','1.0.0-dev.45.2'));
+
+assert(ctx.newer7('1.0.0-dev.45.4','1.0.0-dev.45.3'));
