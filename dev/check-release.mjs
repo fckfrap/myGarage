@@ -442,3 +442,19 @@ assert(ctx.newer7('1.0.0-dev.45.0','1.0.0-dev.44.0'));
  console.log('Compact filters, year selection, empty charts and category totals verified');
 }
 assert(ctx.newer7('1.0.0-dev.45.1','1.0.0-dev.45.0'));
+
+assert(ctx.newer7('1.0.0-dev.45.2','1.0.0-dev.45.1'));
+{
+ const el=()=>({children:[],append(x){this.children.push(x)},addEventListener(_,fn){this.toggle=fn}});
+ const rows=[{id:'a',categoria:'Carburante',importo:50,note:'Ricevuta',data:'2026-12-26'},{id:'b',categoria:'Telepass',importo:10,data:'2026-12-17'}];
+ const cards=rows.map(({id},i)=>({dataset:i?{}:{record:id},actions:{id},classList:{add(){}},
+  querySelector(q){return q==='.actions'?this.actions:q==='h3'?{textContent:'Rifornimento'}:q==='[data-toll-edit]'?{dataset:{tollEdit:id}}:null},
+  replaceChildren(x){this.item=x}}));
+ const compact=vm.runInNewContext(shell.slice(shell.indexOf('function compactEntries452'),shell.indexOf('function movements451'))+';compactEntries452',{records:()=>rows,document:{createElement:el},dateFmt:String,esc:String,euro14:n=>n.toFixed(2)+' €'});
+ compact({querySelectorAll:()=>cards});
+ const [one,two]=cards.map(x=>x.item);
+ assert.match(one.children[0].innerHTML,/50.00 €/);assert.equal(one.children[1].textContent,'Ricevuta');
+ assert.equal(one.children.at(-1),cards[0].actions);assert.equal(two.children.at(-1),cards[1].actions);
+ one.open=true;one.toggle();two.open=true;two.toggle();assert.equal(one.open,false);
+ console.log('Compact expense and toll rows verified');
+}
