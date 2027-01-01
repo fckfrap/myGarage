@@ -69,3 +69,25 @@ console.log('Dev push isolated from Testing and main.');
 store.delete('test:last');const beforeDelayed=calls;const planned=await request('/test-delayed','POST',{});assert.equal(planned.status,200);const job=await planned.json();assert.ok(job.at>Date.now());assert.equal(calls,beforeDelayed);assert.equal((await request('/test-delayed','POST',{})).status,429);assert.equal((await request('/test','POST',{})).status,429);let jobs=[];worker.scheduled({cron:'* * * * *'},env,{waitUntil:p=>jobs.push(p)});await Promise.all(jobs);assert.equal(calls,beforeDelayed);const pending=JSON.parse(store.get('stable-test:pending'));pending.at=Date.now()-1;store.set('stable-test:pending',JSON.stringify(pending));jobs=[];worker.scheduled({cron:'* * * * *'},env,{waitUntil:p=>jobs.push(p)});await Promise.all(jobs);assert.equal(calls,beforeDelayed+1);assert.equal(store.has('stable-test:pending'),false);assert.equal(store.get('schedule:v1'),mainBefore);console.log('Delayed Stable test scheduling and delivery passed with simulated provider.');
 
 const diagnosticSub=JSON.parse(store.get('schedule:v1')).subscription;const diag=await (await request('/diagnostics','POST',{subscription:diagnosticSub})).json();assert.equal(diag.match,true);assert.equal(diag.last.status,201);assert.equal(diag.last.type,'delayed');assert.equal((await (await request('/diagnostics','POST',{subscription:sub('wrong')})).json()).match,false);assert.equal((await worker.fetch(new Request('https://example.test/diagnostics',{method:'POST',body:'{}'}),env)).status,401);assert.equal('endpoint' in diag.last,false);console.log('Stable diagnostics authorization, subscription match and provider result passed.');
+
+const runTick=async cron=>{
+ const tasks=[];worker.scheduled({cron},env,{waitUntil:p=>tasks.push(p)});await Promise.all(tasks);
+};
+const tokenN=n=>n.toString(16).padStart(64,'0');
+const deliveries=[];
+globalThis.fetch=async url=>{deliveries.push(String(url));return new Response(null,{status:201})};
+for(let i=1;i<=20;i++){
+ const times=i===20?[Date.now()-2000]:[Date.now()+3600000];
+ assert.equal((await dev(tokenN(i),'/schedule','PUT',{subscription:sub('dev'+i),times})).status,200);
+}
+assert.equal((await dev(tokenN(21),'/schedule','PUT',{subscription:sub('overflow'),times:[]})).status,429);
+await runTick('*/15 * * * *');
+assert(!deliveries.includes(sub('dev20').endpoint));
+await runTick('* * * * *');await runTick('* * * * *');
+assert.equal(deliveries.filter(x=>x===sub('dev20').endpoint).length,1);
+assert.equal((await dev(tokenN(7),'/schedule','DELETE')).status,200);
+assert.equal((await dev(tokenN(21),'/schedule','PUT',{subscription:sub('replacement'),times:[Date.now()-500]})).status,200);
+store.delete('dev-index:v2');
+await runTick('* * * * *');
+assert.equal(deliveries.filter(x=>x===sub('replacement').endpoint).length,1);
+console.log('Dev minute schedule, 20 slots, replacement, cold index and deduplication passed.');

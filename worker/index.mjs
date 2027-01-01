@@ -89,6 +89,22 @@ async function feedback(r,e,p,m){
   if(m==='GET'&&p==='/feedback'){const cursor=new URL(r.url).searchParams.get('cursor');const page=await kv.list({prefix:'feedback:',limit:50,...(cursor?{cursor}:{})});const items=(await Promise.all(page.keys.map(k=>kv.get(k.name,'json')))).filter(Boolean);return reply({items,cursor:page.list_complete?null:page.cursor})}
   return reply({error:'Not found'},404);
 }
+const DEV_LIMIT=20, DEV_INDEX='dev-index:v2';
+async function saveDevKeys(kv,keys){
+  try{await kv.put(DEV_INDEX,JSON.stringify(keys))}
+  catch{console.warn('Dev index update deferred until next scan')}
+}
+// Store only opaque key names. Always read live schedules before sending.
+async function devKeys(kv){
+  const cached=await kv.get(DEV_INDEX,'json');
+  if(Array.isArray(cached)&&Math.floor(Date.now()/60000)%5!==0)return cached;
+  try{
+    const page=await kv.list({prefix:'dev-schedule:',limit:DEV_LIMIT+1});
+    const names=page.keys.map(k=>k.name);
+    if(JSON.stringify(names)!==JSON.stringify(cached))await saveDevKeys(kv,names);
+    return names;
+  }catch(err){if(Array.isArray(cached))return cached;throw err}
+}
 async function testerPush(r,e,p,m){
   if(!ready(e))return reply({error:'Service unavailable'},503);
   if(r.headers.get('Origin')!==allowedOrigin)return reply({error:'Forbidden origin'},403);
@@ -105,18 +121,46 @@ async function testerPush(r,e,p,m){
     let b;try{b=JSON.parse(new TextDecoder().decode(concat(...parts)));endpoint(b.subscription);if(decode(b.subscription.keys?.p256dh||'').length!==65||decode(b.subscription.keys?.auth||'').length!==16)throw Error()}catch{return reply({error:'Invalid subscription'},400)}
     const now=Date.now();if(!Array.isArray(b.times)||b.times.length>1000||b.times.some(t=>!Number.isSafeInteger(t)||t<now-86400000||t>now+5*366*86400000))return reply({error:'Invalid schedule'},400);
     const prev=await kv.get(key,'json');
-    if(!prev){const page=await kv.list({prefix,limit:channel==='dev'?5:30});if(page.keys.length>=(channel==='dev'?5:30)||!page.list_complete)return reply({error:'Testing capacity reached'},429)}
+    let newIndex;
+    if(!prev){
+      const limit=channel==='dev'?DEV_LIMIT:30;
+      const page=await kv.list({prefix,limit});
+      if(page.keys.length>=limit||!page.list_complete)return reply({error:'Testing capacity reached'},429);
+      if(channel==='dev')newIndex=[...new Set([...page.keys.map(k=>k.name),key])].sort();
+    }
     const owner=await kv.get('schedule:v1','json');if(owner?.subscription?.endpoint===b.subscription.endpoint)return reply({error:'Main subscription reserved'},409);
     if(prev&&prev.subscription.endpoint!==b.subscription.endpoint)return reply({error:'Disable old subscription first'},409);
     const times=[...new Set(b.times)].sort((a,b)=>a-b);
     await kv.put(key,JSON.stringify({subscription:{endpoint:b.subscription.endpoint,keys:b.subscription.keys},times,sent:(prev?.sent||[]).filter(t=>times.includes(t)),lastTest:prev?.lastTest||0}),{expirationTtl:7776000});
+    if(newIndex)await saveDevKeys(kv,newIndex);
     return reply({ok:true,count:times.length});
   }
   if(m==='DELETE'&&p==='/testing/schedule'){await kv.delete(key);return reply({ok:true})}
   if(m==='POST'&&p==='/testing/test'){const item=await kv.get(key,'json');if(!item)return reply({error:'No subscription'},409);if(Date.now()-item.lastTest<60000)return reply({error:'Retry later'},429);item.lastTest=Date.now();await kv.put(key,JSON.stringify(item),{expirationTtl:7776000});try{const result=await send(e,item.subscription,'test');return reply({ok:result.ok,providerStatus:result.status},result.ok?200:502)}catch(err){return reply({error:'Push failed',stage:err?.stage||'unknown'},502)}}
   return reply({error:'Not found'},404);
 }
-async function tickTesters(e,prefix='tester-schedule:'){if(!ready(e))return;const kv=e.NOTIFICATIONS;const page=await kv.list({prefix,limit:prefix==='dev-schedule:'?5:30});for(const {name:key} of page.keys){try{const s=await kv.get(key,'json');if(!s)continue;const now=Date.now(),due=s.times.filter(t=>t<=now&&t>=now-86400000&&!(s.sent||[]).includes(t));if(!due.length)continue;const res=await send(e,s.subscription);const latest=await kv.get(key,'json');if(latest?.subscription.endpoint!==s.subscription.endpoint)continue;if(res.status===404||res.status===410){await kv.delete(key);continue}if(res.ok){latest.sent=[...new Set([...(latest.sent||[]),...due])].filter(t=>latest.times.includes(t));await kv.put(key,JSON.stringify(latest),{expirationTtl:7776000})}}catch{console.error('Tester reminder failed')}}}
+async function tickTesters(e,prefix='tester-schedule:'){
+  if(!ready(e))return;
+  const kv=e.NOTIFICATIONS;
+  const keys=prefix==='dev-schedule:'?await devKeys(kv):(await kv.list({prefix,limit:30})).keys.map(k=>k.name);
+  async function deliver(key){
+    try{
+      const s=await kv.get(key,'json');
+      if(!s)return;
+      const now=Date.now(),due=s.times.filter(t=>t<=now&&t>=now-86400000&&!(s.sent||[]).includes(t));
+      if(!due.length)return;
+      const res=await send(e,s.subscription);
+      const latest=await kv.get(key,'json');
+      if(latest?.subscription.endpoint!==s.subscription.endpoint)return;
+      if(res.status===404||res.status===410){await kv.delete(key);return}
+      if(res.ok){
+        latest.sent=[...new Set([...(latest.sent||[]),...due])].filter(t=>latest.times.includes(t));
+        await kv.put(key,JSON.stringify(latest),{expirationTtl:7776000});
+      }
+    }catch{console.error('Tester reminder failed')}
+  }
+  for(let i=0;i<keys.length;i+=4)await Promise.all(keys.slice(i,i+4).map(deliver));
+}
 async function handle(r,e){
   const p=new URL(r.url).pathname,m=r.method;
   if(r.headers.has('Origin')&&r.headers.get('Origin')!==allowedOrigin) return reply({error:'Forbidden origin'},403);
@@ -186,4 +230,4 @@ async function tickDelayed(e,now=Date.now()){
   await kv.delete('stable-test:pending');
   try{const res=await send(e,s.subscription,'test');await saveTestResult402(kv,s,'delayed',res.status);if(!res.ok)console.error('Delayed Stable test provider status',res.status)}catch(err){await saveTestResult402(kv,s,'delayed',null,err?.stage||'unknown');console.error('Delayed Stable test failed',err?.stage||'unknown')}
 }
-export default {async fetch(r,e){try{return await handle(r,e)}catch(err){console.error('Request failed',r.method,new URL(r.url).pathname,err?.name||'Error');return reply({error:'Request failed'},500)}},scheduled(c,e,ctx){if(c.cron==='* * * * *'){ctx.waitUntil(tickDelayed(e));return}ctx.waitUntil(Promise.allSettled([tick(e),tickTesters(e),tickTesters(e,'dev-schedule:')]))}};
+export default {async fetch(r,e){try{return await handle(r,e)}catch(err){console.error('Request failed',r.method,new URL(r.url).pathname,err?.name||'Error');return reply({error:'Request failed'},500)}},scheduled(c,e,ctx){if(c.cron==='* * * * *'){ctx.waitUntil(Promise.all([tickDelayed(e),tickTesters(e,'dev-schedule:')]));return}ctx.waitUntil(Promise.allSettled([tick(e),tickTesters(e)]))}};
