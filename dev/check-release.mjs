@@ -68,7 +68,7 @@ const api={requestPermissions:async()=>({display:permission}),checkPermissions:a
  getPending:async()=>({notifications:pending}),schedule:async({notifications})=>pending.push(...notifications),
  cancel:async({notifications})=>{pending=pending.filter(a=>!notifications.some(b=>a.id===b.id))}};
 const win={addEventListener(){}};
-vm.runInNewContext(reminders,{setTimeout,clearTimeout,window:win,document:{addEventListener(){},getElementById:id=>id==="pushSettings14"?host:null,createElement:()=>({append(){},querySelectorAll:()=>[{},{}],querySelector:()=>({})})},
+vm.runInNewContext(reminders,{setTimeout,clearTimeout,window:win,document:{addEventListener(){},getElementById:id=>id==="pushSettings14"?host:null,createElement:()=>({append(){},querySelectorAll:s=>Array.from({length:s==='[data-kind]'?9:s==='[data-hour]'?7:2},()=>({})),querySelector:()=>({before(){}})})},
  garageActive:"test",garageRead:(k,d)=>k==="localAlerts24"?saved:d,garageWrite:(_,v)=>saved=v,garageConfiguredVehicles:()=>[{id:'test'}],
  garageVehicleRead:(_,k)=>k==='records'?Array.from({length:70},(_,i)=>({section:1,data:(2090+i)+'-12-31'})):null,due:()=>true});
 win.nativeAlerts24=api;
@@ -351,4 +351,28 @@ assert(ctx.newer7('1.0.0-dev.43.1','1.0.0-dev.43.0'));
  offline=true;await b.p.stop();assert.equal(current,null);assert(!b.p.active());
  offline=false;await b.p.reconcile(null);assert.equal(store.size,0);
  console.log('Web Push: consenso, prova, cambio account, revoca offline e recupero verificati con API simulate');
+}
+
+assert(ctx.newer7('1.0.0-dev.43.2','1.0.0-dev.43.1'));
+{
+ const rows=['Assicurazione','Bollo','Revisione'].map(descrizione=>({...base43,descrizione}));
+ const v=[{rows,active:true,park:sample43[0].park}];
+ const prefs={muted:['Bollo'],hours:{Revisione:'11:15'},parking:30,detail:true};
+ const slots=planner(v,start,prefs);
+ assert.deepEqual(Array.from(slots,x=>x.label),['Assicurazione','Revisione','Fine sosta alle 15:00','Fine sosta']);
+ assert.equal(slots[1].at.getHours(),11);assert.equal(slots[1].at.getMinutes(),15);
+ assert.equal(slots[2].at.getMinutes(),30);
+ assert.equal(planner(v,start,{parking:0}).length,2);
+ assert.equal(planner(v,start,{muted:['Assicurazione','Bollo','Revisione','Parcheggio']}).length,0);
+ assert.equal(planner(v,start)[0].detail,false);
+ const src=file('sw.js');
+ let items=null;
+ const body=vm.runInNewContext(src.slice(src.indexOf('async function detailKey432'),src.indexOf("self.addEventListener('push'"))+';body432',{
+ crypto,TextEncoder,URL,caches:{open:async()=>({match:async()=>items&&{json:async()=>items}})},
+ self:{registration:{scope:'https://example.org/dev/',pushManager:{getSubscription:async()=>({endpoint:'fake'})}}}});
+ assert.equal(await body(false),'Hai un promemoria del garage.');
+ items=[[Date.now()-1000,'Rate']];assert.equal(await body(false),'Rate');
+ items.push([Date.now()-2000,'Bollo']);assert.equal(await body(false),'Hai un promemoria del garage.');
+ items=[[Date.now()+60000,'Revisione']];assert.equal(await body(true),'Prova · Revisione');
+ console.log('Categorie, privacy, sosta e orari verificati');
 }

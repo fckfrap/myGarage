@@ -32,9 +32,22 @@
   });
   return reg;
  }
+ async function detailKey432(endpoint){
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(endpoint));
+ return 'details-'+Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+}
+ async function details(c,slots){
+  if(!window.caches)return;
+  const name='mdb-dev-display-432';
+  if(!slots.some(s=>s.detail)){await caches.delete(name);return}
+  const cache=await caches.open(name);
+  const items=slots.filter(s=>s.detail).map(s=>[+s.at,s.label]);
+  await cache.put(new URL(await detailKey432(c.endpoint),scope).href,new Response(JSON.stringify(items)));
+ }
  async function remove(c){
   if(!c)return;
   save({...c,active:false});
+  await details(c,[]).catch(()=>{});
   let deleted=false,detached=false;
   try{
    const reg=await navigator.serviceWorker.getRegistration(scope);
@@ -54,7 +67,10 @@
   await lock(async()=>{const v=read();if(v&&(v.owner!==id||!v.active))await remove(v)});
  }
  async function write(c,sub,force=false){
-  const times=plan().map(s=>+s.at).filter(t=>t<=Date.now()+5*366*86400000);
+  const slots=plan().filter(s=>+s.at<=Date.now()+5*366*86400000);
+  const times=slots.map(s=>+s.at);
+  if(closed||owner()!==c.owner||sub.endpoint!==c.endpoint)throw Error('Iscrizione cambiata. Riapri l’app.');
+  try{await details(c,slots)}catch{await details(c,[]).catch(()=>{})}
   if(!force&&c.active&&lastSchedule===JSON.stringify([c.token,c.at,times])&&Date.now()-c.at<86400000){message='Orari già sincronizzati.';return}
   if(times.length>1000)throw Error('Oltre 1000 orari. Riduci i preavvisi.');
   if(closed||owner()!==c.owner||sub.endpoint!==c.endpoint)throw Error('Iscrizione cambiata. Riapri l’app.');

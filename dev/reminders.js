@@ -1,6 +1,8 @@
 // All plans share this device-only scheduler. Group coincident alerts across vehicles.
 function reminderPlan24(vehicles,now=new Date(),prefs={}){
  const slots=new Map();
+ const muted=new Set(Array.isArray(prefs.muted)?prefs.muted:[]);
+ const minutes=[0,5,10,15,20,30,60].includes(prefs.parking)?prefs.parking:10;
  function add(at,section,name){
   if(!(at>now))return;
   const key=+at;
@@ -16,20 +18,20 @@ function reminderPlan24(vehicles,now=new Date(),prefs={}){
    const date=new Date(y,m-1,d);
    if(date.getMonth()!==m-1||date.getDate()!==d)continue;
    const custom=r.section===8,maint=r.section===4;
-   const name=({1:'Scadenze',4:'Manutenzione',8:'Promemoria',22:r.categoria==='Finanziamento'?'Rate':'Spese ricorrenti'})[r.section];
-   if(!name)continue;
-   const time=custom?r.ora:prefs.time??v.pref?.time??'09:00';
+   const name=({1:[ 'Assicurazione','Bollo','Revisione' ].find(x=>new RegExp('\\b'+x+'\\b','i').test([r.categoria,r.descrizione,r.tipo].join(' ')))||'Scadenze',4:'Manutenzione',8:'Promemoria',22:r.categoria==='Finanziamento'?'Rate':'Spese ricorrenti'})[r.section];
+   if(!name||muted.has(name))continue;
+   const time=custom?r.ora:prefs.hours?.[name]??prefs.time??v.pref?.time??'09:00';
    if(typeof time!=='string'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))continue;
    const [hour,min]=time.split(':').map(Number);
    const days=custom?r.avvisi:prefs.days??v.pref?.[maint?'maintenance':'deadline']??[30,15,7,1,0];
    if(Array.isArray(days))for(const n of days)
     if(Number.isInteger(n)&&n>=0&&n<=365)add(new Date(y,m-1,d-n,hour,min),v.active?r.section:13,name);
   }
-  if(v.park?.time&&Number.isFinite(v.park.end43)){
-   for(const n of [10,0])add(new Date(v.park.end43-n*60000),v.active?15:13,n?'Sosta in scadenza tra 10 minuti':'Fine sosta');
+  if(!muted.has("Parcheggio")&&v.park?.time&&Number.isFinite(v.park.end43)){
+   for(const n of minutes?[minutes,0]:[0])add(new Date(v.park.end43-n*60000),v.active?15:13,n?'Fine sosta alle '+new Date(v.park.end43).toTimeString().slice(0,5):'Fine sosta');
   }
  }
- return [...slots.values()].sort((a,b)=>a.at-b.at).map(s=>({...s,label:[...s.names].join(' · ')}));
+ return [...slots.values()].sort((a,b)=>a.at-b.at).map(s=>({...s,label:[...s.names].join(' · '),detail:prefs.detail===true}));
 }
 if(typeof window!=='undefined')(()=>{
  const enabled=()=>garageRead('localAlerts24',false)===true;
@@ -81,8 +83,8 @@ if(typeof window!=='undefined')(()=>{
    if((await api.checkPermissions()).display!=='granted'){
     garageWrite('localAlerts24',false);message='Notifiche non consentite dal dispositivo.';return
    }
-   if(slots.length)await api.schedule({notifications:slots.map(({at,label,section},i)=>({
-    id:240000+i,title:'myDriveBase',body:'Hai un promemoria del garage.',extra:{section43:section},schedule:{at}
+   if(slots.length)await api.schedule({notifications:slots.map(({at,label,section,detail},i)=>({
+    id:240000+i,title:'myDriveBase',body:detail?label:'Hai un promemoria del garage.',extra:{section43:section},schedule:{at}
    }))});
    garageWrite('localAlerts24',true);
    message=slots.length?'Prossimo avviso previsto il '+slots[0].at.toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'}):'Nessuna scadenza futura da notificare.';
@@ -91,22 +93,50 @@ if(typeof window!=='undefined')(()=>{
  }
  window.renderPush14=()=>{
   const host=document.getElementById('pushSettings14');if(!host)return;
+  if(host.querySelector?.('details[open]'))return;
   host.replaceChildren();
   const note=text=>{const p=document.createElement('p');p.className='muted';p.textContent=text;host.append(p)};
   const native=!!window.nativeAlerts24;
   note(native?'Promemoria locali per tutti i veicoli, anche ad app chiusa.':'Gli avvisi in app funzionano a schermo aperto. Attiva le push per riceverli anche ad app chiusa.');
   note('Scadenze, manutenzioni, rate e spese ricorrenti. I promemoria personali mantengono gli orari scelti. Per la sosta imposta la fine in Parcheggio.');
   const edit=document.createElement('details'),summary=document.createElement('summary');
-  summary.textContent='Orario e anticipo per tutti i veicoli';edit.append(summary);
+  summary.textContent='Personalizza notifiche';edit.append(summary);
   const fields=document.createElement('div');
   fields.innerHTML='<label>Orario<input type="time" required></label><label>Giorni di anticipo, separati da virgola (0 = giorno stesso)<input type="text"></label><button type="button" class="secondary">Salva preavvisi</button>';
   const [time,days]=fields.querySelectorAll('input');
   time.value=options().time||'09:00';days.value=(options().days||[30,15,7,1,0]).join(', ');
-  fields.querySelector('button').onclick=()=>{
+  const config=options(),save=fields.querySelector('button');
+  save.textContent='Salva notifiche';
+  const kinds=['Assicurazione','Bollo','Revisione','Scadenze','Manutenzione','Rate','Spese ricorrenti','Promemoria','Parcheggio'];
+  const controls=document.createElement('div');
+  controls.innerHTML='<p class="muted">Tutti i veicoli · Lascia vuoto l’orario di una categoria per usare quello generale. I promemoria personali mantengono il proprio orario.</p>'+
+   kinds.map((name,i)=>'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)"><label style="display:flex;align-items:center;gap:8px;margin:0"><input type="checkbox" style="width:20px;height:20px;accent-color:var(--accent)" data-kind="'+i+'">'+(i===3?'Altre scadenze':i===7?'Promemoria personali':name)+'</label>'+(i<7?'<input type="time" style="width:110px;min-width:0;margin:0" aria-label="Orario '+name+'" data-hour="'+i+'">':'')+'</div>').join('')+
+   '<label>Preavviso fine sosta<select>'+[0,5,10,15,20,30,60].map(n=>'<option value="'+n+'">'+(n?n+' minuti prima e a fine sosta':'Solo a fine sosta')+'</option>').join('')+'</select></label>'+
+   '<p class="muted">Le push web vengono controllate ogni 15 minuti. Per la sosta scegli almeno 20 minuti di anticipo.</p>'+
+   '<label style="display:flex;align-items:center;gap:8px"><input type="checkbox" data-detail style="width:20px;height:20px;accent-color:var(--accent)">Mostra la categoria sul blocco schermo</label>'+
+   '<p class="muted">Anteprima · myDriveBase</p><p data-preview aria-live="polite"></p>';
+  const checks=Array.from(controls.querySelectorAll('[data-kind]'));
+  const clocks=Array.from(controls.querySelectorAll('[data-hour]'));
+  const parking=controls.querySelector('select'),detail=controls.querySelector('[data-detail]');
+  parking.value=String(config.parking??10);detail.checked=config.detail===true;
+  checks.forEach((b,i)=>{b.checked=!config.muted?.includes(kinds[i])});
+  clocks.forEach((b,i)=>{b.value=config.hours?.[kinds[i]]||''});
+  const preview=()=>{
+   clocks.forEach((b,i)=>b.disabled=!checks[i].checked);
+   parking.disabled=!checks[8].checked;
+   const i=checks.findIndex(b=>b.checked);
+   controls.querySelector('[data-preview]').textContent=i<0?'Tutte le categorie disattivate':!detail.checked?'Hai un promemoria del garage.':i===8?'Fine sosta':kinds[i];
+  };
+  controls.onchange=preview;preview();save.before(controls);
+  save.onclick=()=>{
    const list=days.value.split(',').map(x=>x.trim());
    if(!time.value||list.some(x=>!/^\d{1,3}$/.test(x)||Number(x)>365))return notify('Inserisci un orario e giorni da 0 a 365.');
-   garageWrite('alertPrefs43',{time:time.value,days:[...new Set(list.map(Number))]});
-   window.renderPush14();sync().catch(()=>{});window.push431?.refresh();notify('Preavvisi salvati');
+   const hours={};clocks.forEach((b,i)=>{if(b.value)hours[kinds[i]]=b.value});
+   garageWrite('alertPrefs43',{time:time.value,days:[...new Set(list.map(Number))],hours,
+    muted:kinds.filter((_,i)=>!checks[i].checked),parking:Number(parking.value),detail:detail.checked});
+   edit.open=false;
+   if(!detail.checked&&window.caches&&window.push431?.active())caches.delete('mdb-dev-display-432').catch(()=>{});
+   window.renderPush14();sync().catch(()=>{});window.push431?.refresh();notify('Preferenze notifiche salvate');
   };
   edit.append(fields);host.append(edit);
   const upcoming=plan().slice(0,3);

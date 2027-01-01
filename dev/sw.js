@@ -1,16 +1,34 @@
 /* Versioned app shell only. Personal data stays in LocalStorage/IndexedDB. */
-const CACHE='mygarage-dev-shell-1.0.0-dev.43.1-r1';
-const files=['fireworks.js?v=43.1','receipt39.js','LICENSES/OCR.txt','vendor/ocr39/eng.traineddata','vendor/ocr39/tesseract-core-lstm.js','vendor/ocr39/tesseract-core-lstm.wasm','vendor/ocr39/tesseract.min.js','vendor/ocr39/tesseract.min.js.LICENSE.txt','vendor/ocr39/worker.min.js','vendor/ocr39/worker.min.js.LICENSE.txt','terms.html','native-licenses.html','reminders.js?v=43.1','touch-19.png','icon.svg?v=19','licenses.html','vendor/supabase.js','vendor/591.supabase.js','account.css?v=43.1','index.html','account-preview.html','account-gate.js?v=43.1','auth.html','auth-page.js?v=43.1','auth-config.js','account-ui.css?v=43.1','onboarding.html','onboarding.js?v=43.1','account-shell.txt?v=43.1','account-store.js','account-garage.js?v=43.1','account-controls.js?v=43.1','account-settings.js?v=43.1','privacy.html','backup-crypto.js','icons.js','LICENSES/LUCIDE.txt','LICENSES/FEATHER-MIT.txt','garage-store.js','garage.js','garage.css?v=1.0.0-dev.43.1','feedback.js?v=1.0.0-dev.12','remote.js?v=43.1','manifest.webmanifest','logo.svg','wordmark-ny.svg','wordmark-ny-light.svg','logo-christmas.svg','icon.svg','icon-christmas.svg','manifest-christmas.webmanifest','icon-halloween.svg','manifest-halloween.webmanifest','icon-newyear.svg','manifest-newyear.webmanifest','icon-easter.svg','manifest-easter.webmanifest'];
+const CACHE='mygarage-dev-shell-1.0.0-dev.43.2-r1';
+const files=['fireworks.js?v=43.2','receipt39.js','LICENSES/OCR.txt','vendor/ocr39/eng.traineddata','vendor/ocr39/tesseract-core-lstm.js','vendor/ocr39/tesseract-core-lstm.wasm','vendor/ocr39/tesseract.min.js','vendor/ocr39/tesseract.min.js.LICENSE.txt','vendor/ocr39/worker.min.js','vendor/ocr39/worker.min.js.LICENSE.txt','terms.html','native-licenses.html','reminders.js?v=43.2','touch-19.png','icon.svg?v=19','licenses.html','vendor/supabase.js','vendor/591.supabase.js','account.css?v=43.2','index.html','account-preview.html','account-gate.js?v=43.2','auth.html','auth-page.js?v=43.2','auth-config.js','account-ui.css?v=43.2','onboarding.html','onboarding.js?v=43.2','account-shell.txt?v=43.2','account-store.js','account-garage.js?v=43.2','account-controls.js?v=43.2','account-settings.js?v=43.2','privacy.html','backup-crypto.js','icons.js','LICENSES/LUCIDE.txt','LICENSES/FEATHER-MIT.txt','garage-store.js','garage.js','garage.css?v=1.0.0-dev.43.2','feedback.js?v=1.0.0-dev.12','remote.js?v=43.2','manifest.webmanifest','logo.svg','wordmark-ny.svg','wordmark-ny-light.svg','logo-christmas.svg','icon.svg','icon-christmas.svg','manifest-christmas.webmanifest','icon-halloween.svg','manifest-halloween.webmanifest','icon-newyear.svg','manifest-newyear.webmanifest','icon-easter.svg','manifest-easter.webmanifest'];
 const url=p=>new URL(p,self.registration.scope).href;
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(files.map(p=>new Request(url(p),{cache:'reload'})));await self.skipWaiting()})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('mygarage-dev-shell-')&&key!==CACHE)await caches.delete(key);await self.clients.claim()})()));
-self.addEventListener('fetch',event=>{const r=event.request,u=new URL(r.url),root=new URL(self.registration.scope);if(r.method!=='GET'||u.origin!==root.origin||!u.pathname.startsWith(root.pathname))return;const path=u.pathname.slice(root.pathname.length);if(path==='version.json')return;const navigation=r.mode==='navigate'&&(path===''||path==='index.html'),asset=files.some(p=>url(p)===u.href);if(!navigation&&!asset)return;event.respondWith((async()=>{const cache=await caches.open(CACHE),key=navigation?url('index.html'):r;try{const response=await fetch(r,{cache:'no-store'});if(response.ok){if(response.type==='basic')try{if(!navigation||(await response.clone().text()).includes("const BUILD='1.0.0-dev.43.1'"))await cache.put(key,response.clone())}catch{}return response}if(response.status<500)return response;throw Error('network')}catch(e){const saved=await cache.match(key);if(saved)return saved;throw e}})())});
+self.addEventListener('fetch',event=>{const r=event.request,u=new URL(r.url),root=new URL(self.registration.scope);if(r.method!=='GET'||u.origin!==root.origin||!u.pathname.startsWith(root.pathname))return;const path=u.pathname.slice(root.pathname.length);if(path==='version.json')return;const navigation=r.mode==='navigate'&&(path===''||path==='index.html'),asset=files.some(p=>url(p)===u.href);if(!navigation&&!asset)return;event.respondWith((async()=>{const cache=await caches.open(CACHE),key=navigation?url('index.html'):r;try{const response=await fetch(r,{cache:'no-store'});if(response.ok){if(response.type==='basic')try{if(!navigation||(await response.clone().text()).includes("const BUILD='1.0.0-dev.43.2'"))await cache.put(key,response.clone())}catch{}return response}if(response.status<500)return response;throw Error('network')}catch(e){const saved=await cache.match(key);if(saved)return saved;throw e}})())});
+async function detailKey432(endpoint){
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(endpoint));
+ return 'details-'+Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function body432(test){
+ const fallback=test?'Notifica di prova ricevuta.':'Hai un promemoria del garage.';
+ try{
+  const cache=await caches.open('mdb-dev-display-432');
+  const sub=await self.registration.pushManager.getSubscription();
+  if(!sub)return fallback;
+  const result=await cache.match(new URL(await detailKey432(sub.endpoint),self.registration.scope).href);
+  if(!result)return fallback;
+  const items=await result.json(),now=Date.now();
+  const due=items.filter(([at])=>at<=now&&now-at<20*60000);
+  if(test)return 'Prova · '+(items.find(([at])=>at>=now)?.[1]||'Promemoria');
+  return due.length===1?due[0][1]:fallback;
+ }catch{return fallback}
+}
 self.addEventListener('push',event=>{
  let test=false;try{test=event.data?.json()?.type==='test'}catch{}
- event.waitUntil(self.registration.showNotification('myDriveBase Dev',{
- body:test?'Notifica di prova ricevuta.':'Hai un promemoria del tuo garage. Apri myDriveBase per consultarlo.',
+ event.waitUntil(body432(test).then(body=>self.registration.showNotification('myDriveBase',{
+ body,
  icon:new URL('icon.svg',self.registration.scope).href,
  tag:test?'mygarage-dev-test':undefined
- }));
+ })));
 });
 self.addEventListener('notificationclick',event=>{event.notification.close();event.waitUntil((async()=>{const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});for(const c of windows)if(c.url.startsWith(self.registration.scope)&&['','index.html','account-preview.html'].includes(new URL(c.url).pathname.slice(new URL(self.registration.scope).pathname.length))){await c.focus();c.postMessage({type:'mygarage-open-alerts'});return}await self.clients.openWindow(new URL('?open=alerts',self.registration.scope).href)})())});
