@@ -150,7 +150,7 @@ if(typeof window!=='undefined')(()=>{
    note('Fino a 60 avvisi programmati. Riapri l’app periodicamente per aggiornare il calendario.');
   }
   const help=document.createElement('p');help.className='muted';
-  help.textContent='La categoria e la scadenza possono apparire sul blocco schermo. Le push web vengono controllate ogni 15 minuti. Riapri l’app entro 90 giorni per rinnovarle.';
+  help.textContent='La categoria e la scadenza possono apparire sul blocco schermo. La consegna delle push può richiedere qualche minuto. Riapri l’app entro 90 giorni per rinnovarle.';
   if(!native)edit.append(help);
   host.append(edit);
  };

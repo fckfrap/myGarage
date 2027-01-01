@@ -378,3 +378,5 @@ assert(ctx.newer7('1.0.0-dev.43.3','1.0.0-dev.43.2'));
 
 assert(ctx.newer7('1.0.0-dev.43.4','1.0.0-dev.43.3'));
 assert(!reminders.includes('Prossimi orari previsti'));
+
+assert(ctx.newer7('1.0.0-dev.43.5','1.0.0-dev.43.4'));
