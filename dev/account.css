@@ -818,3 +818,23 @@ html[data-brand-theme="newyear-light"] main>header .christmas-logo166 img {
 #detail #content .dueOverview456~article .entry452>summary>b{font-size:13px;text-align:right}
 #detail #content .entry452>summary.late456>b{color:var(--danger,#ed6666)}
 #detail #content .entry452>summary.done456>b{color:var(--muted)}
+
+#detail #content .maintenance-tabs32{grid-template-columns:repeat(3,minmax(0,1fr))}
+#detail #content:has(.tyre452),#detail #content:has(#smartForm170):has(.maintenance-tabs32){gap:10px}
+#detail #content .issue457>summary{grid-template-columns:minmax(0,1fr) 10px}
+#detail #content .issue457 p{white-space:pre-wrap;overflow-wrap:anywhere}
+#detail #content .maintenance-tabs32~.list-title{margin:6px 0 0}
+#detail #content section.tyre452{padding:14px;gap:10px;margin:0}
+#detail #content section.tyre452 :is(h2,p,button,.tyre452-metrics){margin:0}
+#detail #content section.tyre452 h2{font-size:16px}
+#detail #content .tyre452-metrics>div{background:none;border:0;padding:4px 0}
+#detail #content .tyre452-metrics b{font-size:16px}
+.tyreActions457{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#detail #content .tyreActions457 button{font-size:13px;min-height:44px;padding:6px;white-space:normal}
+#detail #content .tyre452 .maint434-open{min-height:46px;padding:10px}
+.wheels457{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px}
+.wheels457 :is(th,td){text-align:right;padding:8px 0;overflow-wrap:anywhere}
+.wheels457 th:first-child{text-align:left}
+.wheels457 tbody tr{border-top:1px solid var(--line)}
+.wheels457 thead th{font-weight:500;color:var(--muted);font-size:12px}
+.wheels457 td small{display:block}
