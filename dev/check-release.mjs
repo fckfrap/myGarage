@@ -450,13 +450,17 @@ assert(ctx.newer7('1.0.0-dev.45.2','1.0.0-dev.45.1'));
  const cards=rows.map(({id},i)=>({dataset:i?{}:{record:id},actions:{id},classList:{add(){}},
   querySelector(q){return q==='.actions'?this.actions:q==='h3'?{textContent:'Rifornimento'}:q==='[data-toll-edit]'?{dataset:{tollEdit:id}}:null},
   replaceChildren(x){this.item=x}}));
- const compact=vm.runInNewContext(shell.slice(shell.indexOf('function compactEntries452'),shell.indexOf('function movements451'))+';compactEntries452',{records:()=>rows,document:{createElement:el},dateFmt:String,esc:String,euro14:n=>n.toFixed(2)+' €'});
+ const compact=vm.runInNewContext(shell.slice(shell.indexOf('function compactEntries452'),shell.indexOf('function movements451'))+';compactEntries452',{records:()=>rows,document:{createElement:el},dateFmt:String,esc:String,euro14:n=>n.toFixed(2)+' €',due:r=>r.id==='a',relative:()=> 'Scaduta ieri',remaining:()=>-1});
  compact({querySelectorAll:()=>cards});
  const [one,two]=cards.map(x=>x.item);
  assert.match(one.children[0].innerHTML,/50.00 €/);assert.equal(one.children[1].textContent,'Ricevuta');
  assert.equal(one.children.at(-1),cards[0].actions);assert.equal(two.children.at(-1),cards[1].actions);
  one.open=true;one.toggle();two.open=true;two.toggle();assert.equal(one.open,false);
- console.log('Compact expense and toll rows verified');
+ compact({querySelectorAll:()=>cards},true);
+ assert.match(cards[0].item.children[0].innerHTML,/Scaduta ieri/);
+ assert.match(cards[1].item.children[0].innerHTML,/Conclusa/);
+ assert.equal(cards[0].item.children.at(-1),cards[0].actions);
+ console.log('Compact expense, deadline and toll rows verified');
 }
 
 assert(ctx.newer7('1.0.0-dev.45.3','1.0.0-dev.45.2'));
@@ -464,3 +468,5 @@ assert(ctx.newer7('1.0.0-dev.45.3','1.0.0-dev.45.2'));
 assert(ctx.newer7('1.0.0-dev.45.4','1.0.0-dev.45.3'));
 
 assert(ctx.newer7('1.0.0-dev.45.5','1.0.0-dev.45.4'));
+
+assert(ctx.newer7('1.0.0-dev.45.6','1.0.0-dev.45.5'));

@@ -804,3 +804,17 @@ html[data-brand-theme="newyear-light"] main>header .christmas-logo166 img {
 #detail #content dialog.pdfOptions454 .muted{grid-column:1/-1;font-size:12px;line-height:1.35;margin:0}
 #detail #content dialog.pdfOptions454 .pdfBody455 p{margin-top:8px}
 @media(max-width:359px){#detail #content dialog.pdfOptions454 .dates455{grid-template-columns:1fr}}
+
+#detail #content:has(>.dueOverview456){gap:10px}
+#detail #content .dueOverview456{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:0;margin:0;padding:12px 0;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+#detail #content .dueOverview456 .metric{display:flex;flex-direction:column;justify-content:space-between;text-align:center;gap:4px;padding:0 4px;min-width:0;min-height:0;border:0;border-radius:0;background:none;box-shadow:none}
+#detail #content .dueOverview456 .metric+.metric{border-left:1px solid var(--line)}
+#detail #content .dueOverview456 small{font-size:12px}
+#detail #content .dueOverview456 b{font-size:18px;margin:0}
+#detail #content .dueOverview456~.list-title{margin:6px 0 0}
+#detail #content .dueOverview456~.filterrow{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);margin:0;padding:0;border:0;background:none;gap:8px}
+#detail #content .dueOverview456~.filterrow>*{min-width:0;margin:0;padding-inline:9px}
+#detail #content .dueOverview456~article.compact452{margin:0}
+#detail #content .dueOverview456~article .entry452>summary>b{font-size:13px;text-align:right}
+#detail #content .entry452>summary.late456>b{color:var(--danger,#ed6666)}
+#detail #content .entry452>summary.done456>b{color:var(--muted)}
