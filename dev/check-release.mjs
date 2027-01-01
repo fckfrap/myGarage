@@ -398,3 +398,21 @@ assert(!reminders.includes('Prossimi orari previsti'));
 assert(ctx.newer7('1.0.0-dev.43.5','1.0.0-dev.43.4'));
 
 assert(ctx.newer7('1.0.0-dev.44.0','1.0.0-dev.43.5'));
+
+assert(ctx.newer7('1.0.0-dev.45.0','1.0.0-dev.44.0'));
+{
+ const day45=d=>Date.parse(d)/86400000;
+ const calc=vm.runInNewContext(shell.slice(shell.indexOf('function runningCost45'),shell.indexOf('function costCard45'))+';runningCost45',{day:day45});
+ const recorded=vm.runInNewContext(shell.match(/^function tyreExpense453.*$/m)[0]+'\n'+shell.match(/^function isRecordedCost4518.*$/m)[0]+';isRecordedCost4518');
+ const now=day45('2027-01-01'),rows=[['2026-10-12',70000],['2026-12-10',70600],['2026-12-10',70700],['2026-12-30',71000],['2027-01-03',72000]].map(([data,km])=>({data,km}));
+ const expenses=[[2,'2026-10-11',100],[2,'2026-10-12',60],[3,'2026-12-10',40],[4,'2026-12-15',250,'planned'],[4,'2026-12-21',50,'done'],[9,'2026-12-30',30],[22,'2026-12-21',800],[2,'2026-12-31',25]].map(([section,data,importo,stato])=>({section,data,importo,stato,tipo:'fuel'})).filter(recorded);
+ const month=calc(expenses,rows,now,30),all=calc(expenses,rows,now,0);
+ assert.equal(month.km,300);assert.equal(month.unit,0.4);assert.equal(month.total,120);
+ assert.equal(month.groups.length,3);assert.equal(month.groups[0].name,'Manutenzione');
+ assert.equal(all.km,1000);assert.equal(all.unit,0.18);assert.equal(all.total,180);
+ assert.equal(calc(expenses,rows,now,90).total,180);
+ assert.ok(calc([],rows,now,365).hint);assert.ok(calc(expenses,rows.slice(1,3),now,30).hint);
+ assert.ok(calc(expenses,[rows[0],{...rows[1],km:69000}],now,0).hint);
+ assert.ok(calc(expenses,[rows[0],{...rows[1],km:70000}],now,0).hint);
+ console.log('Cost per kilometre, periods, expense categories and invalid readings verified');
+}
