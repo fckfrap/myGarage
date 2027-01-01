@@ -763,3 +763,22 @@ html[data-brand-theme="newyear-light"] main>header .christmas-logo166 img {
 #detail #content .entry452>.actions>button{padding:6px 3px;min-height:44px;font-size:13px;white-space:normal}
 #detail #content .entry452>.actions>.danger{color:var(--danger)}
 @media(max-width:370px){#detail #content .entry452>summary{gap:7px;padding:11px 10px}.entryText452>span{font-size:11px}}
+
+@media screen {
+#detail #content .compact453{display:grid;gap:12px;min-width:0}
+#detail #content .compact453 .report-hero174{display:block;margin:0;padding:16px}
+#detail #content .compact453 .report-hero174 h2{margin:0;font-size:19px}
+#detail #content .compact453 .report-hero174 p{margin:4px 0 14px;font-size:13px;color:var(--muted)}
+#detail #content .compact453 .report-hero174>strong{display:block;margin:2px 0 12px;color:var(--accent);font-size:28px;overflow-wrap:anywhere}
+#detail #content .compact453 .report-grid174{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;padding:12px 0 0;margin:0;border-top:1px solid var(--line)}
+#detail #content .compact453 .report-metric174{display:grid;align-content:start;gap:3px;padding:0;margin:0;border:none;background:none;box-shadow:none}
+#detail #content .compact453 .report-metric174 strong{font-size:clamp(14px,4vw,17px);margin:0;font-variant-numeric:tabular-nums}
+#detail #content .compact453 .report-metric174 span{display:none}
+#detail #content .compact453 .report-metric174 small,#detail #content .compact453 .report-hero174>span{font-size:13px;color:var(--muted)}
+#detail #content .compact453 .report-break174{margin:0;padding:0 0 12px;background:none;border:0;box-shadow:none}
+#detail #content .compact453 .report-spec4615{display:block;margin:0}
+#detail #content .compact453 .report-spec4615>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:9px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;overflow-wrap:anywhere}
+#detail #content .compact453 .report-spec4615 b{text-align:right;font-size:14px}
+#detail #content .compact453 .muted{margin:8px 0;font-size:13px}
+#detail #content .compact453 .report-print174{margin:0}
+}

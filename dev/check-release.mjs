@@ -458,3 +458,5 @@ assert(ctx.newer7('1.0.0-dev.45.2','1.0.0-dev.45.1'));
  one.open=true;one.toggle();two.open=true;two.toggle();assert.equal(one.open,false);
  console.log('Compact expense and toll rows verified');
 }
+
+assert(ctx.newer7('1.0.0-dev.45.3','1.0.0-dev.45.2'));
