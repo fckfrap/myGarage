@@ -416,3 +416,29 @@ assert(ctx.newer7('1.0.0-dev.45.0','1.0.0-dev.44.0'));
  assert.ok(calc(expenses,[rows[0],{...rows[1],km:70000}],now,0).hint);
  console.log('Cost per kilometre, periods, expense categories and invalid readings verified');
 }
+{
+ const data451=[{data:'2026-12-10',section:3,importo:41},{data:'2026-12-21',section:9,importo:15},{data:'2026-12-29',section:2,categoria:'Bollo',importo:10}];
+ const charts=vm.runInNewContext(shell.slice(shell.indexOf('const months26='),shell.indexOf('function download14'))+';charts14',{
+  costs14:()=>data451,localDate:()=>'2027-01-01',categories:['Bollo','Carburante','Pneumatici','Altro'],sum14:a=>a.reduce((n,r)=>n+r.importo,0),esc:String,euro14:n=>n+' €'
+ });
+ assert.match(charts(),/Nessuna spesa nel 2027/);assert(!charts().includes('expense47-plot'));
+ assert.match(charts(),/2026/);
+ const annual=charts('2026');
+ assert.equal(annual.match(/data-month47=/g).length,12);
+ assert.equal(annual.match(/class="chart-row"/g).length,3);
+ assert(annual.includes('66 €')&&!annual.includes('Altro'));
+ assert(annual.indexOf('Carburante')<annual.indexOf('Pneumatici'));
+ const element=()=>({children:[],classList:{add(){}},setAttribute(){},addEventListener(){},append(...a){this.children.push(...a)}});
+ let fired=0;
+ const q={dispatchEvent(){fired++}},field={value:'month'},filters=element();
+ filters.children=[q,field];filters.querySelector=()=>q;
+ const host={querySelector:s=>s==='.filterrow'?filters:null};
+ const code=shell.slice(shell.indexOf('function fold451'),shell.indexOf('function stats451'));
+ const move=vm.runInNewContext(code+';movements451',{document:{createElement:()=>({...element(),querySelectorAll:()=>[field]})},Event});
+ move(host);
+ const [more,panel]=filters.children.slice(-2);
+ assert(panel.hidden);assert.equal(more.textContent,'Filtri (1)');more.onclick();assert(!panel.hidden);
+ panel.children.at(-1).onclick();assert.equal(field.value,'');assert.equal(fired,1);assert.equal(more.textContent,'Filtri');
+ console.log('Compact filters, year selection, empty charts and category totals verified');
+}
+assert(ctx.newer7('1.0.0-dev.45.1','1.0.0-dev.45.0'));
