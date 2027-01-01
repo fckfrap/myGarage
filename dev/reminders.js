@@ -115,10 +115,13 @@ if(typeof window!=='undefined')(()=>{
   host.replaceChildren();
   const note=text=>{const p=document.createElement('p');p.className='muted';p.textContent=text;host.append(p)};
   const native=!!window.nativeAlerts24;
-  note(native?'Promemoria locali per tutti i veicoli, anche ad app chiusa.':'Gli avvisi in app funzionano a schermo aperto. Attiva le push per riceverli anche ad app chiusa.');
-  note('Tutte le categorie sono incluse. Gli avvisi mostrano il tipo di impegno e la scadenza anche a schermo bloccato, senza targa, importi o note.');
+  const remote=!native&&window.push431?.active();
+  const heading=document.createElement('strong');
+  heading.textContent=native?(enabled()?'Promemoria attivi':'Promemoria disattivati'):remote?'Notifiche attive':garageRead('foreground43',false)?'Avvisi solo in app':'Notifiche disattivate';
+  host.append(heading);
+  note(native||remote?'Tutte le categorie · Tutti i veicoli':'Attiva le notifiche per ricevere gli avvisi anche ad app chiusa.');
   const edit=document.createElement('details'),summary=document.createElement('summary');
-  summary.textContent='Orario e anticipo per tutti i veicoli';edit.append(summary);
+  summary.textContent='Opzioni avanzate';edit.append(summary);
   const fields=document.createElement('div');
   fields.innerHTML='<label>Orario<input type="time" required></label><label>Giorni di anticipo, separati da virgola (0 = giorno stesso)<input type="text"></label><button type="button" class="secondary">Salva preavvisi</button>';
   const [time,days]=fields.querySelectorAll('input');
@@ -127,27 +130,17 @@ if(typeof window!=='undefined')(()=>{
    const list=days.value.split(',').map(x=>x.trim());
    if(!time.value||list.some(x=>!/^\d{1,3}$/.test(x)||Number(x)>365))return notify('Inserisci un orario e giorni da 0 a 365.');
    garageWrite('alertPrefs43',{time:time.value,days:[...new Set(list.map(Number))]});
-   window.renderPush14();sync().catch(()=>{});window.push431?.refresh();notify('Preavvisi salvati');
+   edit.open=false;window.renderPush14();sync().catch(()=>{});window.push431?.refresh();notify('Preavvisi salvati');
   };
-  edit.append(fields);host.append(edit);
-  const upcoming=plan().slice(0,3);
-  if(!upcoming.length)note('Nessun promemoria futuro.');
-  else{
-   note('Prossimi orari previsti');
-   for(const slot of upcoming){
-    const row=document.createElement('button');row.type='button';row.className='secondary';
-    row.textContent=slot.at.toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'})+' · '+slot.notice.title+' — '+slot.notice.body;
-    row.onclick=()=>go(slot.section);host.append(row);
-   }
-  }
+  edit.append(fields);
   if(!native){
-   window.push431?.render(host,note);
+   window.push431?.render(host,note,edit);
    if(!window.push431?.active()){
    const toggle=document.createElement('button');toggle.type='button';toggle.className='primary';
    const on=garageRead('foreground43',false)===true;
    toggle.textContent=on?'Disattiva avvisi in app':'Attiva avvisi in app';
    toggle.onclick=()=>{garageWrite('foreground43',!on);sync();window.renderPush14()};
-   host.append(toggle);}
+   edit.append(toggle);}
   }
   if(native){
    const b=document.createElement('button');b.type='button';b.className='primary';
@@ -156,6 +149,10 @@ if(typeof window!=='undefined')(()=>{
    if(message)note(message);
    note('Fino a 60 avvisi programmati. Riapri l’app periodicamente per aggiornare il calendario.');
   }
+  const help=document.createElement('p');help.className='muted';
+  help.textContent='La categoria e la scadenza possono apparire sul blocco schermo. Le push web vengono controllate ogni 15 minuti. Riapri l’app entro 90 giorni per rinnovarle.';
+  if(!native)edit.append(help);
+  host.append(edit);
  };
  window.refreshAlerts24=()=>{if(!stopped)window.push431?.refresh();if(!stopped&&(window.nativeAlerts24?enabled():garageRead("foreground43",false))){clearTimeout(timer);timer=setTimeout(()=>sync().catch(()=>{}),350)}};
  window.stopAlerts24=async()=>{await Promise.all([sync('exit'),window.push431?.stop()])};

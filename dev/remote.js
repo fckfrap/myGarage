@@ -71,13 +71,13 @@
   const times=slots.map(s=>+s.at);
   if(closed||owner()!==c.owner||sub.endpoint!==c.endpoint)throw Error('Iscrizione cambiata. Riapri l’app.');
   try{await details(c,slots)}catch{await details(c,[]).catch(()=>{})}
-  if(!force&&c.active&&lastSchedule===JSON.stringify([c.token,c.at,times])&&Date.now()-c.at<86400000){message='Orari già sincronizzati.';return}
+  if(!force&&c.active&&lastSchedule===JSON.stringify([c.token,c.at,times])&&Date.now()-c.at<86400000){message='';return}
   if(times.length>1000)throw Error('Oltre 1000 orari. Riduci i preavvisi.');
   if(closed||owner()!==c.owner||sub.endpoint!==c.endpoint)throw Error('Iscrizione cambiata. Riapri l’app.');
   const result=await api(c,'/schedule','PUT',{subscription:sub.toJSON(),times});
   if(!result.ok||result.count!==times.length)throw Error('Sincronizzazione non confermata.');
   const at=Date.now();save({...c,active:true,at,count:times.length});lastSchedule=JSON.stringify([c.token,at,times]);
-  message='Sincronizzazione completata. Orari programmati: '+times.length+'.';
+  message=force?'Orari sincronizzati.':'';
  }
  async function enable(){
   if(!confirm('Attivare le push per questo account su questo dispositivo? Cloudflare riceverà la sottoscrizione e gli orari, senza targa, importi o descrizioni. Uscendo dall’account le push verranno disattivate.'))return;
@@ -126,18 +126,17 @@
   try{await fn()}catch(e){message=e.name==='Error'?e.message:'Operazione non riuscita. Verifica rete e autorizzazioni.'}
   finally{busy=false;display();if(before!==active()){window.renderPush14?.();window.refreshAlerts24?.()}}
  }
- function render(host,note){
+ function render(host,note,advanced=host){
   if(!supported()){note('Push web non disponibili qui. Su iPhone apri la versione Dev dalla schermata Home.');return}
-  note('Push ad app chiusa · Free e Plus. Controllo ogni 15 minuti, possibili ritardi. Riapri entro 90 giorni per rinnovare.');
-  function button(label,fn){
+  function button(label,fn,target=host){
    const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;
-   b.onclick=()=>run(fn);host.append(b);
+   b.onclick=()=>run(fn);target.append(b);
   }
   if(active()){
-   button('Invia push di prova',()=>sync(true));button('Sincronizza orari',()=>sync(false,true));button('Disattiva push',disable);
+   button('Invia push di prova',()=>sync(true));button('Sincronizza orari',()=>sync(false,true),advanced);button('Disattiva push',disable);
   }else button('Attiva push ad app chiusa',enable);
   const el=document.createElement('p');el.id='remoteStatus431';el.className='muted';el.setAttribute('role','status');
-  el.textContent=message||(active()?'Push attive su questo dispositivo.':'Push non attive.');host.append(el);
+  el.textContent=message;host.append(el);
  }
  function refresh(){
   clearTimeout(timer);

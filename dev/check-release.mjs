@@ -375,3 +375,6 @@ assert(ctx.newer7('1.0.0-dev.43.3','1.0.0-dev.43.2'));
  items=[[Date.now(),'legacy']];assert.match((await body(false)).body,/nuovi avvisi/);
  console.log('Messaggi automatici, categorie, raggruppamento e sosta verificati');
 }
+
+assert(ctx.newer7('1.0.0-dev.43.4','1.0.0-dev.43.3'));
+assert(!reminders.includes('Prossimi orari previsti'));

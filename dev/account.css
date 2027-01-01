@@ -674,3 +674,20 @@ html[data-brand-theme="newyear-light"] main>header .christmas-logo166 img {
  html[data-season=newyear] main>header>.header-snow1718{display:block}
  html[data-season=newyear] main>header>.header-snow1718 i{display:none;animation:none}
 }
+
+/* Notification settings: inset text clear of rounded corners. */
+#detail #content #pushSettings14{
+ box-sizing:border-box;width:100%;min-width:0;grid-template-columns:minmax(0,1fr);
+ background:var(--card);border:1px solid var(--line);border-radius:16px;
+ padding:18px 16px;gap:10px;margin:6px 0 calc(96px + env(safe-area-inset-bottom,0px));
+ text-align:left;overflow-wrap:anywhere
+}
+#detail #content #pushSettings14>strong{font-size:17px;line-height:1.35;color:var(--text)}
+#detail #content #pushSettings14 p.muted{margin:0;font-size:13px;line-height:1.45}
+#pushSettings14 #remoteStatus431:empty{display:none}
+#detail #content #pushSettings14 button{width:100%;min-height:44px;margin:0;font-size:14px;white-space:normal}
+#pushSettings14>details{border-top:1px solid var(--line);padding-top:6px}
+#pushSettings14>details>summary{cursor:pointer;line-height:1.4;padding:12px 0;font-size:15px}
+#pushSettings14>details>div{display:grid;gap:12px;margin:6px 0 12px}
+#pushSettings14>details input{box-sizing:border-box;width:100%;min-width:0;max-width:100%;margin-top:5px;font-size:16px}
+#detail #content #pushSettings14>details>button{margin-bottom:12px}
