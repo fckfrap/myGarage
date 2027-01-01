@@ -783,9 +783,24 @@ html[data-brand-theme="newyear-light"] main>header .christmas-logo166 img {
 #detail #content .compact453 .report-print174{margin:0}
 }
 
-#detail #content dialog.pdfOptions454{width:min(94vw,480px);max-height:86dvh;overflow:auto;overscroll-behavior:contain;margin:auto;padding:16px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:18px}
-#detail #content dialog.pdfOptions454:not([open]){display:none!important}
 .pdfOptions454::backdrop{background:#0009}
-#detail #content .pdfOptions454>.pdfHead454{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.pdfOptions454 [data-close]{color:var(--accent);width:auto}
-.pdfOptions454 form>*{min-width:0;margin:0}
+#detail #content dialog.pdfOptions454{box-sizing:border-box;width:min(94vw,480px);max-height:88dvh;overflow:hidden;margin:auto;padding:0;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:18px}
+#detail #content dialog.pdfOptions454[open],#detail #content dialog.pdfOptions454 form{display:flex;flex-direction:column;min-height:0;gap:0}
+#detail #content dialog.pdfOptions454:not([open]){display:none!important}
+#detail #content dialog.pdfOptions454 form{padding:0;margin:0;border:none;background:none;box-shadow:none;overflow:hidden}
+#detail #content dialog.pdfOptions454 .pdfHead454{display:flex;align-items:center;justify-content:space-between;padding:4px 10px 4px 16px;font-size:18px;border-bottom:1px solid var(--line)}
+#detail #content dialog.pdfOptions454 .pdfHead454 strong{outline:none}
+#detail #content dialog.pdfOptions454 button{appearance:none;min-height:44px;margin:0;padding:6px;border-radius:12px;font-size:14px;font-weight:600}
+#detail #content dialog.pdfOptions454 [data-close],#detail #content dialog.pdfOptions454 [data-standard]{background:transparent;color:var(--accent);border:1px solid var(--line);font-size:14px;font-weight:600}
+#detail #content dialog.pdfOptions454 [data-close]{width:44px;border:0;font-size:26px}
+#detail #content dialog.pdfOptions454 .pdfBody455{overflow:auto;overscroll-behavior:contain;padding:12px 16px;min-height:0}
+#detail #content dialog.pdfOptions454 label{display:block;margin:0 0 10px;padding:0;font-size:13px;color:var(--muted);min-width:0}
+#detail #content dialog.pdfOptions454 input:not([type=checkbox]),#detail #content dialog.pdfOptions454 select{box-sizing:border-box;width:100%;min-width:0;min-height:44px;margin:4px 0 0;padding:6px 8px;font-size:16px}
+#detail #content dialog.pdfOptions454 .dates455,#detail #content dialog.pdfOptions454 .actions455{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#detail #content dialog.pdfOptions454 .choice455{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--text);min-height:44px;border-bottom:1px solid var(--line);margin:0}
+#detail #content dialog.pdfOptions454 .choice455 input{flex:none;width:20px;height:20px;min-height:0;margin:0;padding:0;accent-color:var(--accent)}
+#detail #content dialog.pdfOptions454 .pdfBody455>strong{display:block;margin-top:12px;font-size:14px;color:var(--accent)}
+#detail #content dialog.pdfOptions454 .actions455{padding:10px 12px 12px;border-top:1px solid var(--line);flex:none}
+#detail #content dialog.pdfOptions454 .muted{grid-column:1/-1;font-size:12px;line-height:1.35;margin:0}
+#detail #content dialog.pdfOptions454 .pdfBody455 p{margin-top:8px}
+@media(max-width:359px){#detail #content dialog.pdfOptions454 .dates455{grid-template-columns:1fr}}
