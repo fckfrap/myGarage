@@ -38,10 +38,10 @@
 }
  async function details(c,slots){
   if(!window.caches)return;
-  const name='mdb-dev-display-432';
-  if(!slots.some(s=>s.detail)){await caches.delete(name);return}
+  const name='mdb-dev-display-433';
+  if(!slots.length){await caches.delete(name);return}
   const cache=await caches.open(name);
-  const items=slots.filter(s=>s.detail).map(s=>[+s.at,s.label]);
+  const items=slots.map(s=>[+s.at,s.notice]);
   await cache.put(new URL(await detailKey432(c.endpoint),scope).href,new Response(JSON.stringify(items)));
  }
  async function remove(c){
